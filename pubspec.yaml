@@ -1,1 +1,60 @@
-bmFtZTogZW5nbGlzaF9yZWFkaW5nX2FwcApkZXNjcmlwdGlvbjog6ICD56CU6Iux6K+t5LiA6ZiF6K+7IEFwcO+8iOiHqueUqO+8ieKAlCDmr4/ml6UgMyDnr4fliIbnuqfmlofnq6DjgIHngrnor43mn6Xor43jgIHmrrXokL3nv7vor5HjgIHlj4zmlLbol4/jgIIKcHVibGlzaF90bzogIm5vbmUiCnZlcnNpb246IDAuNC4wKzcKCmVudmlyb25tZW50OgogIHNkazogIj49My41LjAgPDQuMC4wIgoKZGVwZW5kZW5jaWVzOgogIGZsdXR0ZXI6CiAgICBzZGs6IGZsdXR0ZXIKICBwYXRoX3Byb3ZpZGVyOiBeMi4xLjMKCmRldl9kZXBlbmRlbmNpZXM6CiAgZmx1dHRlcl90ZXN0OgogICAgc2RrOiBmbHV0dGVyCgpmbHV0dGVyOgogIHVzZXMtbWF0ZXJpYWwtZGVzaWduOiB0cnVlCiAgYXNzZXRzOgogICAgLSBhc3NldHMvYXJ0aWNsZXMuanNvbgogICAgLSBhc3NldHMvZGljdF9hLmpzb24KICAgIC0gYXNzZXRzL2RpY3RfYi5qc29uCiAgICAtIGFzc2V0cy9sZW1tYV9pbmRleC5qc29uCiAgICAtIGFzc2V0cy9vd25fbGVtbWFfYS5qc29uCiAgICAtIGFzc2V0cy9vd25fbGVtbWFfYi5qc29uCiAgICAtIGFzc2V0cy9rbm93bl9mb3Jtcy5qc29uCg==
+name: english_reading_app
+description: 考研英语一阅读 App（自用）— 每日 3 篇分级文章、点词查词、段落翻译、双收藏。
+publish_to: "none"
+version: 0.4.0+7
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  path_provider: ^2.1.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/articles.json
+    - assets/dict_00.json
+    - assets/dict_01.json
+    - assets/dict_02.json
+    - assets/dict_03.json
+    - assets/dict_04.json
+    - assets/dict_05.json
+    - assets/dict_06.json
+    - assets/dict_07.json
+    - assets/dict_08.json
+    - assets/dict_09.json
+    - assets/dict_10.json
+    - assets/dict_11.json
+    - assets/dict_12.json
+    - assets/dict_13.json
+    - assets/dict_14.json
+    - assets/dict_15.json
+    - assets/dict_16.json
+    - assets/lemma_index_a.json
+    - assets/lemma_index_b.json
+    - assets/lemma_index_c.json
+    - assets/own_lemma_00.json
+    - assets/own_lemma_01.json
+    - assets/own_lemma_02.json
+    - assets/own_lemma_03.json
+    - assets/own_lemma_04.json
+    - assets/own_lemma_05.json
+    - assets/own_lemma_06.json
+    - assets/own_lemma_07.json
+    - assets/own_lemma_08.json
+    - assets/own_lemma_09.json
+    - assets/own_lemma_10.json
+    - assets/own_lemma_11.json
+    - assets/own_lemma_12.json
+    - assets/own_lemma_13.json
+    - assets/own_lemma_14.json
+    - assets/own_lemma_15.json
+    - assets/known_forms_a.json
+    - assets/known_forms_b.json
+    - assets/known_forms_c.json

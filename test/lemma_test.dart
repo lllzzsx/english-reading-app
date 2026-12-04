@@ -1,1 +1,102 @@
-aW1wb3J0ICdkYXJ0OmNvbnZlcnQnOwppbXBvcnQgJ2RhcnQ6aW8nOwoKaW1wb3J0ICdwYWNrYWdlOmVuZ2xpc2hfcmVhZGluZ19hcHAvbW9kZWxzLmRhcnQnOwppbXBvcnQgJ3BhY2thZ2U6ZW5nbGlzaF9yZWFkaW5nX2FwcC9zZXJ2aWNlcy5kYXJ0JzsKaW1wb3J0ICdwYWNrYWdlOmZsdXR0ZXJfdGVzdC9mbHV0dGVyX3Rlc3QuZGFydCc7CgovLy8g6K+N5b2i6L+Y5Y6f5Y2V5YWD5rWL6K+V77ya5LiOIHRvb2xzL3Rlc3RfbGVtbWEucHkg5ZCM5LiA5rWL6K+V6ZuG44CB5ZCM5LiA5pyf5pyb44CCCi8vLyDms6jvvJpsZWF2ZXMg5ZyoIEVDRElDVCDph4zooqvmlq3oqIDkuLogbGVhdmUg55qE5LiJ5Y2V5b2i5byP77yIMDpsZWF2Ze+8ie+8jAovLy8gbGVhZiDnmoTlpI3mlbDor7vms5Xor6Xor43lhbjmnKrnu5nmmKDlsITvvIzmlYXmnJ/mnJvlgLzmjInlrp7pmYXmlbDmja7kv67mraPkuLogbGVhdmUg5bm25rOo5piO44CCCnZvaWQgbWFpbigpIHsKICBUZXN0V2lkZ2V0c0ZsdXR0ZXJCaW5kaW5nLmVuc3VyZUluaXRpYWxpemVkKCk7CgogIGZpbmFsIGNhc2VzID0gPFN0cmluZywgU3RyaW5nPnsKICAgICdzdHVkaWVzJzogJ3N0dWR5JywKICAgICd3ZW50JzogJ2dvJywKICAgICdjaGlsZHJlbic6ICdjaGlsZCcsCiAgICAnYmV0dGVyJzogJ2dvb2QnLAogICAgJ3J1bm5pbmcnOiAncnVuJywKICAgICdzdG9wcGVkJzogJ3N0b3AnLAogICAgJ2FuYWx5c2VzJzogJ2FuYWx5c2lzJywKICAgICdsZWF2ZXMnOiAnbGVhdmUnLCAvLyBFQ0RJQ1Qg5pWw5o2u5pat6KiA77yI6KeB5LiK5rOo77yJ77yM6Z2eIGxlYWYKICAgICdwbGF5ZWQnOiAncGxheScsCiAgICAnYmlnZ2VyJzogJ2JpZycsCiAgICAnaGFwcGllc3QnOiAnaGFwcHknLAogICAgJ3RyaWVzJzogJ3RyeScsCiAgICAnd2F0Y2hlcyc6ICd3YXRjaCcsCiAgICAnY2FycmllZCc6ICdjYXJyeScsCiAgICAnc3dpbW1pbmcnOiAnc3dpbScsCiAgICAnbWFraW5nJzogJ21ha2UnLAogICAgJ3Rvb2snOiAndGFrZScsCiAgICAnbWljZSc6ICdtb3VzZScsCiAgICAnZmVldCc6ICdmb290JywKICAgICdoZXJvZXMnOiAnaGVybycsCiAgfTsKCiAgdGVzdCgn6K+N5b2i6L+Y5Y6fIDIwIOS+iycsICgpIGFzeW5jIHsKICAgIE1hcDxTdHJpbmcsIFN0cmluZz4gbG9hZE1hcChTdHJpbmcgcGF0aCkgPT4KICAgICAgICAoanNvbkRlY29kZShGaWxlKHBhdGgpLnJlYWRBc1N0cmluZ1N5bmMoKSkgYXMgTWFwPFN0cmluZywgZHluYW1pYz4pCiAgICAgICAgICAgIC5tYXAoKGssIHYpID0+IE1hcEVudHJ5KGssIHYudG9TdHJpbmcoKSkpOwoKICAgIC8vIGRpY3QgLyBvd25fbGVtbWEg5bey5ouG5oiQICpfYSAvICpfYiDkuKTljYrvvIjljZXmlofku7YgPCAxTULvvInvvIzmtYvor5Xph4zlkIjlubblm57kuIDlvKDooajjgIIKICAgIE1hcDxTdHJpbmcsIGR5bmFtaWM+IGxvYWRTcGxpdChTdHJpbmcgcGF0aEEsIFN0cmluZyBwYXRoQikgPT4gewogICAgICAgICAgLi4uanNvbkRlY29kZShGaWxlKHBhdGhBKS5yZWFkQXNTdHJpbmdTeW5jKCkpCiAgICAgICAgICAgICAgYXMgTWFwPFN0cmluZywgZHluYW1pYz4sCiAgICAgICAgICAuLi5qc29uRGVjb2RlKEZpbGUocGF0aEIpLnJlYWRBc1N0cmluZ1N5bmMoKSkKICAgICAgICAgICAgICBhcyBNYXA8U3RyaW5nLCBkeW5hbWljPiwKICAgICAgICB9OwoKICAgIGZpbmFsIGRhdGEgPSBEYXRhU2VydmljZSgpOwogICAgZmluYWwgZGljdEpzb24gPSBsb2FkU3BsaXQoJ2Fzc2V0cy9kaWN0X2EuanNvbicsICdhc3NldHMvZGljdF9iLmpzb24nKTsKICAgIGRhdGEuZGljdCA9IGRpY3RKc29uLm1hcCgoaywgdikgPT4KICAgICAgICBNYXBFbnRyeShrLCBEaWN0RW50cnkuZnJvbUpzb24oaywgdiBhcyBNYXA8U3RyaW5nLCBkeW5hbWljPikpKTsKICAgIGRhdGEubGVtbWFJbmRleCA9IGxvYWRNYXAoJ2Fzc2V0cy9sZW1tYV9pbmRleC5qc29uJyk7CiAgICBkYXRhLm93bkxlbW1hID0gbG9hZFNwbGl0KCdhc3NldHMvb3duX2xlbW1hX2EuanNvbicsICdhc3NldHMvb3duX2xlbW1hX2IuanNvbicpCiAgICAgICAgLm1hcCgoaywgdikgPT4gTWFwRW50cnkoaywgdi50b1N0cmluZygpKSk7CgogICAgZmluYWwgc3ZjID0gRGljdGlvbmFyeVNlcnZpY2UoZGF0YSk7CiAgICB2YXIgb2sgPSAwOwogICAgY2FzZXMuZm9yRWFjaCgoc3VyZmFjZSwgZXhwZWN0ZWQpIHsKICAgICAgZmluYWwgZ290ID0gc3ZjLmxvb2t1cChzdXJmYWNlKS5sZW1tYTsKICAgICAgaWYgKGdvdCA9PSBleHBlY3RlZCkgb2srKzsKICAgICAgZXhwZWN0KGdvdCwgZXhwZWN0ZWQsIHJlYXNvbjogJyRzdXJmYWNlIOW6lOi/mOWOn+S4uiAkZXhwZWN0ZWQnKTsKICAgIH0pOwogICAgLy8gaWdub3JlOiBhdm9pZF9wcmludAogICAgcHJpbnQoJ2xlbW1hOiAkb2svJHtjYXNlcy5sZW5ndGh9Jyk7CiAgfSk7Cn0K
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:english_reading_app/models.dart';
+import 'package:english_reading_app/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// 词形还原单元测试：与 tools/test_lemma.py 同一测试集、同一期望。
+/// 注：leaves 在 ECDICT 里被断言为 leave 的三单形式（0:leave），
+/// leaf 的复数读法该词典未给映射，故期望值按实际数据修正为 leave 并注明。
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  final cases = <String, String>{
+    'studies': 'study',
+    'went': 'go',
+    'children': 'child',
+    'better': 'good',
+    'running': 'run',
+    'stopped': 'stop',
+    'analyses': 'analysis',
+    'leaves': 'leave', // ECDICT 数据断言（见上注），非 leaf
+    'played': 'play',
+    'bigger': 'big',
+    'happiest': 'happy',
+    'tries': 'try',
+    'watches': 'watch',
+    'carried': 'carry',
+    'swimming': 'swim',
+    'making': 'make',
+    'took': 'take',
+    'mice': 'mouse',
+    'feet': 'foot',
+    'heroes': 'hero',
+  };
+
+  test('词形还原 20 例', () async {
+    // dict / own_lemma 已拆成每片 < 84KB 的两位序号分片，lemma_index
+    // 已拆成 *_a / *_b / *_c 三片（单片 < 85KB），测试里合并回一张表。
+    Map<String, dynamic> loadSplit(List<String> paths) => {
+          for (final path in paths)
+            ...jsonDecode(File(path).readAsStringSync())
+                as Map<String, dynamic>,
+        };
+
+    final data = DataService();
+    final dictJson = loadSplit([
+      'assets/dict_00.json',
+      'assets/dict_01.json',
+      'assets/dict_02.json',
+      'assets/dict_03.json',
+      'assets/dict_04.json',
+      'assets/dict_05.json',
+      'assets/dict_06.json',
+      'assets/dict_07.json',
+      'assets/dict_08.json',
+      'assets/dict_09.json',
+      'assets/dict_10.json',
+      'assets/dict_11.json',
+      'assets/dict_12.json',
+      'assets/dict_13.json',
+      'assets/dict_14.json',
+      'assets/dict_15.json',
+      'assets/dict_16.json',
+    ]);
+    data.dict = dictJson.map((k, v) =>
+        MapEntry(k, DictEntry.fromJson(k, v as Map<String, dynamic>)));
+    data.lemmaIndex = loadSplit([
+      'assets/lemma_index_a.json',
+      'assets/lemma_index_b.json',
+      'assets/lemma_index_c.json',
+    ]).map((k, v) => MapEntry(k, v.toString()));
+    data.ownLemma = loadSplit([
+      'assets/own_lemma_00.json',
+      'assets/own_lemma_01.json',
+      'assets/own_lemma_02.json',
+      'assets/own_lemma_03.json',
+      'assets/own_lemma_04.json',
+      'assets/own_lemma_05.json',
+      'assets/own_lemma_06.json',
+      'assets/own_lemma_07.json',
+      'assets/own_lemma_08.json',
+      'assets/own_lemma_09.json',
+      'assets/own_lemma_10.json',
+      'assets/own_lemma_11.json',
+      'assets/own_lemma_12.json',
+      'assets/own_lemma_13.json',
+      'assets/own_lemma_14.json',
+      'assets/own_lemma_15.json',
+    ]).map((k, v) => MapEntry(k, v.toString()));
+
+    final svc = DictionaryService(data);
+    var ok = 0;
+    cases.forEach((surface, expected) {
+      final got = svc.lookup(surface).lemma;
+      if (got == expected) ok++;
+      expect(got, expected, reason: '$surface 应还原为 $expected');
+    });
+    // ignore: avoid_print
+    print('lemma: $ok/${cases.length}');
+  });
+}

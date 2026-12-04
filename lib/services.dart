@@ -1,1 +1,192 @@
-aW1wb3J0ICdkYXJ0OmNvbnZlcnQnOwoKaW1wb3J0ICdwYWNrYWdlOmZsdXR0ZXIvc2VydmljZXMuZGFydCcgc2hvdyByb290QnVuZGxlOwoKaW1wb3J0ICdtb2RlbHMuZGFydCc7CgovLy8g5pWw5o2u5bGC77ya5LuOIGFzc2V0cyDliqDovb3mlofnq6DkuI7or43lhbjvvIzlhajpg6jnprvnur/lj6/nlKjjgIIKY2xhc3MgRGF0YVNlcnZpY2UgewogIExpc3Q8QXJ0aWNsZT4gYXJ0aWNsZXMgPSBbXTsKICBNYXA8U3RyaW5nLCBEaWN0RW50cnk+IGRpY3QgPSB7fTsKICBNYXA8U3RyaW5nLCBTdHJpbmc+IGxlbW1hSW5kZXggPSB7fTsgLy8g6K+N5b2iIC0+IOWOn+W9ou+8iOWOn+W9ouivjeadoSBleGNoYW5nZSDlsZXlvIDvvIkKICBNYXA8U3RyaW5nLCBTdHJpbmc+IG93bkxlbW1hID0ge307IC8vIOivjeW9oiAtPiDljp/lvaLvvIjor43lvaLooYzoh6rouqsgMDog5pat6KiA77yM5LyY5YWI57qn5pyA6auY77yJCiAgYm9vbCBsb2FkZWQgPSBmYWxzZTsKCiAgRnV0dXJlPHZvaWQ+IGxvYWQoKSBhc3luYyB7CiAgICBmaW5hbCBhcnRSYXcgPSBhd2FpdCByb290QnVuZGxlLmxvYWRTdHJpbmcoJ2Fzc2V0cy9hcnRpY2xlcy5qc29uJyk7CiAgICBhcnRpY2xlcyA9IChqc29uRGVjb2RlKGFydFJhdykgYXMgTGlzdCkKICAgICAgICAubWFwKChlKSA9PiBBcnRpY2xlLmZyb21Kc29uKGUgYXMgTWFwPFN0cmluZywgZHluYW1pYz4pKQogICAgICAgIC50b0xpc3QoKTsKCiAgICBmaW5hbCBkaWN0UmF3ID0gYXdhaXQgcm9vdEJ1bmRsZS5sb2FkU3RyaW5nKCdhc3NldHMvZGljdC5qc29uJyk7CiAgICBmaW5hbCBkaWN0SnNvbiA9IGpzb25EZWNvZGUoZGljdFJhdykgYXMgTWFwPFN0cmluZywgZHluYW1pYz47CiAgICBkaWN0ID0gZGljdEpzb24ubWFwKAogICAgICAoaywgdikgPT4gTWFwRW50cnkoaywgRGljdEVudHJ5LmZyb21Kc29uKGssIHYgYXMgTWFwPFN0cmluZywgZHluYW1pYz4pKSwKICAgICk7CgogICAgZmluYWwgaWR4UmF3ID0gYXdhaXQgcm9vdEJ1bmRsZS5sb2FkU3RyaW5nKCdhc3NldHMvbGVtbWFfaW5kZXguanNvbicpOwogICAgbGVtbWFJbmRleCA9IChqc29uRGVjb2RlKGlkeFJhdykgYXMgTWFwPFN0cmluZywgZHluYW1pYz4pCiAgICAgICAgLm1hcCgoaywgdikgPT4gTWFwRW50cnkoaywgdi50b1N0cmluZygpKSk7CgogICAgZmluYWwgb3duUmF3ID0gYXdhaXQgcm9vdEJ1bmRsZS5sb2FkU3RyaW5nKCdhc3NldHMvb3duX2xlbW1hLmpzb24nKTsKICAgIG93bkxlbW1hID0gKGpzb25EZWNvZGUob3duUmF3KSBhcyBNYXA8U3RyaW5nLCBkeW5hbWljPikKICAgICAgICAubWFwKChrLCB2KSA9PiBNYXBFbnRyeShrLCB2LnRvU3RyaW5nKCkpKTsKCiAgICBsb2FkZWQgPSB0cnVlOwogIH0KfQoKLy8vIOafpeivjeacjeWKoe+8mui/mOWOn+mhuuW6j+S4jiB0b29scy90ZXN0X2xlbW1hLnB5IOWujOWFqOS4gOiHtO+8iOmqjOivgeato+ehrueOhyAxOS8yMO+8ieOAggovLy8gb3duLWxlbW1h77yIRUNESUNUIOivjeW9ouihjOiHqui6q+aWreiogO+8iS0+IOivjeadoeebtOafpSAtPiDntKLlvJUgLT4g6KeE5YiZ5YWc5bqV44CCCmNsYXNzIERpY3Rpb25hcnlTZXJ2aWNlIHsKICBmaW5hbCBEYXRhU2VydmljZSBkYXRhOwogIERpY3Rpb25hcnlTZXJ2aWNlKHRoaXMuZGF0YSk7CgogIExvb2t1cFJlc3VsdCBsb29rdXAoU3RyaW5nIHN1cmZhY2VSYXcpIHsKICAgIGZpbmFsIHN1cmZhY2UgPQogICAgICAgIHN1cmZhY2VSYXcudG9Mb3dlckNhc2UoKS5yZXBsYWNlQWxsKFJlZ0V4cChyIl5bXmEteiddK3xbXmEteiddKyQiKSwgJycpOwogICAgaWYgKHN1cmZhY2UuaXNFbXB0eSkgewogICAgICByZXR1cm4gTG9va3VwUmVzdWx0KAogICAgICAgICAgc3VyZmFjZTogc3VyZmFjZVJhdywgbGVtbWE6IHN1cmZhY2VSYXcsIGVudHJ5OiBudWxsLCB2aWE6ICdtaXNzJyk7CiAgICB9CiAgICBmaW5hbCBvd24gPSBkYXRhLm93bkxlbW1hW3N1cmZhY2VdOwogICAgaWYgKG93biAhPSBudWxsICYmIGRhdGEuZGljdC5jb250YWluc0tleShvd24pKSB7CiAgICAgIHJldHVybiBMb29rdXBSZXN1bHQoCiAgICAgICAgICBzdXJmYWNlOiBzdXJmYWNlLAogICAgICAgICAgbGVtbWE6IG93biwKICAgICAgICAgIGVudHJ5OiBkYXRhLmRpY3Rbb3duXSwKICAgICAgICAgIHZpYTogJ293bi1sZW1tYScpOwogICAgfQogICAgaWYgKGRhdGEuZGljdC5jb250YWluc0tleShzdXJmYWNlKSkgewogICAgICByZXR1cm4gTG9va3VwUmVzdWx0KAogICAgICAgICAgc3VyZmFjZTogc3VyZmFjZSwKICAgICAgICAgIGxlbW1hOiBzdXJmYWNlLAogICAgICAgICAgZW50cnk6IGRhdGEuZGljdFtzdXJmYWNlXSwKICAgICAgICAgIHZpYTogJ2RpcmVjdCcpOwogICAgfQogICAgZmluYWwgaWR4ID0gZGF0YS5sZW1tYUluZGV4W3N1cmZhY2VdOwogICAgaWYgKGlkeCAhPSBudWxsICYmIGRhdGEuZGljdC5jb250YWluc0tleShpZHgpKSB7CiAgICAgIHJldHVybiBMb29rdXBSZXN1bHQoCiAgICAgICAgICBzdXJmYWNlOiBzdXJmYWNlLCBsZW1tYTogaWR4LCBlbnRyeTogZGF0YS5kaWN0W2lkeF0sIHZpYTogJ2luZGV4Jyk7CiAgICB9CiAgICBmb3IgKGZpbmFsIGNhbmQgaW4gX3J1bGVDYW5kaWRhdGVzKHN1cmZhY2UpKSB7CiAgICAgIGlmIChkYXRhLmRpY3QuY29udGFpbnNLZXkoY2FuZCkpIHsKICAgICAgICByZXR1cm4gTG9va3VwUmVzdWx0KAogICAgICAgICAgICBzdXJmYWNlOiBzdXJmYWNlLCBsZW1tYTogY2FuZCwgZW50cnk6IGRhdGEuZGljdFtjYW5kXSwgdmlhOiAncnVsZScpOwogICAgICB9CiAgICB9CiAgICByZXR1cm4gTG9va3VwUmVzdWx0KAogICAgICAgIHN1cmZhY2U6IHN1cmZhY2UsIGxlbW1hOiBzdXJmYWNlLCBlbnRyeTogbnVsbCwgdmlhOiAnbWlzcycpOwogIH0KCiAgU3RyaW5nPyBfdW5kb3VibGUoU3RyaW5nIHcpIHsKICAgIGlmICh3Lmxlbmd0aCA+PSAyICYmCiAgICAgICAgd1t3Lmxlbmd0aCAtIDFdID09IHdbdy5sZW5ndGggLSAyXSAmJgogICAgICAgICEnYWVpb3UnLmNvbnRhaW5zKHdbdy5sZW5ndGggLSAxXSkpIHsKICAgICAgcmV0dXJuIHcuc3Vic3RyaW5nKDAsIHcubGVuZ3RoIC0gMSk7CiAgICB9CiAgICByZXR1cm4gbnVsbDsKICB9CgogIExpc3Q8U3RyaW5nPiBfcnVsZUNhbmRpZGF0ZXMoU3RyaW5nIHcpIHsKICAgIGZpbmFsIGNhbmRzID0gPFN0cmluZz8+W107CiAgICBpZiAody5lbmRzV2l0aCgnaWVkJykgJiYgdy5sZW5ndGggPiA0KSB7CiAgICAgIGNhbmRzLmFkZCgnJHt3LnN1YnN0cmluZygwLCB3Lmxlbmd0aCAtIDMpfXknKTsKICAgIH0KICAgIGlmICh3LmVuZHNXaXRoKCdpZXMnKSAmJiB3Lmxlbmd0aCA+IDQpIHsKICAgICAgY2FuZHMuYWRkKCcke3cuc3Vic3RyaW5nKDAsIHcubGVuZ3RoIC0gMyl9eScpOwogICAgfQogICAgaWYgKHcuZW5kc1dpdGgoJ2luZycpICYmIHcubGVuZ3RoID4gNSkgewogICAgICBmaW5hbCBiYXNlID0gdy5zdWJzdHJpbmcoMCwgdy5sZW5ndGggLSAzKTsKICAgICAgY2FuZHMuYWRkQWxsKFtiYXNlLCAnJHtiYXNlfWUnLCBfdW5kb3VibGUoYmFzZSldKTsKICAgIH0KICAgIGlmICh3LmVuZHNXaXRoKCdlZCcpICYmIHcubGVuZ3RoID4gNCkgewogICAgICBmaW5hbCBiYXNlID0gdy5zdWJzdHJpbmcoMCwgdy5sZW5ndGggLSAyKTsKICAgICAgY2FuZHMuYWRkQWxsKAogICAgICAgICAgW2Jhc2UsICcke2Jhc2V9ZScsIF91bmRvdWJsZShiYXNlKSwgdy5zdWJzdHJpbmcoMCwgdy5sZW5ndGggLSAxKV0pOwogICAgfQogICAgaWYgKFJlZ0V4cChyJyhjaGVzfHNoZXN8c3Nlc3x4ZXN8emVzfG9lcykkJykuaGFzTWF0Y2godykpIHsKICAgICAgY2FuZHMuYWRkKHcuc3Vic3RyaW5nKDAsIHcubGVuZ3RoIC0gMikpOwogICAgfQogICAgaWYgKHcuZW5kc1dpdGgoJ2VzJykgJiYgdy5sZW5ndGggPiAzKSB7CiAgICAgIGNhbmRzLmFkZCh3LnN1YnN0cmluZygwLCB3Lmxlbmd0aCAtIDIpKTsKICAgIH0KICAgIGlmICh3LmVuZHNXaXRoKCdzJykgJiYgIXcuZW5kc1dpdGgoJ3NzJykgJiYgdy5sZW5ndGggPiAzKSB7CiAgICAgIGNhbmRzLmFkZCh3LnN1YnN0cmluZygwLCB3Lmxlbmd0aCAtIDEpKTsKICAgIH0KICAgIGlmICh3LmVuZHNXaXRoKCdpZXInKSAmJiB3Lmxlbmd0aCA+IDQpIHsKICAgICAgY2FuZHMuYWRkKCcke3cuc3Vic3RyaW5nKDAsIHcubGVuZ3RoIC0gMyl9eScpOwogICAgfQogICAgaWYgKHcuZW5kc1dpdGgoJ2llc3QnKSAmJiB3Lmxlbmd0aCA+IDUpIHsKICAgICAgY2FuZHMuYWRkKCcke3cuc3Vic3RyaW5nKDAsIHcubGVuZ3RoIC0gNCl9eScpOwogICAgfQogICAgaWYgKHcuZW5kc1dpdGgoJ2VyJykgJiYgdy5sZW5ndGggPiA0KSB7CiAgICAgIGZpbmFsIGJhc2UgPSB3LnN1YnN0cmluZygwLCB3Lmxlbmd0aCAtIDIpOwogICAgICBjYW5kcy5hZGRBbGwoW2Jhc2UsICcke2Jhc2V9ZScsIF91bmRvdWJsZShiYXNlKV0pOwogICAgfQogICAgaWYgKHcuZW5kc1dpdGgoJ2VzdCcpICYmIHcubGVuZ3RoID4gNSkgewogICAgICBmaW5hbCBiYXNlID0gdy5zdWJzdHJpbmcoMCwgdy5sZW5ndGggLSAzKTsKICAgICAgY2FuZHMuYWRkQWxsKFtiYXNlLCAnJHtiYXNlfWUnLCBfdW5kb3VibGUoYmFzZSldKTsKICAgIH0KICAgIGlmICh3LmVuZHNXaXRoKCd2ZXMnKSkgewogICAgICBjYW5kcy5hZGRBbGwoWwogICAgICAgICcke3cuc3Vic3RyaW5nKDAsIHcubGVuZ3RoIC0gMyl9ZicsCiAgICAgICAgJyR7dy5zdWJzdHJpbmcoMCwgdy5sZW5ndGggLSAzKX1mZScKICAgICAgXSk7CiAgICB9CiAgICByZXR1cm4gY2FuZHMud2hlcmVUeXBlPFN0cmluZz4oKS50b0xpc3QoKTsKICB9Cn0K
+import 'dart:convert';
+
+import 'package:flutter/services.dart' show rootBundle;
+
+import 'models.dart';
+
+/// 数据层：从 assets 加载文章与词典，全部离线可用。
+class DataService {
+  List<Article> articles = [];
+  Map<String, DictEntry> dict = {};
+  Map<String, String> lemmaIndex = {}; // 词形 -> 原形（原形词条 exchange 展开）
+  Map<String, String> ownLemma = {}; // 词形 -> 原形（词形行自身 0: 断言，优先级最高）
+  bool loaded = false;
+
+  /// 读一个顶层为 JSON 对象的 asset 文件。
+  static Future<Map<String, dynamic>> _loadJsonObject(String path) async =>
+      jsonDecode(await rootBundle.loadString(path)) as Map<String, dynamic>;
+
+  /// dict / own_lemma 因推送命令的单参数长度限制，已拆成每片 < 84KB 的
+  /// 两位序号分片（tools/split_assets_tiny.py）；lemma_index 也因同一限制
+  /// 拆成 *_a / *_b / *_c 三片（tools/split_assets_small.py）。
+  /// 这里把任意多片合并回同一张表，上层无感知。
+  static Future<Map<String, dynamic>> _loadSplitObject(
+      List<String> paths) async {
+    final merged = <String, dynamic>{};
+    for (final path in paths) {
+      merged.addAll(await _loadJsonObject(path));
+    }
+    return merged;
+  }
+
+  Future<void> load() async {
+    final artRaw = await rootBundle.loadString('assets/articles.json');
+    articles = (jsonDecode(artRaw) as List)
+        .map((e) => Article.fromJson(e as Map<String, dynamic>))
+        .toList();
+
+    final dictJson = await _loadSplitObject([
+      'assets/dict_00.json',
+      'assets/dict_01.json',
+      'assets/dict_02.json',
+      'assets/dict_03.json',
+      'assets/dict_04.json',
+      'assets/dict_05.json',
+      'assets/dict_06.json',
+      'assets/dict_07.json',
+      'assets/dict_08.json',
+      'assets/dict_09.json',
+      'assets/dict_10.json',
+      'assets/dict_11.json',
+      'assets/dict_12.json',
+      'assets/dict_13.json',
+      'assets/dict_14.json',
+      'assets/dict_15.json',
+      'assets/dict_16.json',
+    ]);
+    dict = dictJson.map(
+      (k, v) => MapEntry(k, DictEntry.fromJson(k, v as Map<String, dynamic>)),
+    );
+
+    final idxJson = await _loadSplitObject([
+      'assets/lemma_index_a.json',
+      'assets/lemma_index_b.json',
+      'assets/lemma_index_c.json',
+    ]);
+    lemmaIndex = idxJson.map((k, v) => MapEntry(k, v.toString()));
+
+    final ownJson = await _loadSplitObject([
+      'assets/own_lemma_00.json',
+      'assets/own_lemma_01.json',
+      'assets/own_lemma_02.json',
+      'assets/own_lemma_03.json',
+      'assets/own_lemma_04.json',
+      'assets/own_lemma_05.json',
+      'assets/own_lemma_06.json',
+      'assets/own_lemma_07.json',
+      'assets/own_lemma_08.json',
+      'assets/own_lemma_09.json',
+      'assets/own_lemma_10.json',
+      'assets/own_lemma_11.json',
+      'assets/own_lemma_12.json',
+      'assets/own_lemma_13.json',
+      'assets/own_lemma_14.json',
+      'assets/own_lemma_15.json',
+    ]);
+    ownLemma = ownJson.map((k, v) => MapEntry(k, v.toString()));
+
+    loaded = true;
+  }
+}
+
+/// 查词服务：还原顺序与 tools/test_lemma.py 完全一致（验证正确率 19/20）。
+/// own-lemma（ECDICT 词形行自身断言）-> 词条直查 -> 索引 -> 规则兜底。
+class DictionaryService {
+  final DataService data;
+  DictionaryService(this.data);
+
+  LookupResult lookup(String surfaceRaw) {
+    final surface =
+        surfaceRaw.toLowerCase().replaceAll(RegExp(r"^[^a-z']+|[^a-z']+$"), '');
+    if (surface.isEmpty) {
+      return LookupResult(
+          surface: surfaceRaw, lemma: surfaceRaw, entry: null, via: 'miss');
+    }
+    final own = data.ownLemma[surface];
+    if (own != null && data.dict.containsKey(own)) {
+      return LookupResult(
+          surface: surface,
+          lemma: own,
+          entry: data.dict[own],
+          via: 'own-lemma');
+    }
+    if (data.dict.containsKey(surface)) {
+      return LookupResult(
+          surface: surface,
+          lemma: surface,
+          entry: data.dict[surface],
+          via: 'direct');
+    }
+    final idx = data.lemmaIndex[surface];
+    if (idx != null && data.dict.containsKey(idx)) {
+      return LookupResult(
+          surface: surface, lemma: idx, entry: data.dict[idx], via: 'index');
+    }
+    for (final cand in _ruleCandidates(surface)) {
+      if (data.dict.containsKey(cand)) {
+        return LookupResult(
+            surface: surface, lemma: cand, entry: data.dict[cand], via: 'rule');
+      }
+    }
+    return LookupResult(
+        surface: surface, lemma: surface, entry: null, via: 'miss');
+  }
+
+  String? _undouble(String w) {
+    if (w.length >= 2 &&
+        w[w.length - 1] == w[w.length - 2] &&
+        !'aeiou'.contains(w[w.length - 1])) {
+      return w.substring(0, w.length - 1);
+    }
+    return null;
+  }
+
+  List<String> _ruleCandidates(String w) {
+    final cands = <String?>[];
+    if (w.endsWith('ied') && w.length > 4) {
+      cands.add('${w.substring(0, w.length - 3)}y');
+    }
+    if (w.endsWith('ies') && w.length > 4) {
+      cands.add('${w.substring(0, w.length - 3)}y');
+    }
+    if (w.endsWith('ing') && w.length > 5) {
+      final base = w.substring(0, w.length - 3);
+      cands.addAll([base, '${base}e', _undouble(base)]);
+    }
+    if (w.endsWith('ed') && w.length > 4) {
+      final base = w.substring(0, w.length - 2);
+      cands.addAll(
+          [base, '${base}e', _undouble(base), w.substring(0, w.length - 1)]);
+    }
+    if (RegExp(r'(ches|shes|sses|xes|zes|oes)$').hasMatch(w)) {
+      cands.add(w.substring(0, w.length - 2));
+    }
+    if (w.endsWith('es') && w.length > 3) {
+      cands.add(w.substring(0, w.length - 2));
+    }
+    if (w.endsWith('s') && !w.endsWith('ss') && w.length > 3) {
+      cands.add(w.substring(0, w.length - 1));
+    }
+    if (w.endsWith('ier') && w.length > 4) {
+      cands.add('${w.substring(0, w.length - 3)}y');
+    }
+    if (w.endsWith('iest') && w.length > 5) {
+      cands.add('${w.substring(0, w.length - 4)}y');
+    }
+    if (w.endsWith('er') && w.length > 4) {
+      final base = w.substring(0, w.length - 2);
+      cands.addAll([base, '${base}e', _undouble(base)]);
+    }
+    if (w.endsWith('est') && w.length > 5) {
+      final base = w.substring(0, w.length - 3);
+      cands.addAll([base, '${base}e', _undouble(base)]);
+    }
+    if (w.endsWith('ves')) {
+      cands.addAll([
+        '${w.substring(0, w.length - 3)}f',
+        '${w.substring(0, w.length - 3)}fe'
+      ]);
+    }
+    return cands.whereType<String>().toList();
+  }
+}
