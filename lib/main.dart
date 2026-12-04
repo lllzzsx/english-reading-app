@@ -1,1 +1,81 @@
-aW1wb3J0ICdwYWNrYWdlOmZsdXR0ZXIvbWF0ZXJpYWwuZGFydCc7CgppbXBvcnQgJ3BhZ2VzL2hvbWVfcGFnZS5kYXJ0JzsKaW1wb3J0ICdzZXJ2aWNlcy5kYXJ0JzsKaW1wb3J0ICdzdGF0ZS5kYXJ0JzsKaW1wb3J0ICdzdG9yZS5kYXJ0JzsKCkZ1dHVyZTx2b2lkPiBtYWluKCkgYXN5bmMgewogIFdpZGdldHNGbHV0dGVyQmluZGluZy5lbnN1cmVJbml0aWFsaXplZCgpOwogIGZpbmFsIGRhdGEgPSBEYXRhU2VydmljZSgpOwogIGF3YWl0IGRhdGEubG9hZCgpOwogIC8vIE0z77ya5YWI5LuO5pys5Zyw5a2Y5YKo5oGi5aSN5pS26JePL+W3suivuy/orr7nva4v6K+R5paH57yT5a2Y77yM5YaN5ZCv5Yqo55WM6Z2i44CCCiAgZmluYWwgc3RvcmUgPSBhd2FpdCBBcHBTdG9yZS5sb2FkKCk7CiAgZmluYWwgc3RhdGUgPSBBcHBTdGF0ZShzdG9yZTogc3RvcmUpOwogIGF3YWl0IHN0YXRlLmluaXQoKTsKICAvLyDmr4/ml6Xmlofnq6DvvJrlhYjnlKjkuIrmrKHnvJPlrZjnmoTov5znqIvmlbDmja7mm7/mjaLlhoXnva7moLfkvovvvIjkuI3nrYnnvZHnu5zvvInvvJsKICAvLyDku4rlpKnnmoTooaXmi4nlnKggSG9tZVBhZ2Ug5omT5byA5ZCO55SxIGNoZWNrRGFpbHlGZWVkIOinpuWPkeOAggogIGF3YWl0IHN0YXRlLmFwcGx5Q2FjaGVkRmVlZChkYXRhKTsKICAvLyDmlofnq6DlupPmkq3np43vvJrlvZPliY3mlofnq6DvvIjlhoXnva7moLfkvovmiJbnvJPlrZjnmoTov5znqIvmlbDmja7vvInlhYjmlLbov5vlupPvvIwKICAvLyDkv53or4HnrKzkuIDmrKHmiZPlvIDlsLHmnInmlofnq6DlupPvvIzmlLbol4/nmoTmlofnq6Dku47mraTplb/mnJ/mnInljp/mloflj6/lm57jgIIKICBzdGF0ZS5tZXJnZUludG9MaWJyYXJ5KGRhdGEuYXJ0aWNsZXMpOwogIHJ1bkFwcChSZWFkaW5nQXBwKGRhdGE6IGRhdGEsIHN0YXRlOiBzdGF0ZSkpOwp9CgpjbGFzcyBSZWFkaW5nQXBwIGV4dGVuZHMgU3RhdGVmdWxXaWRnZXQgewogIGZpbmFsIERhdGFTZXJ2aWNlIGRhdGE7CiAgZmluYWwgQXBwU3RhdGUgc3RhdGU7CiAgY29uc3QgUmVhZGluZ0FwcCh7c3VwZXIua2V5LCByZXF1aXJlZCB0aGlzLmRhdGEsIHJlcXVpcmVkIHRoaXMuc3RhdGV9KTsKCiAgQG92ZXJyaWRlCiAgU3RhdGU8UmVhZGluZ0FwcD4gY3JlYXRlU3RhdGUoKSA9PiBfUmVhZGluZ0FwcFN0YXRlKCk7Cn0KCmNsYXNzIF9SZWFkaW5nQXBwU3RhdGUgZXh0ZW5kcyBTdGF0ZTxSZWFkaW5nQXBwPiB7CiAgbGF0ZSBmaW5hbCBEaWN0aW9uYXJ5U2VydmljZSBkaWN0U2VydmljZSA9IERpY3Rpb25hcnlTZXJ2aWNlKHdpZGdldC5kYXRhKTsKCiAgVGhlbWVEYXRhIF90aGVtZShCcmlnaHRuZXNzIGJyaWdodG5lc3MpIHsKICAgIGZpbmFsIGRhcmsgPSBicmlnaHRuZXNzID09IEJyaWdodG5lc3MuZGFyazsKICAgIGZpbmFsIHNjaGVtZSA9IENvbG9yU2NoZW1lLmZyb21TZWVkKAogICAgICBzZWVkQ29sb3I6IGNvbnN0IENvbG9yKDB4RkYwRjc2NkUpLAogICAgICBicmlnaHRuZXNzOiBicmlnaHRuZXNzLAogICAgKS5jb3B5V2l0aCgKICAgICAgc3VyZmFjZTogZGFyayA/IGNvbnN0IENvbG9yKDB4RkYxQjFFMjQpIDogY29uc3QgQ29sb3IoMHhGRkZGRkRGOCksCiAgICApOwogICAgcmV0dXJuIFRoZW1lRGF0YSgKICAgICAgdXNlTWF0ZXJpYWwzOiB0cnVlLAogICAgICBjb2xvclNjaGVtZTogc2NoZW1lLAogICAgICBzY2FmZm9sZEJhY2tncm91bmRDb2xvcjoKICAgICAgICAgIGRhcmsgPyBjb25zdCBDb2xvcigweEZGMTIxNDE3KSA6IGNvbnN0IENvbG9yKDB4RkZGQUY2RUYpLAogICAgICBhcHBCYXJUaGVtZTogQXBwQmFyVGhlbWUoCiAgICAgICAgYmFja2dyb3VuZENvbG9yOgogICAgICAgICAgICBkYXJrID8gY29uc3QgQ29sb3IoMHhGRjEyMTQxNykgOiBjb25zdCBDb2xvcigweEZGRkFGNkVGKSwKICAgICAgICBlbGV2YXRpb246IDAsCiAgICAgICAgc2Nyb2xsZWRVbmRlckVsZXZhdGlvbjogMCwKICAgICAgKSwKICAgICAgbmF2aWdhdGlvbkJhclRoZW1lOiBOYXZpZ2F0aW9uQmFyVGhlbWVEYXRhKAogICAgICAgIGJhY2tncm91bmRDb2xvcjogZGFyayA/IGNvbnN0IENvbG9yKDB4RkYxQjFFMjQpIDogQ29sb3JzLndoaXRlLAogICAgICAgIGluZGljYXRvckNvbG9yOiBzY2hlbWUucHJpbWFyeUNvbnRhaW5lciwKICAgICAgKSwKICAgICk7CiAgfQoKICBAb3ZlcnJpZGUKICBXaWRnZXQgYnVpbGQoQnVpbGRDb250ZXh0IGNvbnRleHQpIHsKICAgIHJldHVybiBBbmltYXRlZEJ1aWxkZXIoCiAgICAgIGFuaW1hdGlvbjogd2lkZ2V0LnN0YXRlLAogICAgICBidWlsZGVyOiAoY29udGV4dCwgXykgPT4gTWF0ZXJpYWxBcHAoCiAgICAgICAgdGl0bGU6ICfogIPnoJTpmIXor7snLAogICAgICAgIGRlYnVnU2hvd0NoZWNrZWRNb2RlQmFubmVyOiBmYWxzZSwKICAgICAgICB0aGVtZTogX3RoZW1lKEJyaWdodG5lc3MubGlnaHQpLAogICAgICAgIGRhcmtUaGVtZTogX3RoZW1lKEJyaWdodG5lc3MuZGFyayksCiAgICAgICAgdGhlbWVNb2RlOiB3aWRnZXQuc3RhdGUuZGFya01vZGUgPyBUaGVtZU1vZGUuZGFyayA6IFRoZW1lTW9kZS5saWdodCwKICAgICAgICBob21lOiBIb21lUGFnZSgKICAgICAgICAgIGRhdGE6IHdpZGdldC5kYXRhLAogICAgICAgICAgZGljdFNlcnZpY2U6IGRpY3RTZXJ2aWNlLAogICAgICAgICAgc3RhdGU6IHdpZGdldC5zdGF0ZSwKICAgICAgICApLAogICAgICApLAogICAgKTsKICB9Cn0K
+import 'package:flutter/material.dart';
+
+import 'pages/home_page.dart';
+import 'services.dart';
+import 'state.dart';
+import 'store.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final data = DataService();
+  await data.load();
+  // M3：先从本地存储恢复收藏/已读/设置/译文缓存，再启动界面。
+  final store = await AppStore.load();
+  final state = AppState(store: store);
+  await state.init();
+  // 每日文章：先用上次缓存的远程数据替换内置样例（不等网络）；
+  // 今天的补拉在 HomePage 打开后由 checkDailyFeed 触发。
+  await state.applyCachedFeed(data);
+  // 文章库播种：当前文章（内置样例或缓存的远程数据）先收进库，
+  // 保证第一次打开就有文章库，收藏的文章从此长期有原文可回。
+  state.mergeIntoLibrary(data.articles);
+  runApp(ReadingApp(data: data, state: state));
+}
+
+class ReadingApp extends StatefulWidget {
+  final DataService data;
+  final AppState state;
+  const ReadingApp({super.key, required this.data, required this.state});
+
+  @override
+  State<ReadingApp> createState() => _ReadingAppState();
+}
+
+class _ReadingAppState extends State<ReadingApp> {
+  late final DictionaryService dictService = DictionaryService(widget.data);
+
+  ThemeData _theme(Brightness brightness) {
+    final dark = brightness == Brightness.dark;
+    final scheme = ColorScheme.fromSeed(
+      seedColor: const Color(0xFF0F766E),
+      brightness: brightness,
+    ).copyWith(
+      surface: dark ? const Color(0xFF1B1E24) : const Color(0xFFFFFDF8),
+    );
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+      scaffoldBackgroundColor:
+          dark ? const Color(0xFF121417) : const Color(0xFFFAF6EF),
+      appBarTheme: AppBarTheme(
+        backgroundColor:
+            dark ? const Color(0xFF121417) : const Color(0xFFFAF6EF),
+        elevation: 0,
+        scrolledUnderElevation: 0,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: dark ? const Color(0xFF1B1E24) : Colors.white,
+        indicatorColor: scheme.primaryContainer,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: widget.state,
+      builder: (context, _) => MaterialApp(
+        title: '考研阅读',
+        debugShowCheckedModeBanner: false,
+        theme: _theme(Brightness.light),
+        darkTheme: _theme(Brightness.dark),
+        themeMode: widget.state.darkMode ? ThemeMode.dark : ThemeMode.light,
+        home: HomePage(
+          data: widget.data,
+          dictService: dictService,
+          state: widget.state,
+        ),
+      ),
+    );
+  }
+}

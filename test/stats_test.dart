@@ -1,1 +1,79 @@
-aW1wb3J0ICdwYWNrYWdlOmVuZ2xpc2hfcmVhZGluZ19hcHAvc3RhdHMuZGFydCc7CmltcG9ydCAncGFja2FnZTpmbHV0dGVyX3Rlc3QvZmx1dHRlcl90ZXN0LmRhcnQnOwoKdm9pZCBtYWluKCkgewogIC8vIDIwMjYtMTItMDQg5piv5ZGo5LqU77yb5pys5ZGo5LiA5pivIDIwMjYtMTEtMzDjgIIKICBmaW5hbCBmcmlkYXkgPSBEYXRlVGltZSgyMDI2LCAxMiwgNCk7CgogIGdyb3VwKCfmjInml6XntK/orqEnLCAoKSB7CiAgICB0ZXN0KCdhZGRSZWFkaW5nU2Vjb25kcyDntK/liqDvvJswIOWSjOi0n+aVsOS4jeiusCcsICgpIHsKICAgICAgdmFyIGxvZyA9IDxTdHJpbmcsIGludD57fTsKICAgICAgbG9nID0gYWRkUmVhZGluZ1NlY29uZHMobG9nLCAnMjAyNi0xMi0wNCcsIDkwKTsKICAgICAgbG9nID0gYWRkUmVhZGluZ1NlY29uZHMobG9nLCAnMjAyNi0xMi0wNCcsIDMwKTsKICAgICAgbG9nID0gYWRkUmVhZGluZ1NlY29uZHMobG9nLCAnMjAyNi0xMi0wNCcsIDApOwogICAgICBsb2cgPSBhZGRSZWFkaW5nU2Vjb25kcyhsb2csICcyMDI2LTEyLTAzJywgLTUpOwogICAgICBleHBlY3QobG9nLCB7JzIwMjYtMTItMDQnOiAxMjB9KTsKICAgIH0pOwoKICAgIHRlc3QoJ3JlYWRpbmdTZWNvbmRzT24g5rKh6K6w5b2V55qE5pel5a2Q5pivIDAnLCAoKSB7CiAgICAgIGV4cGVjdChyZWFkaW5nU2Vjb25kc09uKGNvbnN0IHt9LCAnMjAyNi0xMi0wNCcpLCAwKTsKICAgICAgZXhwZWN0KHJlYWRpbmdTZWNvbmRzT24oY29uc3QgeycyMDI2LTEyLTA0JzogNjF9LCAnMjAyNi0xMi0wNCcpLCA2MSk7CiAgICB9KTsKICB9KTsKCiAgZ3JvdXAoJ+acrOWRqO+8iOiHqueEtuWRqO+8jOWRqOS4gOi1t+eCue+8iScsICgpIHsKICAgIHRlc3QoJ+WPqueul+acrOWRqOS4gOWIsOWRqOaXpe+8jOS4iuWRqOeahOS4jeeulycsICgpIHsKICAgICAgZmluYWwgbG9nID0gewogICAgICAgICcyMDI2LTExLTI5JzogNjAwLCAvLyDkuIrlkajml6XvvIzkuI3nrpcKICAgICAgICAnMjAyNi0xMS0zMCc6IDYwLCAvLyDmnKzlkajkuIAKICAgICAgICAnMjAyNi0xMi0wNCc6IDEyMCwgLy8g5LuK5aSp77yI5ZGo5LqU77yJCiAgICAgICAgJzIwMjYtMTItMDYnOiAzMCwgLy8g5pys5ZGo5pel77yI5pyq5p2l5Lmf566X6L+b5pys5ZGo56qX5Y+j77yJCiAgICAgIH07CiAgICAgIGV4cGVjdChyZWFkaW5nU2Vjb25kc1RoaXNXZWVrKGxvZywgZnJpZGF5KSwgMjEwKTsKICAgIH0pOwoKICAgIHRlc3QoJ+WRqOS4gOW9k+Wkqe+8mueql+WPo+S7juS7iuWkqeW8gOWniycsICgpIHsKICAgICAgZmluYWwgbW9uZGF5ID0gRGF0ZVRpbWUoMjAyNiwgMTEsIDMwKTsKICAgICAgZmluYWwgbG9nID0geycyMDI2LTExLTI5JzogNjAwLCAnMjAyNi0xMS0zMCc6IDQ1fTsKICAgICAgZXhwZWN0KHJlYWRpbmdTZWNvbmRzVGhpc1dlZWsobG9nLCBtb25kYXkpLCA0NSk7CiAgICB9KTsKICB9KTsKCiAgZ3JvdXAoJ+i/nue7reWkqeaVsCcsICgpIHsKICAgIHRlc3QoJ+S7iuWkqei1t+i/nue7reS4ieWkqScsICgpIHsKICAgICAgZmluYWwgbG9nID0gewogICAgICAgICcyMDI2LTEyLTA0JzogMTAsCiAgICAgICAgJzIwMjYtMTItMDMnOiAxMCwKICAgICAgICAnMjAyNi0xMi0wMic6IDEwLAogICAgICAgICcyMDI2LTExLTMwJzogMTAsIC8vIOS4remXtOaWreS6hiAxMi0wMQogICAgICB9OwogICAgICBleHBlY3QocmVhZGluZ1N0cmVha0RheXMobG9nLCBmcmlkYXkpLCAzKTsKICAgIH0pOwoKICAgIHRlc3QoJ+S7iuWkqei/mOayoeivu++8muS7juaYqOWkqei1t+eul++8jOS4jeebtOaOpeaWreetvicsICgpIHsKICAgICAgZmluYWwgbG9nID0geycyMDI2LTEyLTAzJzogMTAsICcyMDI2LTEyLTAyJzogMTB9OwogICAgICBleHBlY3QocmVhZGluZ1N0cmVha0RheXMobG9nLCBmcmlkYXkpLCAyKTsKICAgIH0pOwoKICAgIHRlc3QoJ+S7iuWkqeaYqOWkqemDveayoeivu++8mjAnLCAoKSB7CiAgICAgIGZpbmFsIGxvZyA9IHsnMjAyNi0xMi0wMic6IDEwfTsKICAgICAgZXhwZWN0KHJlYWRpbmdTdHJlYWtEYXlzKGxvZywgZnJpZGF5KSwgMCk7CiAgICAgIGV4cGVjdChyZWFkaW5nU3RyZWFrRGF5cyhjb25zdCB7fSwgZnJpZGF5KSwgMCk7CiAgICB9KTsKCiAgICB0ZXN0KCfnp5LmlbDkuLogMCDnmoTml6XlrZDkuI3nrpfor7vov4cnLCAoKSB7CiAgICAgIGZpbmFsIGxvZyA9IHsnMjAyNi0xMi0wNCc6IDAsICcyMDI2LTEyLTAzJzogMTB9OwogICAgICBleHBlY3QocmVhZGluZ1N0cmVha0RheXMobG9nLCBmcmlkYXkpLCAxKTsKICAgIH0pOwogIH0pOwoKICBncm91cCgn5YiG6ZKf5o2i566XJywgKCkgewogICAgdGVzdCgnc2Vjb25kc1RvTWludXRlc++8mjAg56eS5pivIDAg5YiG77yM5Zub6IiN5LqU5YWlJywgKCkgewogICAgICBleHBlY3Qoc2Vjb25kc1RvTWludXRlcygwKSwgMCk7CiAgICAgIGV4cGVjdChzZWNvbmRzVG9NaW51dGVzKDMwKSwgMSk7CiAgICAgIGV4cGVjdChzZWNvbmRzVG9NaW51dGVzKDg5KSwgMSk7CiAgICAgIGV4cGVjdChzZWNvbmRzVG9NaW51dGVzKDkwKSwgMik7CiAgICAgIGV4cGVjdChzZWNvbmRzVG9NaW51dGVzKDYwMCksIDEwKTsKICAgIH0pOwogIH0pOwp9Cg==
+import 'package:english_reading_app/stats.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  // 2026-12-04 是周五；本周一是 2026-11-30。
+  final friday = DateTime(2026, 12, 4);
+
+  group('按日累计', () {
+    test('addReadingSeconds 累加；0 和负数不记', () {
+      var log = <String, int>{};
+      log = addReadingSeconds(log, '2026-12-04', 90);
+      log = addReadingSeconds(log, '2026-12-04', 30);
+      log = addReadingSeconds(log, '2026-12-04', 0);
+      log = addReadingSeconds(log, '2026-12-03', -5);
+      expect(log, {'2026-12-04': 120});
+    });
+
+    test('readingSecondsOn 没记录的日子是 0', () {
+      expect(readingSecondsOn(const {}, '2026-12-04'), 0);
+      expect(readingSecondsOn(const {'2026-12-04': 61}, '2026-12-04'), 61);
+    });
+  });
+
+  group('本周（自然周，周一起点）', () {
+    test('只算本周一到周日，上周的不算', () {
+      final log = {
+        '2026-11-29': 600, // 上周日，不算
+        '2026-11-30': 60, // 本周一
+        '2026-12-04': 120, // 今天（周五）
+        '2026-12-06': 30, // 本周日（未来也算进本周窗口）
+      };
+      expect(readingSecondsThisWeek(log, friday), 210);
+    });
+
+    test('周一当天：窗口从今天开始', () {
+      final monday = DateTime(2026, 11, 30);
+      final log = {'2026-11-29': 600, '2026-11-30': 45};
+      expect(readingSecondsThisWeek(log, monday), 45);
+    });
+  });
+
+  group('连续天数', () {
+    test('今天起连续三天', () {
+      final log = {
+        '2026-12-04': 10,
+        '2026-12-03': 10,
+        '2026-12-02': 10,
+        '2026-11-30': 10, // 中间断了 12-01
+      };
+      expect(readingStreakDays(log, friday), 3);
+    });
+
+    test('今天还没读：从昨天起算，不直接断签', () {
+      final log = {'2026-12-03': 10, '2026-12-02': 10};
+      expect(readingStreakDays(log, friday), 2);
+    });
+
+    test('今天昨天都没读：0', () {
+      final log = {'2026-12-02': 10};
+      expect(readingStreakDays(log, friday), 0);
+      expect(readingStreakDays(const {}, friday), 0);
+    });
+
+    test('秒数为 0 的日子不算读过', () {
+      final log = {'2026-12-04': 0, '2026-12-03': 10};
+      expect(readingStreakDays(log, friday), 1);
+    });
+  });
+
+  group('分钟换算', () {
+    test('secondsToMinutes：0 秒是 0 分，四舍五入', () {
+      expect(secondsToMinutes(0), 0);
+      expect(secondsToMinutes(30), 1);
+      expect(secondsToMinutes(89), 1);
+      expect(secondsToMinutes(90), 2);
+      expect(secondsToMinutes(600), 10);
+    });
+  });
+}

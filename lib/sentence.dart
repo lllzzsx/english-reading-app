@@ -1,1 +1,230 @@
-aW1wb3J0ICdtb2RlbHMuZGFydCc7CgovLy8g6YCJ5Y+lIC8g5Y+l5a2Q5YiG5p6QIC8g5pCc57SiIC8g5a+85Ye655qE57qv6YC76L6R77yI5YWo6YOo5Y+v5Y2V5rWL77yM5LiN5L6d6LWWIFVJIOS4juWtmOWCqO+8ieOAggovLy8KLy8vIOivjee6p+WPo+W+hO+8muauteiQveWFiOaMiSBbdG9rZW5pemVQYXJhZ3JhcGhdIOWIh+aIkCB0b2tlbu+8iOWNleivjeS4juepuueZvS/moIfngrnkuqTmm7/vvInvvIwKLy8vIOOAjOesrOWHoOS4quivjeOAjeS4gOW+i+aMhyoq5Y2V6K+N5bqP5Y+3KirvvIjlj6rmlbDljZXor40gdG9rZW7vvIzku44gMCDotbfvvInvvIzmoIfngrnnqbrnmb3kuI3orqHmlbDjgIIKLy8vIOmAieWPpeiMg+WbtOOAgeaUtuiXj+iusOW9lemHjOeahOi1t+atouS9jee9ruOAgei3s+WbnumrmOS6rumDveeUqOi/meS4quWPo+W+hO+8jOWFqCBBcHAg5LiA6Ie044CCCgpmaW5hbCBfdG9rZW5SZSA9IFJlZ0V4cChyIltBLVphLXpdKyg/Olsn4oCZXC1dW0EtWmEtel0rKSp8W15BLVphLXpdKyIpOwpmaW5hbCBfd29yZFJlID0gUmVnRXhwKHIiXltBLVphLXpdIik7CgovLy8g5oqK5q616JC95YiH5oiQIHRva2VuIOWIl+ihqO+8iOS4jumYheivu+mhtea4suafk+eUqOeahOWIh+azleWujOWFqOS4gOiHtO+8ieOAggpMaXN0PFN0cmluZz4gdG9rZW5pemVQYXJhZ3JhcGgoU3RyaW5nIHRleHQpID0+CiAgICBfdG9rZW5SZS5hbGxNYXRjaGVzKHRleHQpLm1hcCgobSkgPT4gbS5ncm91cCgwKSEpLnRvTGlzdCgpOwoKLy8vIOaYr+S4jeaYr+WNleivjSB0b2tlbu+8iOepuueZveOAgeagh+eCueS4jeaYr++8ieOAggpib29sIGlzV29yZFRva2VuKFN0cmluZyB0b2spID0+IF93b3JkUmUuaGFzTWF0Y2godG9rKTsKCi8vLyDmr4/kuKogdG9rZW4g5a+55bqU55qE5Y2V6K+N5bqP5Y+377yb6Z2e5Y2V6K+NIHRva2VuIOS4uiAtMeOAggpMaXN0PGludD4gd29yZE9yZGluYWxzT2YoTGlzdDxTdHJpbmc+IHRva2VucykgewogIGZpbmFsIG91dCA9IDxpbnQ+W107CiAgdmFyIHcgPSAwOwogIGZvciAoZmluYWwgdCBpbiB0b2tlbnMpIHsKICAgIGlmIChpc1dvcmRUb2tlbih0KSkgewogICAgICBvdXQuYWRkKHcrKyk7CiAgICB9IGVsc2UgewogICAgICBvdXQuYWRkKC0xKTsKICAgIH0KICB9CiAgcmV0dXJuIG91dDsKfQoKLy8vIOivjee6p+mAieWMuu+8mltzdGFydF0g5LiOIFtlbmRdIOmDveaYr+WNleivjeW6j+WPt++8jOS/neivgSBzdGFydCA8PSBlbmTjgIIKY2xhc3MgV29yZFJhbmdlIHsKICBmaW5hbCBpbnQgc3RhcnQ7CiAgZmluYWwgaW50IGVuZDsKICBjb25zdCBXb3JkUmFuZ2UodGhpcy5zdGFydCwgdGhpcy5lbmQpOwoKICAvLy8g5Lul6ZW/5oyJ55qE6K+N5Li66ZSa54K544CB5Y+m5LiA5Liq6K+N5Li65Y+m5LiA56uv77yM6Ieq5Yqo5o6S5q2j5pa55ZCR44CCCiAgZmFjdG9yeSBXb3JkUmFuZ2UuZnJvbUFuY2hvcihpbnQgYW5jaG9yLCBpbnQgb3RoZXIpID0+CiAgICAgIG90aGVyID49IGFuY2hvciA/IFdvcmRSYW5nZShhbmNob3IsIG90aGVyKSA6IFdvcmRSYW5nZShvdGhlciwgYW5jaG9yKTsKCiAgYm9vbCBjb250YWlucyhpbnQgd29yZE9yZGluYWwpID0+IHdvcmRPcmRpbmFsID49IHN0YXJ0ICYmIHdvcmRPcmRpbmFsIDw9IGVuZDsKCiAgaW50IGdldCBsZW5ndGggPT4gZW5kIC0gc3RhcnQgKyAxOwoKICBAb3ZlcnJpZGUKICBib29sIG9wZXJhdG9yID09KE9iamVjdCBvdGhlcikgPT4KICAgICAgb3RoZXIgaXMgV29yZFJhbmdlICYmIG90aGVyLnN0YXJ0ID09IHN0YXJ0ICYmIG90aGVyLmVuZCA9PSBlbmQ7CgogIEBvdmVycmlkZQogIGludCBnZXQgaGFzaENvZGUgPT4gT2JqZWN0Lmhhc2goc3RhcnQsIGVuZCk7CgogIEBvdmVycmlkZQogIFN0cmluZyB0b1N0cmluZygpID0+ICdXb3JkUmFuZ2UoJHN0YXJ0LCAkZW5kKSc7Cn0KCi8vLyDku47mrrXokL3ljp/mlofph4zmiKrlh7ogW3JhbmdlXSDopobnm5bnmoTmlofmnKzvvJrku47otbflp4vor43nmoTnrKzkuIDkuKrlrZfnrKbliLDnu5PmnZ/or43nmoQKLy8vIOacgOWQjuS4gOS4quWtl+espu+8jOS4remXtOeahOagh+eCuS/nqbrnmb3ljp/moLfkv53nlZnvvJvkuKTnq6/ntKfotLTor43nmoTmoIfngrnvvIjlj6XmnKvnmoTlj6Xlj7fjgIEKLy8vIOWMheijueeahOW8leWPty/mi6zlj7fvvInnrpfov5nlj6XnmoTooaPmnI3vvIzkuIDotbfluKbkuIrigJTigJTmlLbol4/kuIDlj6XkuI3og73miorlj6Xlj7fkuKLkuobjgIIKLy8vIOiMg+WbtOi2iueVjOaXtuWkuee0p+WIsOacieaViOivjeaVsO+8m+auteiQveayoeacieivjeaXtui/lOWbnuepuuS4suOAggpTdHJpbmcgZXh0cmFjdFNlbnRlbmNlVGV4dChTdHJpbmcgcGFyYWdyYXBoLCBXb3JkUmFuZ2UgcmFuZ2UpIHsKICBmaW5hbCB0b2tlbnMgPSB0b2tlbml6ZVBhcmFncmFwaChwYXJhZ3JhcGgpOwogIGZpbmFsIG9yZGluYWxzID0gd29yZE9yZGluYWxzT2YodG9rZW5zKTsKICBmaW5hbCB3b3JkQ291bnQgPSBvcmRpbmFscy53aGVyZSgobykgPT4gbyA+PSAwKS5sZW5ndGg7CiAgaWYgKHdvcmRDb3VudCA9PSAwKSByZXR1cm4gJyc7CiAgZmluYWwgcyA9IHJhbmdlLnN0YXJ0LmNsYW1wKDAsIHdvcmRDb3VudCAtIDEpOwogIGZpbmFsIGUgPSByYW5nZS5lbmQuY2xhbXAocywgd29yZENvdW50IC0gMSk7CiAgdmFyIHN0YXJ0VG9rID0gb3JkaW5hbHMuaW5kZXhPZihzKTsKICB2YXIgZW5kVG9rID0gb3JkaW5hbHMuaW5kZXhPZihlKTsKICBpZiAoc3RhcnRUb2sgPCAwIHx8IGVuZFRvayA8IDApIHJldHVybiAnJzsKICBmaW5hbCB3cyA9IFJlZ0V4cChyJ1xzJyk7CiAgYm9vbCBzdGFydHNXaXRoV3MoU3RyaW5nIHMpID0+IHMuaXNOb3RFbXB0eSAmJiB3cy5oYXNNYXRjaChzWzBdKTsKICBib29sIGVuZHNXaXRoV3MoU3RyaW5nIHMpID0+IHMuaXNOb3RFbXB0eSAmJiB3cy5oYXNNYXRjaChzW3MubGVuZ3RoIC0gMV0pOwogIC8vIOWQkeWkluaJqeS4gOWwj+atpe+8muebuOmCuyB0b2tlbiDkuI3ku6Xnqbrnmb3lvIDlpLQv57uT5bC+ID0g57Sn6LS055qE5qCH54K577yM5bim5LiK44CCCiAgd2hpbGUgKHN0YXJ0VG9rID4gMCAmJiAhZW5kc1dpdGhXcyh0b2tlbnNbc3RhcnRUb2sgLSAxXSkpIHsKICAgIHN0YXJ0VG9rLS07CiAgfQogIHdoaWxlIChlbmRUb2sgPCB0b2tlbnMubGVuZ3RoIC0gMSAmJiAhc3RhcnRzV2l0aFdzKHRva2Vuc1tlbmRUb2sgKyAxXSkpIHsKICAgIGVuZFRvaysrOwogIH0KICByZXR1cm4gdG9rZW5zLnN1Ymxpc3Qoc3RhcnRUb2ssIGVuZFRvayArIDEpLmpvaW4oKS50cmltKCk7Cn0KCi8vLyDmiormrrXokL3lhoXnmoTlrZfnrKblgY/np7vvvIjmuLLmn5PlsYLlkb3kuK3mtYvor5Xnu5nlh7rvvInmmKDlsITliLDljZXor43luo/lj7fvvJoKLy8vIOiQveWcqOWNleivjeS4iuWPluivpeivje+8m+iQveWcqOagh+eCuS/nqbrnmb3kuIrlj5bmnIDov5HnmoTor43vvIjlkIzot53lj5bliY3kuIDkuKrvvInvvJsKLy8vIOi2iueVjOWkuee0p+OAguauteiQveayoeacieivjei/lOWbniAtMeOAggppbnQgd29yZE9yZGluYWxBdENoYXJPZmZzZXQoTGlzdDxTdHJpbmc+IHRva2VucywgaW50IGNoYXJPZmZzZXQpIHsKICBmaW5hbCBvcmRpbmFscyA9IHdvcmRPcmRpbmFsc09mKHRva2Vucyk7CiAgdmFyIHBvcyA9IDA7CiAgaW50PyBsYXN0V29yZEVuZDsgLy8g5LiK5LiA5Liq5Y2V6K+NIHRva2VuIOeahOe7k+adn+WBj+enu+S4juW6j+WPtwogIGludD8gbGFzdFdvcmRPcmQ7CiAgZm9yICh2YXIgaSA9IDA7IGkgPCB0b2tlbnMubGVuZ3RoOyBpKyspIHsKICAgIGZpbmFsIHN0YXJ0ID0gcG9zOwogICAgZmluYWwgZW5kID0gcG9zICsgdG9rZW5zW2ldLmxlbmd0aDsKICAgIHBvcyA9IGVuZDsKICAgIGlmIChvcmRpbmFsc1tpXSA+PSAwKSB7CiAgICAgIGlmIChjaGFyT2Zmc2V0ID49IHN0YXJ0ICYmIGNoYXJPZmZzZXQgPCBlbmQpIHJldHVybiBvcmRpbmFsc1tpXTsKICAgICAgaWYgKGNoYXJPZmZzZXQgPCBzdGFydCkgewovLyDokL3lnKjov5nkuKror43kuYvliY3nmoTnqbrpmpnvvJrmr5TovoPkuI7liY3lkI7or43nmoTot53nprvjgIIKICAgICAgICBpZiAobGFzdFdvcmRPcmQgPT0gbnVsbCkgcmV0dXJuIG9yZGluYWxzW2ldOwogICAgICAgIGZpbmFsIGRQcmV2ID0gY2hhck9mZnNldCAtIChsYXN0V29yZEVuZCA/PyBzdGFydCk7CiAgICAgICAgZmluYWwgZE5leHQgPSBzdGFydCAtIGNoYXJPZmZzZXQ7CiAgICAgICAgcmV0dXJuIGROZXh0IDwgZFByZXYgPyBvcmRpbmFsc1tpXSA6IGxhc3RXb3JkT3JkOwogICAgICB9CiAgICAgIGxhc3RXb3JkRW5kID0gZW5kOwogICAgICBsYXN0V29yZE9yZCA9IG9yZGluYWxzW2ldOwogICAgfQogIH0KICByZXR1cm4gbGFzdFdvcmRPcmQgPz8gLTE7Cn0KCi8vLyDlj6XlrZDliIbmnpDnmoTnvJPlrZjplK7vvJrlr7nlj6XlrZDljp/mloflgZogRk5WLTFhIDMyIOS9jeWTiOW4jO+8iOWunueOsOeugOWNleOAgeaXoOS+nei1luOAgQovLy8g6Leo6L+Q6KGM56iz5a6a77yM5LiN5YOPIFN0cmluZy5oYXNoQ29kZSDpgqPmoLflj6rkv53or4Hov5vnqIvlhoXkuIDoh7TvvInjgIIKLy8vIOWQjOS4gOWPpe+8iOaWh+acrOebuOWQjO+8ieawuOi/nOWQjOS4gOS4qumUru+8jOaUueS4gOS4quivjeWwseaYr+WPpuS4gOadoeOAggpTdHJpbmcgc2VudGVuY2VBbmFseXNpc0tleShTdHJpbmcgc2VudGVuY2UpIHsKICB2YXIgaGFzaCA9IDB4ODExYzlkYzU7CiAgZm9yIChmaW5hbCB1bml0IGluIHNlbnRlbmNlLmNvZGVVbml0cykgewogICAgaGFzaCBePSB1bml0OwogICAgaGFzaCA9IChoYXNoICogMHgwMTAwMDE5MykgJiAweGZmZmZmZmZmOwogIH0KICByZXR1cm4gJ3NhXyR7aGFzaC50b1JhZGl4U3RyaW5nKDE2KS5wYWRMZWZ0KDgsICcwJyl9JzsKfQoKLy8vIOWPpeWtkOWIhuaekOeahOezu+e7n+aPkOekuuivje+8muimgeaxguaooeWei+aMieS6lOS4quWbuuWumuWwj+agh+mimOi+k+WHuu+8jAovLy8gW3BhcnNlU2VudGVuY2VBbmFseXNpc10g5oyJ5ZCM5LiA57uE5qCH6aKY5ouG5Z2X77yM5Lik6L655b+F6aG75ZCM5q2l5pS544CCCi8vIOazqOaEj++8muagh+mimOeUqOeahOWFqOinkuaWueaLrOWPt+S7pSBcdTMwMTAgLyBcdTMwMTEg6L2s5LmJ5YaZ77yM6YG/5YWN5a2X6Z2i5a2X56ymCi8vIOWcqOafkOS6m+e8lui+kS/kvKDovpPnjq/oioLkuKLlpLHvvJvov5DooYzml7bmi7zlh7rnmoTlrZfnrKbkuLLkuI7lrZfpnaLlhpnms5XlrozlhajkuIDoh7TjgIIKY29uc3QgX2xiID0gJ1x1MzAxMCc7CmNvbnN0IF9yYiA9ICdcdTMwMTEnOwoKY29uc3Qgc2VudGVuY2VBbmFseXNpc1N5c3RlbVByb21wdCA9ICfkvaDmmK/kuIDlkI3ogIPnoJToi7Hor63kuIDnmoTplb/pmr7lj6XorrLluIjjgIInCiAgICAn6K+35YiG5p6Q55So5oi357uZ5Ye655qE6Iux5paH5Y+l5a2Q77yM5Lil5qC85oyJ5LiL6Z2i5LqU5Liq5bCP5qCH6aKY5YiG5Z2X6L6T5Ye677yM5q+P5Liq5qCH6aKY5Y2V54us5LiA6KGM44CB5Y6f5qC354Wn5oqE77yM5LiN6KaB5Yqg5YW25LuW5qCH6aKY44CB5LiN6KaB5Yqg5byA5Zy655m95ZKM5oC757uT77yaXG4nCiAgICAnJF9sYuS4reaWh+e/u+ivkSRfcmJcbicKICAgICckX2xi5Y+l5a2Q5Li75bmyJF9yYlxuJwogICAgJyRfbGLku47lj6XkuI7kv67ppbDmiJDliIYkX3JiXG4nCiAgICAnJF9sYumHjeeCueivjeaxhyRfcmJcbicKICAgICckX2xi6K+t5rOV54K5JF9yYlxuJwogICAgJ+imgeaxgu+8muWPpeWtkOS4u+W5suWPquWGmeS4u+iwk+WuvumqqOaetu+8m+S7juWPpeS4juS/rumlsOaIkOWIhumAkOS4queCueaYjuexu+Wei+WSjOS/rumlsOWvueixoe+8mycKICAgICfph43ngrnor43msYfmjJHlr7nogIPnoJTnlJ/mnIDmnInku7flgLznmoQgMy02IOS4qu+8jOe7meWHuuaWh+S4reS5ie+8m+ivreazleeCueWPquiusui/meWPpeecn+ato+eUqOWIsOeahOOAgic7Cgpjb25zdCBfYW5hbHlzaXNIZWFkZXJzID0gWyfkuK3mlofnv7vor5EnLCAn5Y+l5a2Q5Li75bmyJywgJ+S7juWPpeS4juS/rumlsOaIkOWIhicsICfph43ngrnor43msYcnLCAn6K+t5rOV54K5J107CgovLy8g5LiA5qyh5Y+l5a2Q5YiG5p6Q55qE57uT5p6E5YyW57uT5p6c44CC5qih5Z6L5rKh5oyJ5qCH6aKY6L6T5Ye65pe2IFtoYXNTZWN0aW9uc10g5Li6IGZhbHNl77yMCi8vLyDkupTlnZflhajnqbrjgIHljp/mlofmlbTmrrXmlL7lnKggW3Jhd10g6YeM77yM55WM6Z2i5pW05q615bGV56S677yM5LiN5YGH6KOF5ouG5aW95LqG44CCCmNsYXNzIFNlbnRlbmNlQW5hbHlzaXMgewogIGZpbmFsIFN0cmluZyB0cmFuc2xhdGlvbjsKICBmaW5hbCBTdHJpbmcgdHJ1bms7CiAgZmluYWwgU3RyaW5nIGNsYXVzZXM7CiAgZmluYWwgU3RyaW5nIHZvY2FiOwogIGZpbmFsIFN0cmluZyBncmFtbWFyOwoKICAvLy8g5qih5Z6L6L+U5Zue55qE5Y6f5paH77yI5pW05q6177yJ44CCCiAgZmluYWwgU3RyaW5nIHJhdzsKCiAgLy8vIOWunumZheW5sua0u+eahOW8leaTjiBpZO+8iGRlZXBzZWVrIC8gemhpcHXvvInvvJvnvJPlrZjph4zmsqHorrDml7bkuLrnqbrjgIIKICBmaW5hbCBTdHJpbmcgZW5naW5lSWQ7CgogIGNvbnN0IFNlbnRlbmNlQW5hbHlzaXMoewogICAgdGhpcy50cmFuc2xhdGlvbiA9ICcnLAogICAgdGhpcy50cnVuayA9ICcnLAogICAgdGhpcy5jbGF1c2VzID0gJycsCiAgICB0aGlzLnZvY2FiID0gJycsCiAgICB0aGlzLmdyYW1tYXIgPSAnJywKICAgIHJlcXVpcmVkIHRoaXMucmF3LAogICAgdGhpcy5lbmdpbmVJZCA9ICcnLAogIH0pOwoKICBib29sIGdldCBoYXNTZWN0aW9ucyA9PgogICAgICB0cmFuc2xhdGlvbi5pc05vdEVtcHR5IHx8CiAgICAgIHRydW5rLmlzTm90RW1wdHkgfHwKICAgICAgY2xhdXNlcy5pc05vdEVtcHR5IHx8CiAgICAgIHZvY2FiLmlzTm90RW1wdHkgfHwKICAgICAgZ3JhbW1hci5pc05vdEVtcHR5OwoKICBTZW50ZW5jZUFuYWx5c2lzIHdpdGhFbmdpbmUoU3RyaW5nIGlkKSA9PiBTZW50ZW5jZUFuYWx5c2lzKAogICAgICAgIHRyYW5zbGF0aW9uOiB0cmFuc2xhdGlvbiwKICAgICAgICB0cnVuazogdHJ1bmssCiAgICAgICAgY2xhdXNlczogY2xhdXNlcywKICAgICAgICB2b2NhYjogdm9jYWIsCiAgICAgICAgZ3JhbW1hcjogZ3JhbW1hciwKICAgICAgICByYXc6IHJhdywKICAgICAgICBlbmdpbmVJZDogaWQsCiAgICAgICk7Cn0KCi8vLyDnuq/lh73mlbDvvJrmiormqKHlnovov5Tlm57nmoTliIbmnpDmlofmnKzmjInkupTkuKrlm7rlrprmoIfpopjmi4blnZfjgIIKLy8vIOagh+mimOihjOWGmeazleWuueW/jeWFqOinki/ljYrop5Lmi6zlj7fkuI7moIfpopjlkI7ot5/lhpLlj7fvvJvkuIDkuKrmoIfpopjpg73msqHorqTlh7rmnaXml7YKLy8vIOi/lOWbniBoYXNTZWN0aW9ucz1mYWxzZSDnmoTnu5PmnpzvvIhyYXcg5L+d55WZ5pW05q6177yJ44CCClNlbnRlbmNlQW5hbHlzaXMgcGFyc2VTZW50ZW5jZUFuYWx5c2lzKFN0cmluZyByYXcsIHtTdHJpbmcgZW5naW5lSWQgPSAnJ30pIHsKICBmaW5hbCBoZWFkZXJSZSA9IFJlZ0V4cCgnXlxccypbJF9sYlxcW11cXHMqKCcgKwogICAgICBfYW5hbHlzaXNIZWFkZXJzLmpvaW4oJ3wnKSArCiAgICAgICcpXFxzKlskX3JiXFxdXVxccypbOu+8ml0/XFxzKlwkJyk7CiAgZmluYWwgc2VjdGlvbnMgPSA8U3RyaW5nLCBMaXN0PFN0cmluZz4+e307CiAgU3RyaW5nPyBjdXJyZW50OwogIHZhciBmb3VuZCA9IGZhbHNlOwogIGZvciAoZmluYWwgbGluZSBpbiByYXcuc3BsaXQoJ1xuJykpIHsKICAgIGZpbmFsIG0gPSBoZWFkZXJSZS5maXJzdE1hdGNoKGxpbmUpOwogICAgaWYgKG0gIT0gbnVsbCkgewogICAgICBjdXJyZW50ID0gbS5ncm91cCgxKSE7CiAgICAgIHNlY3Rpb25zLnB1dElmQWJzZW50KGN1cnJlbnQsICgpID0+IFtdKTsKICAgICAgZm91bmQgPSB0cnVlOwogICAgfSBlbHNlIGlmIChjdXJyZW50ICE9IG51bGwpIHsKICAgICAgc2VjdGlvbnNbY3VycmVudF0hLmFkZChsaW5lKTsKICAgIH0KICB9CiAgaWYgKCFmb3VuZCkgcmV0dXJuIFNlbnRlbmNlQW5hbHlzaXMocmF3OiByYXcsIGVuZ2luZUlkOiBlbmdpbmVJZCk7CiAgU3RyaW5nIHRha2UoU3RyaW5nIG5hbWUpID0+IChzZWN0aW9uc1tuYW1lXSA/PyBbXSkuam9pbignXG4nKS50cmltKCk7CiAgcmV0dXJuIFNlbnRlbmNlQW5hbHlzaXMoCiAgICB0cmFuc2xhdGlvbjogdGFrZSgn5Lit5paH57+76K+RJyksCiAgICB0cnVuazogdGFrZSgn5Y+l5a2Q5Li75bmyJyksCiAgICBjbGF1c2VzOiB0YWtlKCfku47lj6XkuI7kv67ppbDmiJDliIYnKSwKICAgIHZvY2FiOiB0YWtlKCfph43ngrnor43msYcnKSwKICAgIGdyYW1tYXI6IHRha2UoJ+ivreazleeCuScpLAogICAgcmF3OiByYXcsCiAgICBlbmdpbmVJZDogZW5naW5lSWQsCiAgKTsKfQoKLy8vIOe6r+WHveaVsO+8muaWh+eroOW6k+aQnOe0ouKAlOKAlOaMieagh+mimOaIluadpea6kOWBmuS4jeWMuuWIhuWkp+Wwj+WGmeeahOWMheWQq+WMuemFje+8mwovLy8g56m65p+l6K+i6L+U5Zue5YWo6YOo77yI5L+d5oyB5Y6f6aG65bqP77yJ44CCCkxpc3Q8QXJ0aWNsZT4gZmlsdGVyQXJ0aWNsZXNCeVF1ZXJ5KExpc3Q8QXJ0aWNsZT4gYXJ0aWNsZXMsIFN0cmluZyBxdWVyeSkgewogIGZpbmFsIHEgPSBxdWVyeS50cmltKCkudG9Mb3dlckNhc2UoKTsKICBpZiAocS5pc0VtcHR5KSByZXR1cm4gTGlzdC5vZihhcnRpY2xlcyk7CiAgcmV0dXJuIGFydGljbGVzCiAgICAgIC53aGVyZSgoYSkgPT4KICAgICAgICAgIGEudGl0bGUudG9Mb3dlckNhc2UoKS5jb250YWlucyhxKSB8fAogICAgICAgICAgYS5zb3VyY2UudG9Mb3dlckNhc2UoKS5jb250YWlucyhxKSkKICAgICAgLnRvTGlzdCgpOwp9Cg==
+import 'models.dart';
+
+/// 选句 / 句子分析 / 搜索 / 导出的纯逻辑（全部可单测，不依赖 UI 与存储）。
+///
+/// 词级口径：段落先按 [tokenizeParagraph] 切成 token（单词与空白/标点交替），
+/// 「第几个词」一律指**单词序号**（只数单词 token，从 0 起），标点空白不计数。
+/// 选句范围、收藏记录里的起止位置、跳回高亮都用这个口径，全 App 一致。
+
+final _tokenRe = RegExp(r"[A-Za-z]+(?:['’\-][A-Za-z]+)*|[^A-Za-z]+");
+final _wordRe = RegExp(r"^[A-Za-z]");
+
+/// 把段落切成 token 列表（与阅读页渲染用的切法完全一致）。
+List<String> tokenizeParagraph(String text) =>
+    _tokenRe.allMatches(text).map((m) => m.group(0)!).toList();
+
+/// 是不是单词 token（空白、标点不是）。
+bool isWordToken(String tok) => _wordRe.hasMatch(tok);
+
+/// 每个 token 对应的单词序号；非单词 token 为 -1。
+List<int> wordOrdinalsOf(List<String> tokens) {
+  final out = <int>[];
+  var w = 0;
+  for (final t in tokens) {
+    if (isWordToken(t)) {
+      out.add(w++);
+    } else {
+      out.add(-1);
+    }
+  }
+  return out;
+}
+
+/// 词级选区：[start] 与 [end] 都是单词序号，保证 start <= end。
+class WordRange {
+  final int start;
+  final int end;
+  const WordRange(this.start, this.end);
+
+  /// 以长按的词为锚点、另一个词为另一端，自动排正方向。
+  factory WordRange.fromAnchor(int anchor, int other) =>
+      other >= anchor ? WordRange(anchor, other) : WordRange(other, anchor);
+
+  bool contains(int wordOrdinal) => wordOrdinal >= start && wordOrdinal <= end;
+
+  int get length => end - start + 1;
+
+  @override
+  bool operator ==(Object other) =>
+      other is WordRange && other.start == start && other.end == end;
+
+  @override
+  int get hashCode => Object.hash(start, end);
+
+  @override
+  String toString() => 'WordRange($start, $end)';
+}
+
+/// 从段落原文里截出 [range] 覆盖的文本：从起始词的第一个字符到结束词的
+/// 最后一个字符，中间的标点/空白原样保留；两端紧贴词的标点（句末的句号、
+/// 包裹的引号/括号）算这句的衣服，一起带上——收藏一句不能把句号丢了。
+/// 范围越界时夹紧到有效词数；段落没有词时返回空串。
+String extractSentenceText(String paragraph, WordRange range) {
+  final tokens = tokenizeParagraph(paragraph);
+  final ordinals = wordOrdinalsOf(tokens);
+  final wordCount = ordinals.where((o) => o >= 0).length;
+  if (wordCount == 0) return '';
+  final s = range.start.clamp(0, wordCount - 1);
+  final e = range.end.clamp(s, wordCount - 1);
+  var startTok = ordinals.indexOf(s);
+  var endTok = ordinals.indexOf(e);
+  if (startTok < 0 || endTok < 0) return '';
+  final ws = RegExp(r'\s');
+  bool startsWithWs(String s) => s.isNotEmpty && ws.hasMatch(s[0]);
+  bool endsWithWs(String s) => s.isNotEmpty && ws.hasMatch(s[s.length - 1]);
+  // 向外扩一小步：相邻 token 不以空白开头/结尾 = 紧贴的标点，带上。
+  while (startTok > 0 && !endsWithWs(tokens[startTok - 1])) {
+    startTok--;
+  }
+  while (endTok < tokens.length - 1 && !startsWithWs(tokens[endTok + 1])) {
+    endTok++;
+  }
+  return tokens.sublist(startTok, endTok + 1).join().trim();
+}
+
+/// 把段落内的字符偏移（渲染层命中测试给出）映射到单词序号：
+/// 落在单词上取该词；落在标点/空白上取最近的词（同距取前一个）；
+/// 越界夹紧。段落没有词返回 -1。
+int wordOrdinalAtCharOffset(List<String> tokens, int charOffset) {
+  final ordinals = wordOrdinalsOf(tokens);
+  var pos = 0;
+  int? lastWordEnd; // 上一个单词 token 的结束偏移与序号
+  int? lastWordOrd;
+  for (var i = 0; i < tokens.length; i++) {
+    final start = pos;
+    final end = pos + tokens[i].length;
+    pos = end;
+    if (ordinals[i] >= 0) {
+      if (charOffset >= start && charOffset < end) return ordinals[i];
+      if (charOffset < start) {
+// 落在这个词之前的空隙：比较与前后词的距离。
+        if (lastWordOrd == null) return ordinals[i];
+        final dPrev = charOffset - (lastWordEnd ?? start);
+        final dNext = start - charOffset;
+        return dNext < dPrev ? ordinals[i] : lastWordOrd;
+      }
+      lastWordEnd = end;
+      lastWordOrd = ordinals[i];
+    }
+  }
+  return lastWordOrd ?? -1;
+}
+
+/// 句子分析的缓存键：对句子原文做 FNV-1a 32 位哈希（实现简单、无依赖、
+/// 跨运行稳定，不像 String.hashCode 那样只保证进程内一致）。
+/// 同一句（文本相同）永远同一个键，改一个词就是另一条。
+String sentenceAnalysisKey(String sentence) {
+  var hash = 0x811c9dc5;
+  for (final unit in sentence.codeUnits) {
+    hash ^= unit;
+    hash = (hash * 0x01000193) & 0xffffffff;
+  }
+  return 'sa_${hash.toRadixString(16).padLeft(8, '0')}';
+}
+
+/// 句子分析的系统提示词：要求模型按五个固定小标题输出，
+/// [parseSentenceAnalysis] 按同一组标题拆块，两边必须同步改。
+// 注意：标题用的全角方括号以 \u3010 / \u3011 转义写，避免字面字符
+// 在某些编辑/传输环节丢失；运行时拼出的字符串与字面写法完全一致。
+const _lb = '\u3010';
+const _rb = '\u3011';
+
+const sentenceAnalysisSystemPrompt = '你是一名考研英语一的长难句讲师。'
+    '请分析用户给出的英文句子，严格按下面五个小标题分块输出，每个标题单独一行、原样照抄，不要加其他标题、不要加开场白和总结：\n'
+    '$_lb中文翻译$_rb\n'
+    '$_lb句子主干$_rb\n'
+    '$_lb从句与修饰成分$_rb\n'
+    '$_lb重点词汇$_rb\n'
+    '$_lb语法点$_rb\n'
+    '要求：句子主干只写主谓宾骨架；从句与修饰成分逐个点明类型和修饰对象；'
+    '重点词汇挑对考研生最有价值的 3-6 个，给出文中义；语法点只讲这句真正用到的。';
+
+const _analysisHeaders = ['中文翻译', '句子主干', '从句与修饰成分', '重点词汇', '语法点'];
+
+/// 一次句子分析的结构化结果。模型没按标题输出时 [hasSections] 为 false，
+/// 五块全空、原文整段放在 [raw] 里，界面整段展示，不假装拆好了。
+class SentenceAnalysis {
+  final String translation;
+  final String trunk;
+  final String clauses;
+  final String vocab;
+  final String grammar;
+
+  /// 模型返回的原文（整段）。
+  final String raw;
+
+  /// 实际干活的引擎 id（deepseek / zhipu）；缓存里没记时为空。
+  final String engineId;
+
+  const SentenceAnalysis({
+    this.translation = '',
+    this.trunk = '',
+    this.clauses = '',
+    this.vocab = '',
+    this.grammar = '',
+    required this.raw,
+    this.engineId = '',
+  });
+
+  bool get hasSections =>
+      translation.isNotEmpty ||
+      trunk.isNotEmpty ||
+      clauses.isNotEmpty ||
+      vocab.isNotEmpty ||
+      grammar.isNotEmpty;
+
+  SentenceAnalysis withEngine(String id) => SentenceAnalysis(
+        translation: translation,
+        trunk: trunk,
+        clauses: clauses,
+        vocab: vocab,
+        grammar: grammar,
+        raw: raw,
+        engineId: id,
+      );
+}
+
+/// 纯函数：把模型返回的分析文本按五个固定标题拆块。
+/// 标题行写法容忍全角/半角括号与标题后跟冒号；一个标题都没认出来时
+/// 返回 hasSections=false 的结果（raw 保留整段）。
+SentenceAnalysis parseSentenceAnalysis(String raw, {String engineId = ''}) {
+  final headerRe = RegExp('^\\s*[$_lb\\[]\\s*(' +
+      _analysisHeaders.join('|') +
+      ')\\s*[$_rb\\]]\\s*[:：]?\\s*\$');
+  final sections = <String, List<String>>{};
+  String? current;
+  var found = false;
+  for (final line in raw.split('\n')) {
+    final m = headerRe.firstMatch(line);
+    if (m != null) {
+      current = m.group(1)!;
+      sections.putIfAbsent(current, () => []);
+      found = true;
+    } else if (current != null) {
+      sections[current]!.add(line);
+    }
+  }
+  if (!found) return SentenceAnalysis(raw: raw, engineId: engineId);
+  String take(String name) => (sections[name] ?? []).join('\n').trim();
+  return SentenceAnalysis(
+    translation: take('中文翻译'),
+    trunk: take('句子主干'),
+    clauses: take('从句与修饰成分'),
+    vocab: take('重点词汇'),
+    grammar: take('语法点'),
+    raw: raw,
+    engineId: engineId,
+  );
+}
+
+/// 纯函数：文章库搜索——按标题或来源做不区分大小写的包含匹配；
+/// 空查询返回全部（保持原顺序）。
+List<Article> filterArticlesByQuery(List<Article> articles, String query) {
+  final q = query.trim().toLowerCase();
+  if (q.isEmpty) return List.of(articles);
+  return articles
+      .where((a) =>
+          a.title.toLowerCase().contains(q) ||
+          a.source.toLowerCase().contains(q))
+      .toList();
+}

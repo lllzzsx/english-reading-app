@@ -1,1 +1,225 @@
-aW1wb3J0ICdkYXJ0OmNvbnZlcnQnOwoKaW1wb3J0ICdwYWNrYWdlOmVuZ2xpc2hfcmVhZGluZ19hcHAvdHJhbnNsYXRpb24uZGFydCc7CmltcG9ydCAncGFja2FnZTpmbHV0dGVyX3Rlc3QvZmx1dHRlcl90ZXN0LmRhcnQnOwoKTWFwPFN0cmluZywgZHluYW1pYz4gX29rSnNvbihTdHJpbmcgdGV4dCkgPT4gewogICAgICAnY2hvaWNlcyc6IFsKICAgICAgICB7CiAgICAgICAgICAnbWVzc2FnZSc6IHsnY29udGVudCc6IHRleHR9LAogICAgICAgIH0sCiAgICAgIF0sCiAgICB9OwoKRGVlcFNlZWtDbGllbnQgX2Zha2VEZWVwU2VlaygKICBGdXR1cmU8TWFwPFN0cmluZywgZHluYW1pYz4+IEZ1bmN0aW9uKCkgYmVoYXZpb3IsIHsKICB2b2lkIEZ1bmN0aW9uKCk/IG9uQ2FsbCwKfSkgewogIHJldHVybiBEZWVwU2Vla0NsaWVudCgKICAgIHBvc3RPdmVycmlkZTogKHVybCwgaGVhZGVycywgYm9keSkgYXN5bmMgewogICAgICBvbkNhbGw/LmNhbGwoKTsKICAgICAgcmV0dXJuIGJlaGF2aW9yKCk7CiAgICB9LAogICk7Cn0KClpoaXB1Q2xpZW50IF9mYWtlWmhpcHUoCiAgRnV0dXJlPE1hcDxTdHJpbmcsIGR5bmFtaWM+PiBGdW5jdGlvbigpIGJlaGF2aW9yLCB7CiAgdm9pZCBGdW5jdGlvbigpPyBvbkNhbGwsCn0pIHsKICByZXR1cm4gWmhpcHVDbGllbnQoCiAgICBwb3N0T3ZlcnJpZGU6ICh1cmwsIGhlYWRlcnMsIGJvZHkpIGFzeW5jIHsKICAgICAgb25DYWxsPy5jYWxsKCk7CiAgICAgIHJldHVybiBiZWhhdmlvcigpOwogICAgfSwKICApOwp9Cgp2b2lkIG1haW4oKSB7CiAgZ3JvdXAoJ+aZuuiwseWuouaIt+errycsICgpIHsKICAgIHRlc3QoJ+ivt+axguaJk+WIsOaZuuiwseerr+eCueOAgeW4piBnbG0tNC1mbGFzaCDlkozlkIzkuIDmnaHnv7vor5Hmj5DnpLror40nLCAoKSBhc3luYyB7CiAgICAgIFVyaT8gY2FwdHVyZWRVcmw7CiAgICAgIE1hcDxTdHJpbmcsIFN0cmluZz4/IGNhcHR1cmVkSGVhZGVyczsKICAgICAgU3RyaW5nPyBjYXB0dXJlZEJvZHk7CiAgICAgIGZpbmFsIGNsaWVudCA9IFpoaXB1Q2xpZW50KAogICAgICAgIHBvc3RPdmVycmlkZTogKHVybCwgaGVhZGVycywgYm9keSkgYXN5bmMgewogICAgICAgICAgY2FwdHVyZWRVcmwgPSB1cmw7CiAgICAgICAgICBjYXB0dXJlZEhlYWRlcnMgPSBoZWFkZXJzOwogICAgICAgICAgY2FwdHVyZWRCb2R5ID0gYm9keTsKICAgICAgICAgIHJldHVybiBfb2tKc29uKCfmmbrosLHor5HmlocnKTsKICAgICAgICB9LAogICAgICApOwogICAgICBmaW5hbCBvdXQgPSBhd2FpdCBjbGllbnQudHJhbnNsYXRlKCd6cC10ZXN0LWtleScsICdIZWxsbyB3b3JsZC4nKTsKICAgICAgZXhwZWN0KG91dCwgJ+aZuuiwseivkeaWhycpOwogICAgICBleHBlY3QoY2FwdHVyZWRVcmwudG9TdHJpbmcoKSwKICAgICAgICAgICdodHRwczovL29wZW4uYmlnbW9kZWwuY24vYXBpL3BhYXMvdjQvY2hhdC9jb21wbGV0aW9ucycpOwogICAgICBleHBlY3QoY2FwdHVyZWRIZWFkZXJzP1snQXV0aG9yaXphdGlvbiddLCAnQmVhcmVyIHpwLXRlc3Qta2V5Jyk7CiAgICAgIGZpbmFsIGRlY29kZWQgPSBqc29uRGVjb2RlKGNhcHR1cmVkQm9keSEpIGFzIE1hcDxTdHJpbmcsIGR5bmFtaWM+OwogICAgICBleHBlY3QoZGVjb2RlZFsnbW9kZWwnXSwgJ2dsbS00LWZsYXNoJyk7CiAgICAgIGZpbmFsIG1lc3NhZ2VzID0gZGVjb2RlZFsnbWVzc2FnZXMnXSBhcyBMaXN0OwogICAgICBleHBlY3QoKG1lc3NhZ2VzLmZpcnN0IGFzIE1hcClbJ2NvbnRlbnQnXSwKICAgICAgICAgIGNvbnRhaW5zKCfogIPnoJToi7Hor63nv7vor5EnKSk7IC8vIOS4jiBEZWVwU2VlayDniYjlkIzkuIDmnaHns7vnu5/mj5DnpLror40KICAgICAgZXhwZWN0KChtZXNzYWdlcy5sYXN0IGFzIE1hcClbJ2NvbnRlbnQnXSwgJ0hlbGxvIHdvcmxkLicpOwogICAgfSk7CgogICAgdGVzdCgn5pm66LCx5oql6ZSZ5ZON5bqU5oqb5bim44CM5pm66LCx44CN5a2X5qC355qE5Lit5paH6K+05piOJywgKCkgewogICAgICBjb25zdCBqc29uID0gewogICAgICAgICdlcnJvcic6IHsnY29kZSc6ICcxMDAxJywgJ21lc3NhZ2UnOiAn5Luk54mM5bey6L+H5pyf5oiW6aqM6K+B5LiN5q2j56GuJ30sCiAgICAgIH07CiAgICAgIGV4cGVjdCgKICAgICAgICAoKSA9PiBwYXJzZUNoYXRDb21wbGV0aW9uUmVzcG9uc2UoanNvbiwgVHJhbnNsYXRpb25FbmdpbmUuemhpcHUubGFiZWwpLAogICAgICAgIHRocm93c0EoaXNBPFRyYW5zbGF0aW9uRXJyb3I+KCkuaGF2aW5nKAogICAgICAgICAgKGUpID0+IGUubWVzc2FnZSwKICAgICAgICAgICdtZXNzYWdlJywKICAgICAgICAgIGFsbE9mKGNvbnRhaW5zKCfmmbrosLEnKSwgY29udGFpbnMoJ+S7pOeJjOW3sui/h+acnycpKSwKICAgICAgICApKSwKICAgICAgKTsKICAgIH0pOwoKICAgIHRlc3QoJ+aZuuiwseepuuWTjeW6lOaKm+mUme+8jOS4jei/lOWbnuepuuS4sicsICgpIHsKICAgICAgZXhwZWN0KAogICAgICAgICgpID0+IHBhcnNlQ2hhdENvbXBsZXRpb25SZXNwb25zZSgKICAgICAgICAgICAgeydjaG9pY2VzJzogW119LCBUcmFuc2xhdGlvbkVuZ2luZS56aGlwdS5sYWJlbCksCiAgICAgICAgdGhyb3dzQShpc0E8VHJhbnNsYXRpb25FcnJvcj4oKSksCiAgICAgICk7CiAgICB9KTsKICB9KTsKCiAgZ3JvdXAoJ+WPjOW8leaTjuS4u+Wkh+WIh+aNoicsICgpIHsKICAgIHRlc3QoJ+S4u+W8leaTju+8iERlZXBTZWVr77yJ5oql6ZSZIOKGkiDoh6rliqjliIfmmbrosLHvvIzmoIfms6jmmbrosLEnLCAoKSBhc3luYyB7CiAgICAgIGZpbmFsIHNlcnZpY2UgPSBUcmFuc2xhdGlvblNlcnZpY2UoCiAgICAgICAgZGVlcHNlZWs6IF9mYWtlRGVlcFNlZWsoKCkgYXN5bmMgPT4gewogICAgICAgICAgICAgICdlcnJvcic6IHsnbWVzc2FnZSc6ICdTZXJ2aWNlIHRlbXBvcmFyaWx5IHVuYXZhaWxhYmxlLid9LAogICAgICAgICAgICB9KSwKICAgICAgICB6aGlwdTogX2Zha2VaaGlwdSgoKSBhc3luYyA9PiBfb2tKc29uKCflpIfnlKjor5HmlocnKSksCiAgICAgICk7CiAgICAgIGZpbmFsIG91dGNvbWUgPSBhd2FpdCBzZXJ2aWNlLnRyYW5zbGF0ZSgKICAgICAgICBwYXJhZ3JhcGg6ICdIZWxsby4nLAogICAgICAgIHByaW1hcnk6IFRyYW5zbGF0aW9uRW5naW5lLmRlZXBzZWVrLAogICAgICAgIGRlZXBzZWVrS2V5OiAnc2steCcsCiAgICAgICAgemhpcHVLZXk6ICd6cC14JywKICAgICAgKTsKICAgICAgZXhwZWN0KG91dGNvbWUudGV4dCwgJ+Wkh+eUqOivkeaWhycpOwogICAgICBleHBlY3Qob3V0Y29tZS5lbmdpbmUsIFRyYW5zbGF0aW9uRW5naW5lLnpoaXB1KTsKICAgIH0pOwoKICAgIHRlc3QoJ+S4u+W8leaTjue9kee7nOW8guW4uO+8iOaKm+mdniBUcmFuc2xhdGlvbkVycm9y77yJ4oaSIOS5n+WIh+Wkh+eUqCcsICgpIGFzeW5jIHsKICAgICAgZmluYWwgc2VydmljZSA9IFRyYW5zbGF0aW9uU2VydmljZSgKICAgICAgICBkZWVwc2VlazogX2Zha2VEZWVwU2VlaygoKSBhc3luYyA9PiB0aHJvdyBFeGNlcHRpb24oJ3NvY2tldCBjbG9zZWQnKSksCiAgICAgICAgemhpcHU6IF9mYWtlWmhpcHUoKCkgYXN5bmMgPT4gX29rSnNvbign572R57uc5YWc5bqV6K+R5paHJykpLAogICAgICApOwogICAgICBmaW5hbCBvdXRjb21lID0gYXdhaXQgc2VydmljZS50cmFuc2xhdGUoCiAgICAgICAgcGFyYWdyYXBoOiAnSGVsbG8uJywKICAgICAgICBwcmltYXJ5OiBUcmFuc2xhdGlvbkVuZ2luZS5kZWVwc2VlaywKICAgICAgICBkZWVwc2Vla0tleTogJ3NrLXgnLAogICAgICAgIHpoaXB1S2V5OiAnenAteCcsCiAgICAgICk7CiAgICAgIGV4cGVjdChvdXRjb21lLmVuZ2luZSwgVHJhbnNsYXRpb25FbmdpbmUuemhpcHUpOwogICAgfSk7CgogICAgdGVzdCgn5Li75byV5pOO5rKh5aGrIEtleeOAgeWkh+eUqOWhq+S6hiDihpIg55u05o6l55So5aSH55So77yM5Li75byV5pOO5LiA5qyh6YO95LiN6LCDJywgKCkgYXN5bmMgewogICAgICB2YXIgZGVlcHNlZWtDYWxscyA9IDA7CiAgICAgIGZpbmFsIHNlcnZpY2UgPSBUcmFuc2xhdGlvblNlcnZpY2UoCiAgICAgICAgZGVlcHNlZWs6IF9mYWtlRGVlcFNlZWsoKCkgYXN5bmMgPT4gX29rSnNvbign5LiN6K+l5Ye6546w55qE6K+R5paHJyksCiAgICAgICAgICAgIG9uQ2FsbDogKCkgPT4gZGVlcHNlZWtDYWxscysrKSwKICAgICAgICB6aGlwdTogX2Zha2VaaGlwdSgoKSBhc3luYyA9PiBfb2tKc29uKCfnm7TmjqXlpIfnlKgnKSksCiAgICAgICk7CiAgICAgIGZpbmFsIG91dGNvbWUgPSBhd2FpdCBzZXJ2aWNlLnRyYW5zbGF0ZSgKICAgICAgICBwYXJhZ3JhcGg6ICdIZWxsby4nLAogICAgICAgIHByaW1hcnk6IFRyYW5zbGF0aW9uRW5naW5lLmRlZXBzZWVrLAogICAgICAgIGRlZXBzZWVrS2V5OiAnJywKICAgICAgICB6aGlwdUtleTogJ3pwLXgnLAogICAgICApOwogICAgICBleHBlY3Qob3V0Y29tZS50ZXh0LCAn55u05o6l5aSH55SoJyk7CiAgICAgIGV4cGVjdChvdXRjb21lLmVuZ2luZSwgVHJhbnNsYXRpb25FbmdpbmUuemhpcHUpOwogICAgICBleHBlY3QoZGVlcHNlZWtDYWxscywgMCk7CiAgICB9KTsKCiAgICB0ZXN0KCfkuLvlvJXmk47pgInmmbrosLHkuJTmiJDlip8g4oaSIOeUqOaZuuiwse+8jERlZXBTZWVrIOS4jeiiq+iwg+eUqCcsICgpIGFzeW5jIHsKICAgICAgdmFyIGRlZXBzZWVrQ2FsbHMgPSAwOwogICAgICBmaW5hbCBzZXJ2aWNlID0gVHJhbnNsYXRpb25TZXJ2aWNlKAogICAgICAgIGRlZXBzZWVrOiBfZmFrZURlZXBTZWVrKCgpIGFzeW5jID0+IF9va0pzb24oJ+S4jeivpeWHuueOsOeahOivkeaWhycpLAogICAgICAgICAgICBvbkNhbGw6ICgpID0+IGRlZXBzZWVrQ2FsbHMrKyksCiAgICAgICAgemhpcHU6IF9mYWtlWmhpcHUoKCkgYXN5bmMgPT4gX29rSnNvbign5pm66LCx5Li75byV5pOO6K+R5paHJykpLAogICAgICApOwogICAgICBmaW5hbCBvdXRjb21lID0gYXdhaXQgc2VydmljZS50cmFuc2xhdGUoCiAgICAgICAgcGFyYWdyYXBoOiAnSGVsbG8uJywKICAgICAgICBwcmltYXJ5OiBUcmFuc2xhdGlvbkVuZ2luZS56aGlwdSwKICAgICAgICBkZWVwc2Vla0tleTogJ3NrLXgnLAogICAgICAgIHpoaXB1S2V5OiAnenAteCcsCiAgICAgICk7CiAgICAgIGV4cGVjdChvdXRjb21lLnRleHQsICfmmbrosLHkuLvlvJXmk47or5HmlocnKTsKICAgICAgZXhwZWN0KG91dGNvbWUuZW5naW5lLCBUcmFuc2xhdGlvbkVuZ2luZS56aGlwdSk7CiAgICAgIGV4cGVjdChkZWVwc2Vla0NhbGxzLCAwKTsKICAgIH0pOwoKICAgIHRlc3QoJ+S4pOS4quW8leaTjumDveWksei0pSDihpIg5oqb5Y+L5aW95oql6ZSZ77yM5Lik5Liq5ZCN5a2X6YO95o+Q5YiwJywgKCkgYXN5bmMgewogICAgICBmaW5hbCBzZXJ2aWNlID0gVHJhbnNsYXRpb25TZXJ2aWNlKAogICAgICAgIGRlZXBzZWVrOiBfZmFrZURlZXBTZWVrKCgpIGFzeW5jID0+IHsKICAgICAgICAgICAgICAnZXJyb3InOiB7J21lc3NhZ2UnOiAnYmFkIGtleSd9LAogICAgICAgICAgICB9KSwKICAgICAgICB6aGlwdTogX2Zha2VaaGlwdSgoKSBhc3luYyA9PiB7CiAgICAgICAgICAgICAgJ2Vycm9yJzogeydtZXNzYWdlJzogJ2Fsc28gYmFkJ30sCiAgICAgICAgICAgIH0pLAogICAgICApOwogICAgICBleHBlY3QoCiAgICAgICAgKCkgPT4gc2VydmljZS50cmFuc2xhdGUoCiAgICAgICAgICBwYXJhZ3JhcGg6ICdIZWxsby4nLAogICAgICAgICAgcHJpbWFyeTogVHJhbnNsYXRpb25FbmdpbmUuZGVlcHNlZWssCiAgICAgICAgICBkZWVwc2Vla0tleTogJ3NrLXgnLAogICAgICAgICAgemhpcHVLZXk6ICd6cC14JywKICAgICAgICApLAogICAgICAgIHRocm93c0EoaXNBPFRyYW5zbGF0aW9uRXJyb3I+KCkuaGF2aW5nKAogICAgICAgICAgKGUpID0+IGUubWVzc2FnZSwKICAgICAgICAgICdtZXNzYWdlJywKICAgICAgICAgIGFsbE9mKGNvbnRhaW5zKCdEZWVwU2VlaycpLCBjb250YWlucygn5pm66LCxJykpLAogICAgICAgICkpLAogICAgICApOwogICAgfSk7CgogICAgdGVzdCgn5Lik5LiqIEtleSDpg73msqHloasg4oaSIOS4jeWPkeivt+axgu+8jOaPkOekuuWOu+iuvue9rumhteWhqyBLZXknLCAoKSBhc3luYyB7CiAgICAgIHZhciBjYWxscyA9IDA7CiAgICAgIGZpbmFsIHNlcnZpY2UgPSBUcmFuc2xhdGlvblNlcnZpY2UoCiAgICAgICAgZGVlcHNlZWs6CiAgICAgICAgICAgIF9mYWtlRGVlcFNlZWsoKCkgYXN5bmMgPT4gX29rSnNvbigneCcpLCBvbkNhbGw6ICgpID0+IGNhbGxzKyspLAogICAgICAgIHpoaXB1OiBfZmFrZVpoaXB1KCgpIGFzeW5jID0+IF9va0pzb24oJ3gnKSwgb25DYWxsOiAoKSA9PiBjYWxscysrKSwKICAgICAgKTsKICAgICAgZXhwZWN0KAogICAgICAgICgpID0+IHNlcnZpY2UudHJhbnNsYXRlKAogICAgICAgICAgcGFyYWdyYXBoOiAnSGVsbG8uJywKICAgICAgICAgIHByaW1hcnk6IFRyYW5zbGF0aW9uRW5naW5lLmRlZXBzZWVrLAogICAgICAgICAgZGVlcHNlZWtLZXk6ICcnLAogICAgICAgICAgemhpcHVLZXk6ICcgICcsCiAgICAgICAgKSwKICAgICAgICB0aHJvd3NBKGlzQTxUcmFuc2xhdGlvbkVycm9yPigpLmhhdmluZygKICAgICAgICAgIChlKSA9PiBlLm1lc3NhZ2UsCiAgICAgICAgICAnbWVzc2FnZScsCiAgICAgICAgICBjb250YWlucygnQVBJIEtleScpLAogICAgICAgICkpLAogICAgICApOwogICAgICBleHBlY3QoY2FsbHMsIDApOwogICAgfSk7CgogICAgdGVzdCgn5Y+q5aGr5LqG5Li75byV5pOO5LiU5a6D5aSx6LSlIOKGkiDmiqXplJnlsLHmmK/kuLvlvJXmk47nmoTplJnvvIzkuI3lgYfoo4XliIfov4cnLCAoKSBhc3luYyB7CiAgICAgIGZpbmFsIHNlcnZpY2UgPSBUcmFuc2xhdGlvblNlcnZpY2UoCiAgICAgICAgZGVlcHNlZWs6IF9mYWtlRGVlcFNlZWsoKCkgYXN5bmMgPT4gewogICAgICAgICAgICAgICdlcnJvcic6IHsnbWVzc2FnZSc6ICdxdW90YSBleGNlZWRlZCd9LAogICAgICAgICAgICB9KSwKICAgICAgICB6aGlwdTogX2Zha2VaaGlwdSgoKSBhc3luYyA9PiBfb2tKc29uKCfkuI3or6Xlh7rnjrDnmoTor5HmlocnKSksCiAgICAgICk7CiAgICAgIGV4cGVjdCgKICAgICAgICAoKSA9PiBzZXJ2aWNlLnRyYW5zbGF0ZSgKICAgICAgICAgIHBhcmFncmFwaDogJ0hlbGxvLicsCiAgICAgICAgICBwcmltYXJ5OiBUcmFuc2xhdGlvbkVuZ2luZS5kZWVwc2VlaywKICAgICAgICAgIGRlZXBzZWVrS2V5OiAnc2steCcsCiAgICAgICAgICB6aGlwdUtleTogJycsCiAgICAgICAgKSwKICAgICAgICB0aHJvd3NBKGlzQTxUcmFuc2xhdGlvbkVycm9yPigpLmhhdmluZygKICAgICAgICAgIChlKSA9PiBlLm1lc3NhZ2UsCiAgICAgICAgICAnbWVzc2FnZScsCiAgICAgICAgICBjb250YWlucygncXVvdGEgZXhjZWVkZWQnKSwKICAgICAgICApKSwKICAgICAgKTsKICAgIH0pOwogIH0pOwp9Cg==
+import 'dart:convert';
+
+import 'package:english_reading_app/translation.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Map<String, dynamic> _okJson(String text) => {
+      'choices': [
+        {
+          'message': {'content': text},
+        },
+      ],
+    };
+
+DeepSeekClient _fakeDeepSeek(
+  Future<Map<String, dynamic>> Function() behavior, {
+  void Function()? onCall,
+}) {
+  return DeepSeekClient(
+    postOverride: (url, headers, body) async {
+      onCall?.call();
+      return behavior();
+    },
+  );
+}
+
+ZhipuClient _fakeZhipu(
+  Future<Map<String, dynamic>> Function() behavior, {
+  void Function()? onCall,
+}) {
+  return ZhipuClient(
+    postOverride: (url, headers, body) async {
+      onCall?.call();
+      return behavior();
+    },
+  );
+}
+
+void main() {
+  group('智谱客户端', () {
+    test('请求打到智谱端点、带 glm-4-flash 和同一条翻译提示词', () async {
+      Uri? capturedUrl;
+      Map<String, String>? capturedHeaders;
+      String? capturedBody;
+      final client = ZhipuClient(
+        postOverride: (url, headers, body) async {
+          capturedUrl = url;
+          capturedHeaders = headers;
+          capturedBody = body;
+          return _okJson('智谱译文');
+        },
+      );
+      final out = await client.translate('zp-test-key', 'Hello world.');
+      expect(out, '智谱译文');
+      expect(capturedUrl.toString(),
+          'https://open.bigmodel.cn/api/paas/v4/chat/completions');
+      expect(capturedHeaders?['Authorization'], 'Bearer zp-test-key');
+      final decoded = jsonDecode(capturedBody!) as Map<String, dynamic>;
+      expect(decoded['model'], 'glm-4-flash');
+      final messages = decoded['messages'] as List;
+      expect((messages.first as Map)['content'],
+          contains('考研英语翻译')); // 与 DeepSeek 版同一条系统提示词
+      expect((messages.last as Map)['content'], 'Hello world.');
+    });
+
+    test('智谱报错响应抛带「智谱」字样的中文说明', () {
+      const json = {
+        'error': {'code': '1001', 'message': '令牌已过期或验证不正确'},
+      };
+      expect(
+        () => parseChatCompletionResponse(json, TranslationEngine.zhipu.label),
+        throwsA(isA<TranslationError>().having(
+          (e) => e.message,
+          'message',
+          allOf(contains('智谱'), contains('令牌已过期')),
+        )),
+      );
+    });
+
+    test('智谱空响应抛错，不返回空串', () {
+      expect(
+        () => parseChatCompletionResponse(
+            {'choices': []}, TranslationEngine.zhipu.label),
+        throwsA(isA<TranslationError>()),
+      );
+    });
+  });
+
+  group('双引擎主备切换', () {
+    test('主引擎（DeepSeek）报错 → 自动切智谱，标注智谱', () async {
+      final service = TranslationService(
+        deepseek: _fakeDeepSeek(() async => {
+              'error': {'message': 'Service temporarily unavailable.'},
+            }),
+        zhipu: _fakeZhipu(() async => _okJson('备用译文')),
+      );
+      final outcome = await service.translate(
+        paragraph: 'Hello.',
+        primary: TranslationEngine.deepseek,
+        deepseekKey: 'sk-x',
+        zhipuKey: 'zp-x',
+      );
+      expect(outcome.text, '备用译文');
+      expect(outcome.engine, TranslationEngine.zhipu);
+    });
+
+    test('主引擎网络异常（抛非 TranslationError）→ 也切备用', () async {
+      final service = TranslationService(
+        deepseek: _fakeDeepSeek(() async => throw Exception('socket closed')),
+        zhipu: _fakeZhipu(() async => _okJson('网络兜底译文')),
+      );
+      final outcome = await service.translate(
+        paragraph: 'Hello.',
+        primary: TranslationEngine.deepseek,
+        deepseekKey: 'sk-x',
+        zhipuKey: 'zp-x',
+      );
+      expect(outcome.engine, TranslationEngine.zhipu);
+    });
+
+    test('主引擎没填 Key、备用填了 → 直接用备用，主引擎一次都不调', () async {
+      var deepseekCalls = 0;
+      final service = TranslationService(
+        deepseek: _fakeDeepSeek(() async => _okJson('不该出现的译文'),
+            onCall: () => deepseekCalls++),
+        zhipu: _fakeZhipu(() async => _okJson('直接备用')),
+      );
+      final outcome = await service.translate(
+        paragraph: 'Hello.',
+        primary: TranslationEngine.deepseek,
+        deepseekKey: '',
+        zhipuKey: 'zp-x',
+      );
+      expect(outcome.text, '直接备用');
+      expect(outcome.engine, TranslationEngine.zhipu);
+      expect(deepseekCalls, 0);
+    });
+
+    test('主引擎选智谱且成功 → 用智谱，DeepSeek 不被调用', () async {
+      var deepseekCalls = 0;
+      final service = TranslationService(
+        deepseek: _fakeDeepSeek(() async => _okJson('不该出现的译文'),
+            onCall: () => deepseekCalls++),
+        zhipu: _fakeZhipu(() async => _okJson('智谱主引擎译文')),
+      );
+      final outcome = await service.translate(
+        paragraph: 'Hello.',
+        primary: TranslationEngine.zhipu,
+        deepseekKey: 'sk-x',
+        zhipuKey: 'zp-x',
+      );
+      expect(outcome.text, '智谱主引擎译文');
+      expect(outcome.engine, TranslationEngine.zhipu);
+      expect(deepseekCalls, 0);
+    });
+
+    test('两个引擎都失败 → 抛友好报错，两个名字都提到', () async {
+      final service = TranslationService(
+        deepseek: _fakeDeepSeek(() async => {
+              'error': {'message': 'bad key'},
+            }),
+        zhipu: _fakeZhipu(() async => {
+              'error': {'message': 'also bad'},
+            }),
+      );
+      expect(
+        () => service.translate(
+          paragraph: 'Hello.',
+          primary: TranslationEngine.deepseek,
+          deepseekKey: 'sk-x',
+          zhipuKey: 'zp-x',
+        ),
+        throwsA(isA<TranslationError>().having(
+          (e) => e.message,
+          'message',
+          allOf(contains('DeepSeek'), contains('智谱')),
+        )),
+      );
+    });
+
+    test('两个 Key 都没填 → 不发请求，提示去设置页填 Key', () async {
+      var calls = 0;
+      final service = TranslationService(
+        deepseek:
+            _fakeDeepSeek(() async => _okJson('x'), onCall: () => calls++),
+        zhipu: _fakeZhipu(() async => _okJson('x'), onCall: () => calls++),
+      );
+      expect(
+        () => service.translate(
+          paragraph: 'Hello.',
+          primary: TranslationEngine.deepseek,
+          deepseekKey: '',
+          zhipuKey: '  ',
+        ),
+        throwsA(isA<TranslationError>().having(
+          (e) => e.message,
+          'message',
+          contains('API Key'),
+        )),
+      );
+      expect(calls, 0);
+    });
+
+    test('只填了主引擎且它失败 → 报错就是主引擎的错，不假装切过', () async {
+      final service = TranslationService(
+        deepseek: _fakeDeepSeek(() async => {
+              'error': {'message': 'quota exceeded'},
+            }),
+        zhipu: _fakeZhipu(() async => _okJson('不该出现的译文')),
+      );
+      expect(
+        () => service.translate(
+          paragraph: 'Hello.',
+          primary: TranslationEngine.deepseek,
+          deepseekKey: 'sk-x',
+          zhipuKey: '',
+        ),
+        throwsA(isA<TranslationError>().having(
+          (e) => e.message,
+          'message',
+          contains('quota exceeded'),
+        )),
+      );
+    });
+  });
+}

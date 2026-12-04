@@ -1,1 +1,53 @@
-aW1wb3J0ICdwYWNrYWdlOmVuZ2xpc2hfcmVhZGluZ19hcHAvdHRzLmRhcnQnOwppbXBvcnQgJ3BhY2thZ2U6Zmx1dHRlci9zZXJ2aWNlcy5kYXJ0JzsKaW1wb3J0ICdwYWNrYWdlOmZsdXR0ZXJfdGVzdC9mbHV0dGVyX3Rlc3QuZGFydCc7Cgp2b2lkIG1haW4oKSB7CiAgZ3JvdXAoJ1R0c1NlcnZpY2XvvIjms6jlhaXlgYfpgJrpgZPvvIzkuI3norDnnJ/lrp7lubPlj7DpgJrpgZPvvIknLCAoKSB7CiAgICB0ZXN0KCdpc0F2YWlsYWJsZSDpgI/kvKDljp/nlJ/nu5PmnpwnLCAoKSBhc3luYyB7CiAgICAgIGZpbmFsIHllcyA9IFR0c1NlcnZpY2UoaW52b2tlT3ZlcnJpZGU6IChtLCBhcmdzKSBhc3luYyA9PiB0cnVlKTsKICAgICAgZmluYWwgbm8gPSBUdHNTZXJ2aWNlKGludm9rZU92ZXJyaWRlOiAobSwgYXJncykgYXN5bmMgPT4gZmFsc2UpOwogICAgICBleHBlY3QoYXdhaXQgeWVzLmlzQXZhaWxhYmxlKCksIGlzVHJ1ZSk7CiAgICAgIGV4cGVjdChhd2FpdCBuby5pc0F2YWlsYWJsZSgpLCBpc0ZhbHNlKTsKICAgIH0pOwoKICAgIHRlc3QoJ+mAmumBk+S4jeWtmOWcqOaXtiBpc0F2YWlsYWJsZSDov5Tlm54gZmFsc2XvvIzkuI3mipvplJknLCAoKSBhc3luYyB7CiAgICAgIGZpbmFsIHN2YyA9IFR0c1NlcnZpY2UoCiAgICAgICAgICBpbnZva2VPdmVycmlkZTogKG0sIGFyZ3MpIGFzeW5jID0+CiAgICAgICAgICAgICAgdGhyb3cgTWlzc2luZ1BsdWdpbkV4Y2VwdGlvbignbm8gcGx1Z2luJykpOwogICAgICBleHBlY3QoYXdhaXQgc3ZjLmlzQXZhaWxhYmxlKCksIGlzRmFsc2UpOwogICAgfSk7CgogICAgdGVzdCgnc3BlYWsg5oqKIGlkIOWSjCB0ZXh0IOWOn+agt+S8oOe7meWOn+eUnycsICgpIGFzeW5jIHsKICAgICAgU3RyaW5nPyBtZXRob2Q7CiAgICAgIGR5bmFtaWMgYXJnczsKICAgICAgZmluYWwgc3ZjID0gVHRzU2VydmljZShpbnZva2VPdmVycmlkZTogKG0sIGEpIGFzeW5jIHsKICAgICAgICBtZXRob2QgPSBtOwogICAgICAgIGFyZ3MgPSBhOwogICAgICAgIHJldHVybiB0cnVlOwogICAgICB9KTsKICAgICAgZmluYWwgb2sgPSBhd2FpdCBzdmMuc3BlYWsoJ3BhcmEtMicsICdIZWxsbyB3b3JsZC4nKTsKICAgICAgZXhwZWN0KG9rLCBpc1RydWUpOwogICAgICBleHBlY3QobWV0aG9kLCAnc3BlYWsnKTsKICAgICAgZXhwZWN0KChhcmdzIGFzIE1hcClbJ2lkJ10sICdwYXJhLTInKTsKICAgICAgZXhwZWN0KChhcmdzIGFzIE1hcClbJ3RleHQnXSwgJ0hlbGxvIHdvcmxkLicpOwogICAgfSk7CgogICAgdGVzdCgnc3BlYWsg6YGH6YCa6YGT57y65aSx5oqbIFR0c1VuYXZhaWxhYmxl77yI55WM6Z2i57uZ5Y+L5aW95o+Q56S677yJJywgKCkgYXN5bmMgewogICAgICBmaW5hbCBzdmMgPSBUdHNTZXJ2aWNlKAogICAgICAgICAgaW52b2tlT3ZlcnJpZGU6IChtLCBhcmdzKSBhc3luYyA9PgogICAgICAgICAgICAgIHRocm93IE1pc3NpbmdQbHVnaW5FeGNlcHRpb24oJ25vIHBsdWdpbicpKTsKICAgICAgZXhwZWN0KCgpID0+IHN2Yy5zcGVhaygncGFyYS0wJywgJ0hpLicpLCB0aHJvd3NBKGlzQTxUdHNVbmF2YWlsYWJsZT4oKSkpOwogICAgfSk7CgogICAgdGVzdCgnc3RvcCDosIPkuIDmrKHljp/nlJ8gc3RvcO+8m+WOn+eUn+aKpemUmeS5n+iiq+WQnuaOieS4jeaJk+aJsCcsICgpIGFzeW5jIHsKICAgICAgdmFyIGNhbGxzID0gMDsKICAgICAgZmluYWwgc3ZjID0gVHRzU2VydmljZShpbnZva2VPdmVycmlkZTogKG0sIGFyZ3MpIGFzeW5jIHsKICAgICAgICBjYWxscysrOwogICAgICAgIHRocm93IFBsYXRmb3JtRXhjZXB0aW9uKGNvZGU6ICd4Jyk7CiAgICAgIH0pOwogICAgICBhd2FpdCBzdmMuc3RvcCgpOyAvLyDkuI3mipvplJnlsLHnrpfov4cKICAgICAgZXhwZWN0KGNhbGxzLCAxKTsKICAgIH0pOwogIH0pOwp9Cg==
+import 'package:english_reading_app/tts.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('TtsService（注入假通道，不碰真实平台通道）', () {
+    test('isAvailable 透传原生结果', () async {
+      final yes = TtsService(invokeOverride: (m, args) async => true);
+      final no = TtsService(invokeOverride: (m, args) async => false);
+      expect(await yes.isAvailable(), isTrue);
+      expect(await no.isAvailable(), isFalse);
+    });
+
+    test('通道不存在时 isAvailable 返回 false，不抛错', () async {
+      final svc = TtsService(
+          invokeOverride: (m, args) async =>
+              throw MissingPluginException('no plugin'));
+      expect(await svc.isAvailable(), isFalse);
+    });
+
+    test('speak 把 id 和 text 原样传给原生', () async {
+      String? method;
+      dynamic args;
+      final svc = TtsService(invokeOverride: (m, a) async {
+        method = m;
+        args = a;
+        return true;
+      });
+      final ok = await svc.speak('para-2', 'Hello world.');
+      expect(ok, isTrue);
+      expect(method, 'speak');
+      expect((args as Map)['id'], 'para-2');
+      expect((args as Map)['text'], 'Hello world.');
+    });
+
+    test('speak 遇通道缺失抛 TtsUnavailable（界面给友好提示）', () async {
+      final svc = TtsService(
+          invokeOverride: (m, args) async =>
+              throw MissingPluginException('no plugin'));
+      expect(() => svc.speak('para-0', 'Hi.'), throwsA(isA<TtsUnavailable>()));
+    });
+
+    test('stop 调一次原生 stop；原生报错也被吞掉不打扰', () async {
+      var calls = 0;
+      final svc = TtsService(invokeOverride: (m, args) async {
+        calls++;
+        throw PlatformException(code: 'x');
+      });
+      await svc.stop(); // 不抛错就算过
+      expect(calls, 1);
+    });
+  });
+}

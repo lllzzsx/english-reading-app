@@ -1,1 +1,472 @@
-aW1wb3J0ICdkYXJ0OmNvbnZlcnQnOwppbXBvcnQgJ2RhcnQ6aW8nOwoKaW1wb3J0ICdwYWNrYWdlOnBhdGhfcHJvdmlkZXIvcGF0aF9wcm92aWRlci5kYXJ0JzsKCmltcG9ydCAnbW9kZWxzLmRhcnQnOwppbXBvcnQgJ3Jldmlldy5kYXJ0JzsKCi8vLyDljZXor43mlLbol4/nmoTkuIDmnaHorrDlvZXvvJror43mnaHlhajlrZfmrrXlv6vnhacgKyDlh7rlpITvvIjmlofnq6DkuI7mrrXokL3vvIkrIOaUtuiXj+aXpeacn+OAggovLy8g5YWo5a2X5q6177yI6Z+z5qCHL+ivjeaApy/ph4rkuYkv5Y+v5pWw5oCnL+ivjeW9oi/ooY3nlJ/or43vvInlnKjmlLbol4/pgqPkuIDliLvku47or43lhbjmnaHnm67lv6vnhafkuIvmnaXvvIwKLy8vIOeUn+ivjeacrOS4jeS+nei1luivjeWFuOi1hOS6p+S5n+iDveWujOaVtOWxleekuu+8m+WPr+aVsOaAp+ayoeaVsOaNruaXtuS4uiBudWxs77yI5LiN57yW6YCg77yJ44CCCi8vLyDlh7rlpITlj6/og73kuLrnqbrvvIjkvovlpoLku47nlJ/or43mnKzph4znm7TmjqXmlLbol4/nmoTooY3nlJ/or43vvInvvIzmjInop4TojIPlj6rorrDlvZXlt7Lnn6Xkv6Hmga/jgIIKLy8vIOaXp+eJiOacrO+8iE0zIOWJjeWNiu+8ieWtmOeahOiusOW9leayoeacieW/q+eFp+Wtl+aute+8jGZyb21Kc29uIOWFqOmDqOaMieWPr+mAieivu++8jOiAgeaVsOaNruS4jeeCuOOAggpjbGFzcyBXb3JkRmF2IHsKICBmaW5hbCBTdHJpbmcgbGVtbWE7CiAgZmluYWwgU3RyaW5nPyBwaG9uZXRpYzsKICBmaW5hbCBMaXN0PFN0cmluZz4gcG9zOwogIGZpbmFsIFN0cmluZz8gZ2xvc3M7CiAgZmluYWwgU3RyaW5nPyBjb3VudGFiaWxpdHk7CiAgZmluYWwgTWFwPFN0cmluZywgU3RyaW5nPiBmb3JtczsKICBmaW5hbCBMaXN0PFN0cmluZz4gZGVyaXZhdGl2ZXM7CiAgZmluYWwgU3RyaW5nPyBhcnRpY2xlSWQ7CiAgZmluYWwgU3RyaW5nPyBhcnRpY2xlVGl0bGU7CiAgZmluYWwgaW50PyBwYXJhOwogIGZpbmFsIFN0cmluZyBkYXRlOyAvLyB5eXl5LU1NLWRkCgogIGNvbnN0IFdvcmRGYXYoewogICAgcmVxdWlyZWQgdGhpcy5sZW1tYSwKICAgIHRoaXMucGhvbmV0aWMsCiAgICB0aGlzLnBvcyA9IGNvbnN0IFtdLAogICAgdGhpcy5nbG9zcywKICAgIHRoaXMuY291bnRhYmlsaXR5LAogICAgdGhpcy5mb3JtcyA9IGNvbnN0IHt9LAogICAgdGhpcy5kZXJpdmF0aXZlcyA9IGNvbnN0IFtdLAogICAgdGhpcy5hcnRpY2xlSWQsCiAgICB0aGlzLmFydGljbGVUaXRsZSwKICAgIHRoaXMucGFyYSwKICAgIHJlcXVpcmVkIHRoaXMuZGF0ZSwKICB9KTsKCiAgTWFwPFN0cmluZywgZHluYW1pYz4gdG9Kc29uKCkgPT4gewogICAgICAgICdsZW1tYSc6IGxlbW1hLAogICAgICAgIGlmIChwaG9uZXRpYyAhPSBudWxsKSAncGhvbmV0aWMnOiBwaG9uZXRpYywKICAgICAgICBpZiAocG9zLmlzTm90RW1wdHkpICdwb3MnOiBwb3MsCiAgICAgICAgaWYgKGdsb3NzICE9IG51bGwpICdnbG9zcyc6IGdsb3NzLAogICAgICAgIGlmIChjb3VudGFiaWxpdHkgIT0gbnVsbCkgJ2NvdW50YWJpbGl0eSc6IGNvdW50YWJpbGl0eSwKICAgICAgICBpZiAoZm9ybXMuaXNOb3RFbXB0eSkgJ2Zvcm1zJzogZm9ybXMsCiAgICAgICAgaWYgKGRlcml2YXRpdmVzLmlzTm90RW1wdHkpICdkZXJpdmF0aXZlcyc6IGRlcml2YXRpdmVzLAogICAgICAgIGlmIChhcnRpY2xlSWQgIT0gbnVsbCkgJ2FydGljbGVJZCc6IGFydGljbGVJZCwKICAgICAgICBpZiAoYXJ0aWNsZVRpdGxlICE9IG51bGwpICdhcnRpY2xlVGl0bGUnOiBhcnRpY2xlVGl0bGUsCiAgICAgICAgaWYgKHBhcmEgIT0gbnVsbCkgJ3BhcmEnOiBwYXJhLAogICAgICAgICdkYXRlJzogZGF0ZSwKICAgICAgfTsKCiAgZmFjdG9yeSBXb3JkRmF2LmZyb21Kc29uKE1hcDxTdHJpbmcsIGR5bmFtaWM+IGopID0+IFdvcmRGYXYoCiAgICAgICAgbGVtbWE6IGpbJ2xlbW1hJ10gYXMgU3RyaW5nLAogICAgICAgIHBob25ldGljOiBqWydwaG9uZXRpYyddIGFzIFN0cmluZz8sCiAgICAgICAgcG9zOiAoKGpbJ3BvcyddIGFzIExpc3Q/KSA/PyBbXSkud2hlcmVUeXBlPFN0cmluZz4oKS50b0xpc3QoKSwKICAgICAgICBnbG9zczogalsnZ2xvc3MnXSBhcyBTdHJpbmc/LAogICAgICAgIGNvdW50YWJpbGl0eTogalsnY291bnRhYmlsaXR5J10gYXMgU3RyaW5nPywKICAgICAgICBmb3JtczogKChqWydmb3JtcyddIGFzIE1hcD8pID8/IHt9KQogICAgICAgICAgICAubWFwKChrLCB2KSA9PiBNYXBFbnRyeShrLnRvU3RyaW5nKCksIHYudG9TdHJpbmcoKSkpLAogICAgICAgIGRlcml2YXRpdmVzOgogICAgICAgICAgICAoKGpbJ2Rlcml2YXRpdmVzJ10gYXMgTGlzdD8pID8/IFtdKS53aGVyZVR5cGU8U3RyaW5nPigpLnRvTGlzdCgpLAogICAgICAgIGFydGljbGVJZDogalsnYXJ0aWNsZUlkJ10gYXMgU3RyaW5nPywKICAgICAgICBhcnRpY2xlVGl0bGU6IGpbJ2FydGljbGVUaXRsZSddIGFzIFN0cmluZz8sCiAgICAgICAgcGFyYTogKGpbJ3BhcmEnXSBhcyBudW0/KT8udG9JbnQoKSwKICAgICAgICBkYXRlOiAoalsnZGF0ZSddIGFzIFN0cmluZz8pID8/ICcnLAogICAgICApOwp9CgovLy8g5Y+l5a2Q5pS26JeP55qE5LiA5p2h6K6w5b2V77ya5Y+l5a2Q5Y6f5paHICsg5Ye65aSE77yI5paH56ugIGlkL+agh+mimOOAgeauteiQveW6j+WPt++8iSsKLy8vIOWPpeS4rei1t+atouivjeS9jee9ru+8iOWNleivjeW6j+WPt+WPo+W+hO+8jOingSBzZW50ZW5jZS5kYXJ077yJKyDmlLbol4/ml6XmnJ/jgIIKLy8vIOi1t+atouS9jee9ruaYr+S4uuOAjOi3s+WbnuWOn+aWh+W5tumrmOS6ruivpeWPpeOAjeWtmOeahO+8mumYheivu+mhteaMieauteiQvSArIOivjeW6j+WPt+mHjee7mOmrmOS6ruOAggovLy8g5ZCM5LiA56+H5paH56ug5ZCM5LiA5q615ZCM5LiA6IyD5Zu06KeG5Li65ZCM5LiA5p2h77yIW3NhbWVTcG90Xe+8ie+8jOmHjeWkjeaUtuiXj+S4jeWPoOWKoOOAggpjbGFzcyBTZW50ZW5jZUZhdiB7CiAgZmluYWwgU3RyaW5nIHRleHQ7CiAgZmluYWwgU3RyaW5nIGFydGljbGVJZDsKICBmaW5hbCBTdHJpbmcgYXJ0aWNsZVRpdGxlOwogIGZpbmFsIGludCBwYXJhOwogIGZpbmFsIGludCBzdGFydFdvcmQ7CiAgZmluYWwgaW50IGVuZFdvcmQ7CiAgZmluYWwgU3RyaW5nIGRhdGU7IC8vIHl5eXktTU0tZGQKCiAgY29uc3QgU2VudGVuY2VGYXYoewogICAgcmVxdWlyZWQgdGhpcy50ZXh0LAogICAgcmVxdWlyZWQgdGhpcy5hcnRpY2xlSWQsCiAgICByZXF1aXJlZCB0aGlzLmFydGljbGVUaXRsZSwKICAgIHJlcXVpcmVkIHRoaXMucGFyYSwKICAgIHJlcXVpcmVkIHRoaXMuc3RhcnRXb3JkLAogICAgcmVxdWlyZWQgdGhpcy5lbmRXb3JkLAogICAgcmVxdWlyZWQgdGhpcy5kYXRlLAogIH0pOwoKICAvLy8g5piv5LiN5piv5ZCM5LiA5Liq5L2N572u55qE5ZCM5LiA5Y+l77yI5pS26JeP5Y676YeNL+WIh+aNouaUtuiXj+eKtuaAgeeUqO+8ieOAggogIGJvb2wgc2FtZVNwb3QoU2VudGVuY2VGYXYgb3RoZXIpID0+CiAgICAgIGFydGljbGVJZCA9PSBvdGhlci5hcnRpY2xlSWQgJiYKICAgICAgcGFyYSA9PSBvdGhlci5wYXJhICYmCiAgICAgIHN0YXJ0V29yZCA9PSBvdGhlci5zdGFydFdvcmQgJiYKICAgICAgZW5kV29yZCA9PSBvdGhlci5lbmRXb3JkOwoKICBNYXA8U3RyaW5nLCBkeW5hbWljPiB0b0pzb24oKSA9PiB7CiAgICAgICAgJ3RleHQnOiB0ZXh0LAogICAgICAgICdhcnRpY2xlSWQnOiBhcnRpY2xlSWQsCiAgICAgICAgJ2FydGljbGVUaXRsZSc6IGFydGljbGVUaXRsZSwKICAgICAgICAncGFyYSc6IHBhcmEsCiAgICAgICAgJ3N0YXJ0V29yZCc6IHN0YXJ0V29yZCwKICAgICAgICAnZW5kV29yZCc6IGVuZFdvcmQsCiAgICAgICAgJ2RhdGUnOiBkYXRlLAogICAgICB9OwoKICBmYWN0b3J5IFNlbnRlbmNlRmF2LmZyb21Kc29uKE1hcDxTdHJpbmcsIGR5bmFtaWM+IGopID0+IFNlbnRlbmNlRmF2KAogICAgICAgIHRleHQ6IChqWyd0ZXh0J10gYXMgU3RyaW5nPykgPz8gJycsCiAgICAgICAgYXJ0aWNsZUlkOiAoalsnYXJ0aWNsZUlkJ10gYXMgU3RyaW5nPykgPz8gJycsCiAgICAgICAgYXJ0aWNsZVRpdGxlOiAoalsnYXJ0aWNsZVRpdGxlJ10gYXMgU3RyaW5nPykgPz8gJycsCiAgICAgICAgcGFyYTogKChqWydwYXJhJ10gYXMgbnVtPykgPz8gMCkudG9JbnQoKSwKICAgICAgICBzdGFydFdvcmQ6ICgoalsnc3RhcnRXb3JkJ10gYXMgbnVtPykgPz8gMCkudG9JbnQoKSwKICAgICAgICBlbmRXb3JkOiAoKGpbJ2VuZFdvcmQnXSBhcyBudW0/KSA/PyAwKS50b0ludCgpLAogICAgICAgIGRhdGU6IChqWydkYXRlJ10gYXMgU3RyaW5nPykgPz8gJycsCiAgICAgICk7Cn0KCi8vLyDnuq/lh73mlbDvvJrlj6XlrZDmlLbol4/liJfooaggPC0+IEpTT04g5a2X56ym5Liy77yI5Y+v5Y2V5rWL77yM5LiN5L6d6LWW5a2Y5YKo77yJ44CCCi8vLyDlnY/mnaHnm67ot7Pov4fjgIHmlbTku73lnY/kuobov5Tlm57nqbrliJfooajvvIzogIHmlbDmja7kuI3ngrjjgIIKU3RyaW5nIGVuY29kZVNlbnRlbmNlRmF2cyhMaXN0PFNlbnRlbmNlRmF2PiBmYXZzKSA9PgogICAganNvbkVuY29kZShmYXZzLm1hcCgoZikgPT4gZi50b0pzb24oKSkudG9MaXN0KCkpOwoKTGlzdDxTZW50ZW5jZUZhdj4gZGVjb2RlU2VudGVuY2VGYXZzKFN0cmluZyByYXcpIHsKICB0cnkgewogICAgZmluYWwgbGlzdCA9IGpzb25EZWNvZGUocmF3KTsKICAgIGlmIChsaXN0IGlzISBMaXN0KSByZXR1cm4gW107CiAgICBmaW5hbCBvdXQgPSA8U2VudGVuY2VGYXY+W107CiAgICBmb3IgKGZpbmFsIGl0ZW0gaW4gbGlzdCkgewogICAgICBpZiAoaXRlbSBpcyBNYXA8U3RyaW5nLCBkeW5hbWljPikgewogICAgICAgIHRyeSB7CiAgICAgICAgICBmaW5hbCBmID0gU2VudGVuY2VGYXYuZnJvbUpzb24oaXRlbSk7CiAgICAgICAgICBpZiAoZi50ZXh0LmlzTm90RW1wdHkpIG91dC5hZGQoZik7CiAgICAgICAgfSBjYXRjaCAoXykgewogICAgICAgICAgLy8g5Y2V5p2h5Z2P5LqG6Lez6L+H44CCCiAgICAgICAgfQogICAgICB9CiAgICB9CiAgICByZXR1cm4gb3V0OwogIH0gY2F0Y2ggKF8pIHsKICAgIHJldHVybiBbXTsKICB9Cn0KCi8vLyDngrnor43ml7bnmoTlh7rlpITkuIrkuIvmlofvvIjpmIXor7vpobXkvKDlhaXvvInvvJrlvLnnqpfph4zmlLbol4/ljZXor43ml7bkuIDlubborrDkuIvlh7rlpITjgIIKY2xhc3MgV29yZE9yaWdpbiB7CiAgZmluYWwgU3RyaW5nIGFydGljbGVJZDsKICBmaW5hbCBTdHJpbmcgYXJ0aWNsZVRpdGxlOwogIGZpbmFsIGludCBwYXJhOwogIGNvbnN0IFdvcmRPcmlnaW4oewogICAgcmVxdWlyZWQgdGhpcy5hcnRpY2xlSWQsCiAgICByZXF1aXJlZCB0aGlzLmFydGljbGVUaXRsZSwKICAgIHJlcXVpcmVkIHRoaXMucGFyYSwKICB9KTsKfQoKLy8vIOe6r+WHveaVsO+8muWNleivjeaUtuiXj+WIl+ihqCA8LT4gSlNPTiDlrZfnrKbkuLLvvIjlj6/ljZXlhYPmtYvor5XvvIzkuI3kvp3otZblrZjlgqjvvInjgIIKU3RyaW5nIGVuY29kZVdvcmRGYXZzKExpc3Q8V29yZEZhdj4gZmF2cykgPT4KICAgIGpzb25FbmNvZGUoZmF2cy5tYXAoKGYpID0+IGYudG9Kc29uKCkpLnRvTGlzdCgpKTsKCkxpc3Q8V29yZEZhdj4gZGVjb2RlV29yZEZhdnMoU3RyaW5nIHJhdykgewogIHRyeSB7CiAgICBmaW5hbCBsaXN0ID0ganNvbkRlY29kZShyYXcpIGFzIExpc3Q7CiAgICByZXR1cm4gbGlzdAogICAgICAgIC53aGVyZVR5cGU8TWFwPFN0cmluZywgZHluYW1pYz4+KCkKICAgICAgICAubWFwKFdvcmRGYXYuZnJvbUpzb24pCiAgICAgICAgLnRvTGlzdCgpOwogIH0gY2F0Y2ggKF8pIHsKICAgIHJldHVybiBbXTsKICB9Cn0KCi8vLyDnuq/lh73mlbDvvJrmlofnq6DlupPliJfooaggPC0+IEpTT07vvIjlj6/ljZXmtYvvvInjgILogIHmoLzlvI/vvIjml6AgY292ZXIvZGF0Ze+8ieeFp+W4uOivu++8jAovLy8g5Y2V56+H5Z2P5LqG6Lez6L+H6K+l56+H77yM5YW25L2Z54Wn5pS277yM5pW05Lu95Z2P5LqG6L+U5Zue56m65YiX6KGo44CCClN0cmluZyBlbmNvZGVMaWJyYXJ5KExpc3Q8QXJ0aWNsZT4gYXJ0aWNsZXMpID0+CiAgICBqc29uRW5jb2RlKGFydGljbGVzLm1hcCgoYSkgPT4gYS50b0pzb24oKSkudG9MaXN0KCkpOwoKTGlzdDxBcnRpY2xlPiBkZWNvZGVMaWJyYXJ5KFN0cmluZyByYXcpIHsKICB0cnkgewogICAgZmluYWwgbGlzdCA9IGpzb25EZWNvZGUocmF3KTsKICAgIGlmIChsaXN0IGlzISBMaXN0KSByZXR1cm4gW107CiAgICBmaW5hbCBvdXQgPSA8QXJ0aWNsZT5bXTsKICAgIGZvciAoZmluYWwgaXRlbSBpbiBsaXN0KSB7CiAgICAgIGlmIChpdGVtIGlzIE1hcDxTdHJpbmcsIGR5bmFtaWM+KSB7CiAgICAgICAgdHJ5IHsKICAgICAgICAgIGZpbmFsIGEgPSBBcnRpY2xlLmZyb21Kc29uKGl0ZW0pOwogICAgICAgICAgaWYgKGEuaWQuaXNOb3RFbXB0eSkgb3V0LmFkZChhKTsKICAgICAgICB9IGNhdGNoIChfKSB7CiAgICAgICAgICAvLyDljZXnr4flnY/kuobot7Pov4fjgIIKICAgICAgICB9CiAgICAgIH0KICAgIH0KICAgIHJldHVybiBvdXQ7CiAgfSBjYXRjaCAoXykgewogICAgcmV0dXJuIFtdOwogIH0KfQoKLy8vIOe6r+WHveaVsO+8muivkeaWh+e8k+WtmOmUruOAggpTdHJpbmcgdHJhbnNsYXRpb25LZXkoU3RyaW5nIGFydGljbGVJZCwgaW50IHBhcmEpID0+ICckYXJ0aWNsZUlkIyRwYXJhJzsKCi8vLyDnuq/lh73mlbDvvJror5HmlofnvJPlrZjnmKbouqvigJTigJTotoXov4fkuIrpmZDml7bmjInml7bpl7TmiLPkuKLmnIDml6fnmoTvvIzkv53nlZkgW21heF0g5p2h44CCCk1hcDxTdHJpbmcsIE1hcDxTdHJpbmcsIGR5bmFtaWM+PiBwcnVuZVRyYW5zbGF0aW9uQ2FjaGUoCiAgTWFwPFN0cmluZywgTWFwPFN0cmluZywgZHluYW1pYz4+IGNhY2hlLCBbCiAgaW50IG1heCA9IDIwMCwKXSkgewogIGlmIChjYWNoZS5sZW5ndGggPD0gbWF4KSByZXR1cm4gY2FjaGU7CiAgZmluYWwgZW50cmllcyA9IGNhY2hlLmVudHJpZXMudG9MaXN0KCkKICAgIC4uc29ydCgoYSwgYikgPT4KICAgICAgICAoKGEudmFsdWVbJ3RzJ10gYXMgbnVtPykgPz8gMCkuY29tcGFyZVRvKChiLnZhbHVlWyd0cyddIGFzIG51bT8pID8/IDApKTsKICByZXR1cm4gTWFwLmZyb21FbnRyaWVzKGVudHJpZXMuc3VibGlzdChlbnRyaWVzLmxlbmd0aCAtIG1heCkpOwp9CgovLy8g5pys5Zyw5oyB5LmF5YyW77ya5LiA5LiqIEpTT04g5paH5Lu277yM5a2Y5ZyoIEFwcCDnmoTnp4HmnInmlofmoaPnm67lvZUKLy8v77yIYHJlYWRpbmdfYXBwX3N0YXRlLmpzb25g77yM6ZqPIEFwcCDljbjovb3ogIzliKDpmaTvvJvmjaLmiYvmnLrkuI3ov4Hnp7vvvIzop4TojIMgdjEg5bey6K6k5LiL77yJ44CCCi8vLyDlrZjkupTmoLfkuJzopb/vvJrljZXor43mlLbol4/vvIjlkKvlh7rlpITvvInjgIHmlofnq6DmlLbol4/jgIHlt7Lor7vjgIHorr7nva7vvIjlrZflj7cv5rex6ImyL0FQSSBLZXnvvInjgIEKLy8vIOivkeaWh+e8k+WtmOOAgkFQSSBLZXkg5Y+q5a2Y5omL5py65pys5Zyw77yM57ud5LiN5YaZ6L+b5Luj56CB5oiW5LiK5Lyg44CCCi8vLwovLy8g6YCJ5paH5Lu26ICM5LiN55SoIHNoYXJlZF9wcmVmZXJlbmNlcyDnmoTljp/lm6DvvJrmnKzmnLrmspnnrrHmi4nkuI3liLDmlrDljIXvvIwKLy8vIOiAjCBwYXRoX3Byb3ZpZGVyIOW3suWcqOacrOWcsCBwdWIg57yT5a2Y6YeM77yb5paH5Lu25pa55qGI6Zu2572R57uc5L6d6LWW77yMCi8vLyDlnKjkuLvkurrnlLXohJHkuIogYGZsdXR0ZXIgcHViIGdldGAg5Lmf6IO95q2j5bi45Y+W5YiwIHBhdGhfcHJvdmlkZXLjgIIKY2xhc3MgQXBwU3RvcmUgewogIHN0YXRpYyBjb25zdCBfZmlsZU5hbWUgPSAncmVhZGluZ19hcHBfc3RhdGUuanNvbic7CgogIGZpbmFsIEZpbGUgZmlsZTsKICBNYXA8U3RyaW5nLCBkeW5hbWljPiBfZG9jOwoKICBBcHBTdG9yZS5fKHRoaXMuZmlsZSwgdGhpcy5fZG9jKTsKCiAgLy8vIOWQr+WKqOaXtuivu+ebmO+8m+aWh+S7tuS4jeWtmOWcqOaIluaNn+Wdj+aXtuS7juepuueKtuaAgeW8gOWni++8iOWdj+aWh+S7tuS4jeeCuCBBcHDvvInjgIIKICBzdGF0aWMgRnV0dXJlPEFwcFN0b3JlPiBsb2FkKCkgYXN5bmMgewogICAgZmluYWwgZGlyID0gYXdhaXQgZ2V0QXBwbGljYXRpb25Eb2N1bWVudHNEaXJlY3RvcnkoKTsKICAgIGZpbmFsIGZpbGUgPSBGaWxlKCcke2Rpci5wYXRofS8kX2ZpbGVOYW1lJyk7CiAgICBNYXA8U3RyaW5nLCBkeW5hbWljPiBkb2MgPSB7fTsKICAgIHRyeSB7CiAgICAgIGlmIChhd2FpdCBmaWxlLmV4aXN0cygpKSB7CiAgICAgICAgZmluYWwgcmF3ID0gYXdhaXQgZmlsZS5yZWFkQXNTdHJpbmcoKTsKICAgICAgICBmaW5hbCBwYXJzZWQgPSBqc29uRGVjb2RlKHJhdyk7CiAgICAgICAgaWYgKHBhcnNlZCBpcyBNYXA8U3RyaW5nLCBkeW5hbWljPikgZG9jID0gcGFyc2VkOwogICAgICB9CiAgICB9IGNhdGNoIChfKSB7CiAgICAgIGRvYyA9IHt9OwogICAgfQogICAgcmV0dXJuIEFwcFN0b3JlLl8oZmlsZSwgZG9jKTsKICB9CgogIEZ1dHVyZTx2b2lkPiBfZmx1c2goKSBhc3luYyB7CiAgICB0cnkgewogICAgICBhd2FpdCBmaWxlLndyaXRlQXNTdHJpbmcoanNvbkVuY29kZShfZG9jKSk7CiAgICB9IGNhdGNoIChfKSB7CiAgICAgIC8vIOejgeebmOWGmeWksei0peS4jeeCuOeVjOmdou+8m+WGheWtmOmHjOeahOeKtuaAgeeFp+W4uOeUqO+8jOS4i+asoeWQr+WKqOWPr+iDveS4oui/meS4gOasoeaUueWKqOOAggogICAgfQogIH0KCiAgTGlzdDxXb3JkRmF2PiBsb2FkV29yZEZhdnMoKSB7CiAgICBmaW5hbCByYXcgPSBfZG9jWydmYXZfd29yZHMnXTsKICAgIGlmIChyYXcgaXMgU3RyaW5nKSByZXR1cm4gZGVjb2RlV29yZEZhdnMocmF3KTsKICAgIGlmIChyYXcgaXMgTGlzdCkgewogICAgICByZXR1cm4gcmF3CiAgICAgICAgICAud2hlcmVUeXBlPE1hcDxTdHJpbmcsIGR5bmFtaWM+PigpCiAgICAgICAgICAubWFwKFdvcmRGYXYuZnJvbUpzb24pCiAgICAgICAgICAudG9MaXN0KCk7CiAgICB9CiAgICByZXR1cm4gW107CiAgfQoKICBGdXR1cmU8dm9pZD4gc2F2ZVdvcmRGYXZzKExpc3Q8V29yZEZhdj4gZmF2cykgYXN5bmMgewogICAgX2RvY1snZmF2X3dvcmRzJ10gPSBmYXZzLm1hcCgoZikgPT4gZi50b0pzb24oKSkudG9MaXN0KCk7CiAgICBhd2FpdCBfZmx1c2goKTsKICB9CgogIExpc3Q8U3RyaW5nPiBfc3RyaW5nTGlzdChTdHJpbmcga2V5KSB7CiAgICBmaW5hbCB2ID0gX2RvY1trZXldOwogICAgaWYgKHYgaXMgTGlzdCkgcmV0dXJuIHYud2hlcmVUeXBlPFN0cmluZz4oKS50b0xpc3QoKTsKICAgIHJldHVybiA8U3RyaW5nPltdOwogIH0KCiAgRnV0dXJlPHZvaWQ+IF9zYXZlU3RyaW5nTGlzdChTdHJpbmcga2V5LCBMaXN0PFN0cmluZz4gdikgYXN5bmMgewogICAgX2RvY1trZXldID0gdjsKICAgIGF3YWl0IF9mbHVzaCgpOwogIH0KCiAgTGlzdDxTdHJpbmc+IGdldCBhcnRpY2xlRmF2cyA9PiBfc3RyaW5nTGlzdCgnZmF2X2FydGljbGVzJyk7CiAgRnV0dXJlPHZvaWQ+IHNhdmVBcnRpY2xlRmF2cyhMaXN0PFN0cmluZz4gdikgPT4KICAgICAgX3NhdmVTdHJpbmdMaXN0KCdmYXZfYXJ0aWNsZXMnLCB2KTsKCiAgLy8vIOaWh+eroOW6k++8muWFqOmDqOe0r+enr+aWh+eroO+8iOWQq+ato+aWh++8ieaVtOS7veWtmOebmOOAguaUtuiXjy/lt7Lor7vmjIkgaWQg5byV55So5bqT6YeMCiAgLy8vIOeahOaWh+eroO+8jOaJgOS7peaWh+eroOaVsOaNruaUueS4uumVv+acn+S/neeVmeKAlOKAlE0zIOaXtuacn+OAjOaXp+aUtuiXj+iiq+WIt+aWsOaNouaOieWQjgogIC8vLyDmmoLml7bkuI3mmL7npLrjgI3nmoTpl67popjpnaDov5nkuKrop6PlhrPvvJrmlofnq6DkuI3pmo/mr4/ml6XliLfmlrDooqvmm7/mjaLmjonjgIIKICBMaXN0PEFydGljbGU+IGxvYWRMaWJyYXJ5KCkgewogICAgZmluYWwgcmF3ID0gX2RvY1snbGlicmFyeSddOwogICAgaWYgKHJhdyBpcyBTdHJpbmcpIHJldHVybiBkZWNvZGVMaWJyYXJ5KHJhdyk7CiAgICBpZiAocmF3IGlzIExpc3QpIHsKICAgICAgcmV0dXJuIGRlY29kZUxpYnJhcnkoanNvbkVuY29kZShyYXcpKTsKICAgIH0KICAgIHJldHVybiBbXTsKICB9CgogIEZ1dHVyZTx2b2lkPiBzYXZlTGlicmFyeShMaXN0PEFydGljbGU+IGFydGljbGVzKSBhc3luYyB7CiAgICBfZG9jWydsaWJyYXJ5J10gPSBhcnRpY2xlcy5tYXAoKGEpID0+IGEudG9Kc29uKCkpLnRvTGlzdCgpOwogICAgYXdhaXQgX2ZsdXNoKCk7CiAgfQoKICAvLy8g5oeS6KGl5ouJ5bCB6Z2i57yT5a2Y77yaYXJ0aWNsZUlkIC0+IOWwgemdoiBVUkzvvJvlgLzkuLrnqbrlrZfnrKbkuLLooajnpLoKICAvLy8g44CM6KGl5ouJ6L+H5L2G5rKh5ou/5Yiw44CN77yM6YG/5YWN5q+P5qyh5bGV56S66YO96YeN5aSN5Y675oqT5Y6f5paH6aG16Z2i44CCCiAgTWFwPFN0cmluZywgU3RyaW5nPiBsb2FkQ292ZXJDYWNoZSgpIHsKICAgIGZpbmFsIHJhdyA9IF9kb2NbJ2NvdmVyX2NhY2hlJ107CiAgICBpZiAocmF3IGlzIE1hcCkgewogICAgICByZXR1cm4gcmF3Lm1hcCgoaywgdikgPT4gTWFwRW50cnkoay50b1N0cmluZygpLCB2LnRvU3RyaW5nKCkpKTsKICAgIH0KICAgIHJldHVybiB7fTsKICB9CgogIEZ1dHVyZTx2b2lkPiBzYXZlQ292ZXJDYWNoZShNYXA8U3RyaW5nLCBTdHJpbmc+IGNhY2hlKSBhc3luYyB7CiAgICBfZG9jWydjb3Zlcl9jYWNoZSddID0gY2FjaGU7CiAgICBhd2FpdCBfZmx1c2goKTsKICB9CgogIExpc3Q8U3RyaW5nPiBnZXQgcmVhZEFydGljbGVzID0+IF9zdHJpbmdMaXN0KCdyZWFkX2FydGljbGVzJyk7CiAgRnV0dXJlPHZvaWQ+IHNhdmVSZWFkQXJ0aWNsZXMoTGlzdDxTdHJpbmc+IHYpID0+CiAgICAgIF9zYXZlU3RyaW5nTGlzdCgncmVhZF9hcnRpY2xlcycsIHYpOwoKICBpbnQgZ2V0IGZvbnRUaWVyID0+IChfZG9jWydmb250X3RpZXInXSBhcyBudW0/KT8udG9JbnQoKSA/PyAxOwogIEZ1dHVyZTx2b2lkPiBzYXZlRm9udFRpZXIoaW50IHYpIGFzeW5jIHsKICAgIF9kb2NbJ2ZvbnRfdGllciddID0gdjsKICAgIGF3YWl0IF9mbHVzaCgpOwogIH0KCiAgYm9vbCBnZXQgZGFya01vZGUgPT4gX2RvY1snZGFya19tb2RlJ10gYXMgYm9vbD8gPz8gZmFsc2U7CiAgRnV0dXJlPHZvaWQ+IHNhdmVEYXJrTW9kZShib29sIHYpIGFzeW5jIHsKICAgIF9kb2NbJ2RhcmtfbW9kZSddID0gdjsKICAgIGF3YWl0IF9mbHVzaCgpOwogIH0KCiAgU3RyaW5nIGdldCBhcGlLZXkgPT4gX2RvY1snZGVlcHNlZWtfYXBpX2tleSddIGFzIFN0cmluZz8gPz8gJyc7CiAgRnV0dXJlPHZvaWQ+IHNhdmVBcGlLZXkoU3RyaW5nIHYpIGFzeW5jIHsKICAgIF9kb2NbJ2RlZXBzZWVrX2FwaV9rZXknXSA9IHY7CiAgICBhd2FpdCBfZmx1c2goKTsKICB9CgogIC8vLyDmmbrosLEgR0xNIOeahCBBUEkgS2V577yI5aSH55So5byV5pOO55So77yM5ZCM5qC35Y+q5a2Y5omL5py65pys5Zyw77yJ44CCCiAgU3RyaW5nIGdldCB6aGlwdUFwaUtleSA9PiBfZG9jWyd6aGlwdV9hcGlfa2V5J10gYXMgU3RyaW5nPyA/PyAnJzsKICBGdXR1cmU8dm9pZD4gc2F2ZVpoaXB1QXBpS2V5KFN0cmluZyB2KSBhc3luYyB7CiAgICBfZG9jWyd6aGlwdV9hcGlfa2V5J10gPSB2OwogICAgYXdhaXQgX2ZsdXNoKCk7CiAgfQoKICAvLy8g5Li75byV5pOO5qCH6K+G77yaJ2RlZXBzZWVrJ++8iOm7mOiupO+8iS8gJ3poaXB1J++8jOWtmOeahOaYryB0cmFuc2xhdGlvbi5kYXJ0IOmHjAogIC8vLyBUcmFuc2xhdGlvbkVuZ2luZSDnmoQgaWTvvJvop6PmnpDlnKggc3RhdGUuZGFydCDlgZrvvIzov5nph4zlj6rlrZjlrZfnrKbkuLLjgIIKICBTdHJpbmcgZ2V0IHByaW1hcnlFbmdpbmVJZCA9PiBfZG9jWydwcmltYXJ5X2VuZ2luZSddIGFzIFN0cmluZz8gPz8gJ2RlZXBzZWVrJzsKICBGdXR1cmU8dm9pZD4gc2F2ZVByaW1hcnlFbmdpbmVJZChTdHJpbmcgdikgYXN5bmMgewogICAgX2RvY1sncHJpbWFyeV9lbmdpbmUnXSA9IHY7CiAgICBhd2FpdCBfZmx1c2goKTsKICB9CgogIC8vLyDor5HmlofnvJPlrZjvvJprZXkgPSB0cmFuc2xhdGlvbktleShhcnRpY2xlSWQsIHBhcmEp77yMCiAgLy8vIHZhbHVlID0ge3RleHQsIHRzLCBlbmdpbmV977yIZW5naW5lIOaYr+WunumZhee/u+ivkeW8leaTjueahCBpZO+8jOiAgee8k+WtmOayoeacieatpOWtl+aute+8ieOAggogIE1hcDxTdHJpbmcsIE1hcDxTdHJpbmcsIGR5bmFtaWM+PiBsb2FkVHJhbnNsYXRpb25zKCkgewogICAgZmluYWwgcmF3ID0gX2RvY1sndHJhbnNsYXRpb25zJ107CiAgICBpZiAocmF3IGlzIE1hcCkgewogICAgICByZXR1cm4gcmF3Lm1hcCgKICAgICAgICAgIChrLCB2KSA9PiBNYXBFbnRyeShrLnRvU3RyaW5nKCksICh2IGFzIE1hcCkuY2FzdDxTdHJpbmcsIGR5bmFtaWM+KCkpKTsKICAgIH0KICAgIHJldHVybiB7fTsKICB9CgogIEZ1dHVyZTx2b2lkPiBzYXZlVHJhbnNsYXRpb25zKE1hcDxTdHJpbmcsIE1hcDxTdHJpbmcsIGR5bmFtaWM+PiBjYWNoZSkgYXN5bmMgewogICAgX2RvY1sndHJhbnNsYXRpb25zJ10gPSBwcnVuZVRyYW5zbGF0aW9uQ2FjaGUoY2FjaGUpOwogICAgYXdhaXQgX2ZsdXNoKCk7CiAgfQoKICBGdXR1cmU8dm9pZD4gY2xlYXJUcmFuc2xhdGlvbnMoKSBhc3luYyB7CiAgICBfZG9jLnJlbW92ZSgndHJhbnNsYXRpb25zJyk7CiAgICBhd2FpdCBfZmx1c2goKTsKICB9CgogIC8vLyDlj6XlrZDmlLbol4/vvIjni6znq4vmqKHlnZfvvIzkuI7mlofnq6DmlLbol48v55Sf6K+N5pys5YiG5byA5a2Y77yJ44CCCiAgTGlzdDxTZW50ZW5jZUZhdj4gbG9hZFNlbnRlbmNlRmF2cygpIHsKICAgIGZpbmFsIHJhdyA9IF9kb2NbJ2Zhdl9zZW50ZW5jZXMnXTsKICAgIGlmIChyYXcgaXMgU3RyaW5nKSByZXR1cm4gZGVjb2RlU2VudGVuY2VGYXZzKHJhdyk7CiAgICBpZiAocmF3IGlzIExpc3QpIHJldHVybiBkZWNvZGVTZW50ZW5jZUZhdnMoanNvbkVuY29kZShyYXcpKTsKICAgIHJldHVybiBbXTsKICB9CgogIEZ1dHVyZTx2b2lkPiBzYXZlU2VudGVuY2VGYXZzKExpc3Q8U2VudGVuY2VGYXY+IGZhdnMpIGFzeW5jIHsKICAgIF9kb2NbJ2Zhdl9zZW50ZW5jZXMnXSA9IGZhdnMubWFwKChmKSA9PiBmLnRvSnNvbigpKS50b0xpc3QoKTsKICAgIGF3YWl0IF9mbHVzaCgpOwogIH0KCiAgLy8vIOWPpeWtkOWIhuaekOe8k+WtmO+8mmtleSA9IHNlbnRlbmNlQW5hbHlzaXNLZXko5Y+l5a2Q5Y6f5paHKe+8jAogIC8vLyB2YWx1ZSA9IHtyYXcsIHRzLCBlbmdpbmV977yIcmF3IOaYr+aooeWei+i/lOWbnueahOaVtOauteWOn+aWh++8jOaLhuWdl+WcqOivu+aXtuWBmu+8mwogIC8vLyBlbmdpbmUg5piv5a6e6ZmF5YiG5p6Q5byV5pOO55qEIGlk77yJ44CC5LiO6K+R5paH57yT5a2Y5ZCM5LiA55im6Lqr562W55Wl77yM5LiK6ZmQIDEwMCDmnaHjgIIKICBNYXA8U3RyaW5nLCBNYXA8U3RyaW5nLCBkeW5hbWljPj4gbG9hZFNlbnRlbmNlQW5hbHlzZXMoKSB7CiAgICBmaW5hbCByYXcgPSBfZG9jWydzZW50ZW5jZV9hbmFseXNlcyddOwogICAgaWYgKHJhdyBpcyBNYXApIHsKICAgICAgcmV0dXJuIHJhdy5tYXAoCiAgICAgICAgICAoaywgdikgPT4gTWFwRW50cnkoay50b1N0cmluZygpLCAodiBhcyBNYXApLmNhc3Q8U3RyaW5nLCBkeW5hbWljPigpKSk7CiAgICB9CiAgICByZXR1cm4ge307CiAgfQoKICBGdXR1cmU8dm9pZD4gc2F2ZVNlbnRlbmNlQW5hbHlzZXMoCiAgICAgIE1hcDxTdHJpbmcsIE1hcDxTdHJpbmcsIGR5bmFtaWM+PiBjYWNoZSkgYXN5bmMgewogICAgX2RvY1snc2VudGVuY2VfYW5hbHlzZXMnXSA9IHBydW5lVHJhbnNsYXRpb25DYWNoZShjYWNoZSwgMTAwKTsKICAgIGF3YWl0IF9mbHVzaCgpOwogIH0KCiAgLy8vIOeUn+ivjeWkjeS5oOeKtuaAge+8mmxlbW1hIC0+IFJldmlld1JlY29yZO+8iOaOkuacn+inhOWImeingSByZXZpZXcuZGFydO+8ieOAggogIE1hcDxTdHJpbmcsIFJldmlld1JlY29yZD4gbG9hZFJldmlld1JlY29yZHMoKSA9PgogICAgICBkZWNvZGVSZXZpZXdSZWNvcmRzKF9kb2NbJ3Jldmlld19yZWNvcmRzJ10pOwoKICBGdXR1cmU8dm9pZD4gc2F2ZVJldmlld1JlY29yZHMoTWFwPFN0cmluZywgUmV2aWV3UmVjb3JkPiByZWNvcmRzKSBhc3luYyB7CiAgICBfZG9jWydyZXZpZXdfcmVjb3JkcyddID0gZW5jb2RlUmV2aWV3UmVjb3JkcyhyZWNvcmRzKTsKICAgIGF3YWl0IF9mbHVzaCgpOwogIH0KCiAgLy8vIOmYheivu+aXtumVv+i0pu+8mnl5eXktTU0tZGQgLT4g5b2T5aSp57Sv6K6h56eS5pWw77yI57uf6K6h5Y+j5b6E6KeBIHN0YXRzLmRhcnTvvInjgIIKICBNYXA8U3RyaW5nLCBpbnQ+IGxvYWRSZWFkaW5nTG9nKCkgewogICAgZmluYWwgcmF3ID0gX2RvY1sncmVhZGluZ19sb2cnXTsKICAgIGlmIChyYXcgaXMgTWFwKSB7CiAgICAgIHJldHVybiByYXcKICAgICAgICAgIC5tYXAoKGssIHYpID0+IE1hcEVudHJ5KGsudG9TdHJpbmcoKSwgKCh2IGFzIG51bT8pID8/IDApLnRvSW50KCkpKTsKICAgIH0KICAgIHJldHVybiB7fTsKICB9CgogIEZ1dHVyZTx2b2lkPiBzYXZlUmVhZGluZ0xvZyhNYXA8U3RyaW5nLCBpbnQ+IGxvZykgYXN5bmMgewogICAgX2RvY1sncmVhZGluZ19sb2cnXSA9IGxvZzsKICAgIGF3YWl0IF9mbHVzaCgpOwogIH0KCiAgLy8vIOavj+aXpeaWh+eroOa6kOWcsOWdgO+8iOiuvue9rumhteWhq+WGme+8m+epuiA9IOWPqueUqOWGhee9ruagt+S+i++8ieOAggogIFN0cmluZyBnZXQgZmVlZFVybCA9PiBfZG9jWydmZWVkX3VybCddIGFzIFN0cmluZz8gPz8gJyc7CiAgRnV0dXJlPHZvaWQ+IHNhdmVGZWVkVXJsKFN0cmluZyB2KSBhc3luYyB7CiAgICBfZG9jWydmZWVkX3VybCddID0gdjsKICAgIGF3YWl0IF9mbHVzaCgpOwogIH0KCiAgLy8vIOS4iuasoeaIkOWKn+aLieWIsOi/nOeoi+avj+aXpSBKU09OIOeahOaXpeacn++8iHl5eXktTU0tZGTvvInvvJvnqbogPSDku47msqHmi4nliLDov4fjgIIKICBTdHJpbmcgZ2V0IGZlZWRGZXRjaGVkRGF0ZSA9PiBfZG9jWydmZWVkX2ZldGNoZWRfZGF0ZSddIGFzIFN0cmluZz8gPz8gJyc7CiAgRnV0dXJlPHZvaWQ+IHNhdmVGZWVkRmV0Y2hlZERhdGUoU3RyaW5nIHYpIGFzeW5jIHsKICAgIF9kb2NbJ2ZlZWRfZmV0Y2hlZF9kYXRlJ10gPSB2OwogICAgYXdhaXQgX2ZsdXNoKCk7CiAgfQoKICAvLy8g6L+c56iL5q+P5pelIEpTT04g55qE5Y6f5paH57yT5a2Y5paH5Lu277yI5LiO54q25oCB5paH5Lu25ZCM55uu5b2V77yM5Y2V54us5LiA5Lu977yMCiAgLy8vIOi/meagt+adgCBBcHAg6YeN5byA6IO95YWI55So5LiK5qyh5ouJ5Yiw55qE5paH56ug6aG2552A77yM5YaN6IGU572R6KGl5ouJ5LuK5aSp55qE77yJ44CCCiAgRmlsZSBnZXQgX2ZlZWRDYWNoZUZpbGUgPT4gRmlsZSgnJHtmaWxlLnBhcmVudC5wYXRofS9kYWlseV9mZWVkX2NhY2hlLmpzb24nKTsKCiAgRnV0dXJlPFN0cmluZz8+IGxvYWRGZWVkQ2FjaGVSYXcoKSBhc3luYyB7CiAgICB0cnkgewogICAgICBpZiAoYXdhaXQgX2ZlZWRDYWNoZUZpbGUuZXhpc3RzKCkpIHsKICAgICAgICByZXR1cm4gYXdhaXQgX2ZlZWRDYWNoZUZpbGUucmVhZEFzU3RyaW5nKCk7CiAgICAgIH0KICAgIH0gY2F0Y2ggKF8pIHsKICAgICAgLy8g57yT5a2Y6K+75LiN5Yiw5bCx5b2T5rKh5pyJ77yM6LCD55So5pa55Lya6YCA5Zue5YaF572u5qC35L6L44CCCiAgICB9CiAgICByZXR1cm4gbnVsbDsKICB9CgogIEZ1dHVyZTx2b2lkPiBzYXZlRmVlZENhY2hlUmF3KFN0cmluZyByYXcpIGFzeW5jIHsKICAgIHRyeSB7CiAgICAgIGF3YWl0IF9mZWVkQ2FjaGVGaWxlLndyaXRlQXNTdHJpbmcocmF3KTsKICAgIH0gY2F0Y2ggKF8pIHsKICAgICAgLy8g5YaZ5aSx6LSl5LiN54K455WM6Z2i77ya5pys5qyh5Lya6K+d5YaF5a2Y6YeM55qE5pWw5o2u54Wn5bi455So44CCCiAgICB9CiAgfQp9Cg==
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:path_provider/path_provider.dart';
+
+import 'models.dart';
+import 'review.dart';
+
+/// 单词收藏的一条记录：词条全字段快照 + 出处（文章与段落）+ 收藏日期。
+/// 全字段（音标/词性/释义/可数性/词形/衍生词）在收藏那一刻从词典条目快照下来，
+/// 生词本不依赖词典资产也能完整展示；可数性没数据时为 null（不编造）。
+/// 出处可能为空（例如从生词本里直接收藏的衍生词），按规范只记录已知信息。
+/// 旧版本（M3 前半）存的记录没有快照字段，fromJson 全部按可选读，老数据不炸。
+class WordFav {
+  final String lemma;
+  final String? phonetic;
+  final List<String> pos;
+  final String? gloss;
+  final String? countability;
+  final Map<String, String> forms;
+  final List<String> derivatives;
+  final String? articleId;
+  final String? articleTitle;
+  final int? para;
+  final String date; // yyyy-MM-dd
+
+  const WordFav({
+    required this.lemma,
+    this.phonetic,
+    this.pos = const [],
+    this.gloss,
+    this.countability,
+    this.forms = const {},
+    this.derivatives = const [],
+    this.articleId,
+    this.articleTitle,
+    this.para,
+    required this.date,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'lemma': lemma,
+        if (phonetic != null) 'phonetic': phonetic,
+        if (pos.isNotEmpty) 'pos': pos,
+        if (gloss != null) 'gloss': gloss,
+        if (countability != null) 'countability': countability,
+        if (forms.isNotEmpty) 'forms': forms,
+        if (derivatives.isNotEmpty) 'derivatives': derivatives,
+        if (articleId != null) 'articleId': articleId,
+        if (articleTitle != null) 'articleTitle': articleTitle,
+        if (para != null) 'para': para,
+        'date': date,
+      };
+
+  factory WordFav.fromJson(Map<String, dynamic> j) => WordFav(
+        lemma: j['lemma'] as String,
+        phonetic: j['phonetic'] as String?,
+        pos: ((j['pos'] as List?) ?? []).whereType<String>().toList(),
+        gloss: j['gloss'] as String?,
+        countability: j['countability'] as String?,
+        forms: ((j['forms'] as Map?) ?? {})
+            .map((k, v) => MapEntry(k.toString(), v.toString())),
+        derivatives:
+            ((j['derivatives'] as List?) ?? []).whereType<String>().toList(),
+        articleId: j['articleId'] as String?,
+        articleTitle: j['articleTitle'] as String?,
+        para: (j['para'] as num?)?.toInt(),
+        date: (j['date'] as String?) ?? '',
+      );
+}
+
+/// 句子收藏的一条记录：句子原文 + 出处（文章 id/标题、段落序号）+
+/// 句中起止词位置（单词序号口径，见 sentence.dart）+ 收藏日期。
+/// 起止位置是为「跳回原文并高亮该句」存的：阅读页按段落 + 词序号重绘高亮。
+/// 同一篇文章同一段同一范围视为同一条（[sameSpot]），重复收藏不叠加。
+class SentenceFav {
+  final String text;
+  final String articleId;
+  final String articleTitle;
+  final int para;
+  final int startWord;
+  final int endWord;
+  final String date; // yyyy-MM-dd
+
+  const SentenceFav({
+    required this.text,
+    required this.articleId,
+    required this.articleTitle,
+    required this.para,
+    required this.startWord,
+    required this.endWord,
+    required this.date,
+  });
+
+  /// 是不是同一个位置的同一句（收藏去重/切换收藏状态用）。
+  bool sameSpot(SentenceFav other) =>
+      articleId == other.articleId &&
+      para == other.para &&
+      startWord == other.startWord &&
+      endWord == other.endWord;
+
+  Map<String, dynamic> toJson() => {
+        'text': text,
+        'articleId': articleId,
+        'articleTitle': articleTitle,
+        'para': para,
+        'startWord': startWord,
+        'endWord': endWord,
+        'date': date,
+      };
+
+  factory SentenceFav.fromJson(Map<String, dynamic> j) => SentenceFav(
+        text: (j['text'] as String?) ?? '',
+        articleId: (j['articleId'] as String?) ?? '',
+        articleTitle: (j['articleTitle'] as String?) ?? '',
+        para: ((j['para'] as num?) ?? 0).toInt(),
+        startWord: ((j['startWord'] as num?) ?? 0).toInt(),
+        endWord: ((j['endWord'] as num?) ?? 0).toInt(),
+        date: (j['date'] as String?) ?? '',
+      );
+}
+
+/// 纯函数：句子收藏列表 <-> JSON 字符串（可单测，不依赖存储）。
+/// 坏条目跳过、整份坏了返回空列表，老数据不炸。
+String encodeSentenceFavs(List<SentenceFav> favs) =>
+    jsonEncode(favs.map((f) => f.toJson()).toList());
+
+List<SentenceFav> decodeSentenceFavs(String raw) {
+  try {
+    final list = jsonDecode(raw);
+    if (list is! List) return [];
+    final out = <SentenceFav>[];
+    for (final item in list) {
+      if (item is Map<String, dynamic>) {
+        try {
+          final f = SentenceFav.fromJson(item);
+          if (f.text.isNotEmpty) out.add(f);
+        } catch (_) {
+          // 单条坏了跳过。
+        }
+      }
+    }
+    return out;
+  } catch (_) {
+    return [];
+  }
+}
+
+/// 点词时的出处上下文（阅读页传入）：弹窗里收藏单词时一并记下出处。
+class WordOrigin {
+  final String articleId;
+  final String articleTitle;
+  final int para;
+  const WordOrigin({
+    required this.articleId,
+    required this.articleTitle,
+    required this.para,
+  });
+}
+
+/// 纯函数：单词收藏列表 <-> JSON 字符串（可单元测试，不依赖存储）。
+String encodeWordFavs(List<WordFav> favs) =>
+    jsonEncode(favs.map((f) => f.toJson()).toList());
+
+List<WordFav> decodeWordFavs(String raw) {
+  try {
+    final list = jsonDecode(raw) as List;
+    return list
+        .whereType<Map<String, dynamic>>()
+        .map(WordFav.fromJson)
+        .toList();
+  } catch (_) {
+    return [];
+  }
+}
+
+/// 纯函数：文章库列表 <-> JSON（可单测）。老格式（无 cover/date）照常读，
+/// 单篇坏了跳过该篇，其余照收，整份坏了返回空列表。
+String encodeLibrary(List<Article> articles) =>
+    jsonEncode(articles.map((a) => a.toJson()).toList());
+
+List<Article> decodeLibrary(String raw) {
+  try {
+    final list = jsonDecode(raw);
+    if (list is! List) return [];
+    final out = <Article>[];
+    for (final item in list) {
+      if (item is Map<String, dynamic>) {
+        try {
+          final a = Article.fromJson(item);
+          if (a.id.isNotEmpty) out.add(a);
+        } catch (_) {
+          // 单篇坏了跳过。
+        }
+      }
+    }
+    return out;
+  } catch (_) {
+    return [];
+  }
+}
+
+/// 纯函数：译文缓存键。
+String translationKey(String articleId, int para) => '$articleId#$para';
+
+/// 纯函数：译文缓存瘦身——超过上限时按时间戳丢最旧的，保留 [max] 条。
+Map<String, Map<String, dynamic>> pruneTranslationCache(
+  Map<String, Map<String, dynamic>> cache, [
+  int max = 200,
+]) {
+  if (cache.length <= max) return cache;
+  final entries = cache.entries.toList()
+    ..sort((a, b) =>
+        ((a.value['ts'] as num?) ?? 0).compareTo((b.value['ts'] as num?) ?? 0));
+  return Map.fromEntries(entries.sublist(entries.length - max));
+}
+
+/// 本地持久化：一个 JSON 文件，存在 App 的私有文档目录
+///（`reading_app_state.json`，随 App 卸载而删除；换手机不迁移，规范 v1 已认下）。
+/// 存五样东西：单词收藏（含出处）、文章收藏、已读、设置（字号/深色/API Key）、
+/// 译文缓存。API Key 只存手机本地，绝不写进代码或上传。
+///
+/// 选文件而不用 shared_preferences 的原因：本机沙箱拉不到新包，
+/// 而 path_provider 已在本地 pub 缓存里；文件方案零网络依赖，
+/// 在主人电脑上 `flutter pub get` 也能正常取到 path_provider。
+class AppStore {
+  static const _fileName = 'reading_app_state.json';
+
+  final File file;
+  Map<String, dynamic> _doc;
+
+  AppStore._(this.file, this._doc);
+
+  /// 启动时读盘；文件不存在或损坏时从空状态开始（坏文件不炸 App）。
+  static Future<AppStore> load() async {
+    final dir = await getApplicationDocumentsDirectory();
+    final file = File('${dir.path}/$_fileName');
+    Map<String, dynamic> doc = {};
+    try {
+      if (await file.exists()) {
+        final raw = await file.readAsString();
+        final parsed = jsonDecode(raw);
+        if (parsed is Map<String, dynamic>) doc = parsed;
+      }
+    } catch (_) {
+      doc = {};
+    }
+    return AppStore._(file, doc);
+  }
+
+  Future<void> _flush() async {
+    try {
+      await file.writeAsString(jsonEncode(_doc));
+    } catch (_) {
+      // 磁盘写失败不炸界面；内存里的状态照常用，下次启动可能丢这一次改动。
+    }
+  }
+
+  List<WordFav> loadWordFavs() {
+    final raw = _doc['fav_words'];
+    if (raw is String) return decodeWordFavs(raw);
+    if (raw is List) {
+      return raw
+          .whereType<Map<String, dynamic>>()
+          .map(WordFav.fromJson)
+          .toList();
+    }
+    return [];
+  }
+
+  Future<void> saveWordFavs(List<WordFav> favs) async {
+    _doc['fav_words'] = favs.map((f) => f.toJson()).toList();
+    await _flush();
+  }
+
+  List<String> _stringList(String key) {
+    final v = _doc[key];
+    if (v is List) return v.whereType<String>().toList();
+    return <String>[];
+  }
+
+  Future<void> _saveStringList(String key, List<String> v) async {
+    _doc[key] = v;
+    await _flush();
+  }
+
+  List<String> get articleFavs => _stringList('fav_articles');
+  Future<void> saveArticleFavs(List<String> v) =>
+      _saveStringList('fav_articles', v);
+
+  /// 文章库：全部累积文章（含正文）整份存盘。收藏/已读按 id 引用库里
+  /// 的文章，所以文章数据改为长期保留——M3 时期「旧收藏被刷新换掉后
+  /// 暂时不显示」的问题靠这个解决：文章不随每日刷新被替换掉。
+  List<Article> loadLibrary() {
+    final raw = _doc['library'];
+    if (raw is String) return decodeLibrary(raw);
+    if (raw is List) {
+      return decodeLibrary(jsonEncode(raw));
+    }
+    return [];
+  }
+
+  Future<void> saveLibrary(List<Article> articles) async {
+    _doc['library'] = articles.map((a) => a.toJson()).toList();
+    await _flush();
+  }
+
+  /// 懒补拉封面缓存：articleId -> 封面 URL；值为空字符串表示
+  /// 「补拉过但没拿到」，避免每次展示都重复去抓原文页面。
+  Map<String, String> loadCoverCache() {
+    final raw = _doc['cover_cache'];
+    if (raw is Map) {
+      return raw.map((k, v) => MapEntry(k.toString(), v.toString()));
+    }
+    return {};
+  }
+
+  Future<void> saveCoverCache(Map<String, String> cache) async {
+    _doc['cover_cache'] = cache;
+    await _flush();
+  }
+
+  List<String> get readArticles => _stringList('read_articles');
+  Future<void> saveReadArticles(List<String> v) =>
+      _saveStringList('read_articles', v);
+
+  int get fontTier => (_doc['font_tier'] as num?)?.toInt() ?? 1;
+  Future<void> saveFontTier(int v) async {
+    _doc['font_tier'] = v;
+    await _flush();
+  }
+
+  bool get darkMode => _doc['dark_mode'] as bool? ?? false;
+  Future<void> saveDarkMode(bool v) async {
+    _doc['dark_mode'] = v;
+    await _flush();
+  }
+
+  String get apiKey => _doc['deepseek_api_key'] as String? ?? '';
+  Future<void> saveApiKey(String v) async {
+    _doc['deepseek_api_key'] = v;
+    await _flush();
+  }
+
+  /// 智谱 GLM 的 API Key（备用引擎用，同样只存手机本地）。
+  String get zhipuApiKey => _doc['zhipu_api_key'] as String? ?? '';
+  Future<void> saveZhipuApiKey(String v) async {
+    _doc['zhipu_api_key'] = v;
+    await _flush();
+  }
+
+  /// 主引擎标识：'deepseek'（默认）/ 'zhipu'，存的是 translation.dart 里
+  /// TranslationEngine 的 id；解析在 state.dart 做，这里只存字符串。
+  String get primaryEngineId => _doc['primary_engine'] as String? ?? 'deepseek';
+  Future<void> savePrimaryEngineId(String v) async {
+    _doc['primary_engine'] = v;
+    await _flush();
+  }
+
+  /// 译文缓存：key = translationKey(articleId, para)，
+  /// value = {text, ts, engine}（engine 是实际翻译引擎的 id，老缓存没有此字段）。
+  Map<String, Map<String, dynamic>> loadTranslations() {
+    final raw = _doc['translations'];
+    if (raw is Map) {
+      return raw.map(
+          (k, v) => MapEntry(k.toString(), (v as Map).cast<String, dynamic>()));
+    }
+    return {};
+  }
+
+  Future<void> saveTranslations(Map<String, Map<String, dynamic>> cache) async {
+    _doc['translations'] = pruneTranslationCache(cache);
+    await _flush();
+  }
+
+  Future<void> clearTranslations() async {
+    _doc.remove('translations');
+    await _flush();
+  }
+
+  /// 句子收藏（独立模块，与文章收藏/生词本分开存）。
+  List<SentenceFav> loadSentenceFavs() {
+    final raw = _doc['fav_sentences'];
+    if (raw is String) return decodeSentenceFavs(raw);
+    if (raw is List) return decodeSentenceFavs(jsonEncode(raw));
+    return [];
+  }
+
+  Future<void> saveSentenceFavs(List<SentenceFav> favs) async {
+    _doc['fav_sentences'] = favs.map((f) => f.toJson()).toList();
+    await _flush();
+  }
+
+  /// 句子分析缓存：key = sentenceAnalysisKey(句子原文)，
+  /// value = {raw, ts, engine}（raw 是模型返回的整段原文，拆块在读时做；
+  /// engine 是实际分析引擎的 id）。与译文缓存同一瘦身策略，上限 100 条。
+  Map<String, Map<String, dynamic>> loadSentenceAnalyses() {
+    final raw = _doc['sentence_analyses'];
+    if (raw is Map) {
+      return raw.map(
+          (k, v) => MapEntry(k.toString(), (v as Map).cast<String, dynamic>()));
+    }
+    return {};
+  }
+
+  Future<void> saveSentenceAnalyses(
+      Map<String, Map<String, dynamic>> cache) async {
+    _doc['sentence_analyses'] = pruneTranslationCache(cache, 100);
+    await _flush();
+  }
+
+  /// 生词复习状态：lemma -> ReviewRecord（排期规则见 review.dart）。
+  Map<String, ReviewRecord> loadReviewRecords() =>
+      decodeReviewRecords(_doc['review_records']);
+
+  Future<void> saveReviewRecords(Map<String, ReviewRecord> records) async {
+    _doc['review_records'] = encodeReviewRecords(records);
+    await _flush();
+  }
+
+  /// 阅读时长账：yyyy-MM-dd -> 当天累计秒数（统计口径见 stats.dart）。
+  Map<String, int> loadReadingLog() {
+    final raw = _doc['reading_log'];
+    if (raw is Map) {
+      return raw
+          .map((k, v) => MapEntry(k.toString(), ((v as num?) ?? 0).toInt()));
+    }
+    return {};
+  }
+
+  Future<void> saveReadingLog(Map<String, int> log) async {
+    _doc['reading_log'] = log;
+    await _flush();
+  }
+
+  /// 每日文章源地址（设置页填写；空 = 只用内置样例）。
+  String get feedUrl => _doc['feed_url'] as String? ?? '';
+  Future<void> saveFeedUrl(String v) async {
+    _doc['feed_url'] = v;
+    await _flush();
+  }
+
+  /// 上次成功拉到远程每日 JSON 的日期（yyyy-MM-dd）；空 = 从没拉到过。
+  String get feedFetchedDate => _doc['feed_fetched_date'] as String? ?? '';
+  Future<void> saveFeedFetchedDate(String v) async {
+    _doc['feed_fetched_date'] = v;
+    await _flush();
+  }
+
+  /// 远程每日 JSON 的原文缓存文件（与状态文件同目录，单独一份，
+  /// 这样杀 App 重开能先用上次拉到的文章顶着，再联网补拉今天的）。
+  File get _feedCacheFile => File('${file.parent.path}/daily_feed_cache.json');
+
+  Future<String?> loadFeedCacheRaw() async {
+    try {
+      if (await _feedCacheFile.exists()) {
+        return await _feedCacheFile.readAsString();
+      }
+    } catch (_) {
+      // 缓存读不到就当没有，调用方会退回内置样例。
+    }
+    return null;
+  }
+
+  Future<void> saveFeedCacheRaw(String raw) async {
+    try {
+      await _feedCacheFile.writeAsString(raw);
+    } catch (_) {
+      // 写失败不炸界面：本次会话内存里的数据照常用。
+    }
+  }
+}

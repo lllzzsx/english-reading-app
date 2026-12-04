@@ -1,1 +1,138 @@
-Ly8vIOaVsOaNruaooeWei++8muaWh+eroOS4juivjeWFuOivjeadoe+8iOWtl+auteS4jiB0b29scy9idWlsZF9hc3NldHMucHkg55qE6L6T5Ye65LiA6Ie077yJ44CCCmNsYXNzIEFydGljbGUgewogIGZpbmFsIFN0cmluZyBpZDsKICBmaW5hbCBTdHJpbmcgdGl0bGU7CiAgZmluYWwgU3RyaW5nIHNvdXJjZTsKICBmaW5hbCBTdHJpbmcgdXJsOwoKICAvLy8g5bCB6Z2i5Zu+IFVSTO+8iOeuoee6v+S7juWOn+aWh+mhtemdoiBvZzppbWFnZSDmj5Dlj5bvvInvvJvnqbogPSDmlbDmja7ph4zmsqHmnInlsIHpnaLvvIwKICAvLy8g5bGV56S65pe25YWI5oyJ5Y6f5paH6ZO+5o6l5oeS6KGl5ouJ77yIc3RhdGUuZW5zdXJlQ292ZXLvvInvvIzooaXkuI3liLDmiY3nlKjljaDkvY3lm77jgIIKICBmaW5hbCBTdHJpbmcgY292ZXI7CgogIC8vLyDmlofnq6DlvZLlsZ7ml6XmnJ8geXl5eS1NTS1kZO+8iOaWh+eroOW6k+aMieaXpeacn+WIhue7hOeUqO+8ie+8mwogIC8vLyDogIHmlbDmja7msqHmnInov5nkuKrlrZfmrrXml7bkuLrnqbrlrZfnrKbkuLLvvIzliIbnu4Tml7blvZLliLDjgIzlhoXnva7moLfkvosgLyDml6XmnJ/mnKrnn6XjgI3kuIDnu4TjgIIKICBmaW5hbCBTdHJpbmcgZGF0ZTsKCiAgZmluYWwgU3RyaW5nIGJhbmQ7IC8vIOeugOWNlSAvIOS4reetiSAvIOWbsOmavgogIGZpbmFsIGRvdWJsZSBzY29yZTsKICBmaW5hbCBpbnQgd29yZENvdW50OwogIGZpbmFsIGludCBtaW51dGVzOwogIGZpbmFsIExpc3Q8U3RyaW5nPiBwYXJhZ3JhcGhzOwoKICBjb25zdCBBcnRpY2xlKHsKICAgIHJlcXVpcmVkIHRoaXMuaWQsCiAgICByZXF1aXJlZCB0aGlzLnRpdGxlLAogICAgcmVxdWlyZWQgdGhpcy5zb3VyY2UsCiAgICByZXF1aXJlZCB0aGlzLnVybCwKICAgIHRoaXMuY292ZXIgPSAnJywKICAgIHRoaXMuZGF0ZSA9ICcnLAogICAgcmVxdWlyZWQgdGhpcy5iYW5kLAogICAgcmVxdWlyZWQgdGhpcy5zY29yZSwKICAgIHJlcXVpcmVkIHRoaXMud29yZENvdW50LAogICAgcmVxdWlyZWQgdGhpcy5taW51dGVzLAogICAgcmVxdWlyZWQgdGhpcy5wYXJhZ3JhcGhzLAogIH0pOwoKICAvLy8g5YWo5a2X5q615Y+v6YCJ6K+777ya6ICB5qC85byPIEpTT07vvIjml6AgY292ZXIgLyBkYXRl77yM6K+N5pWw5pivIG51be+8ieS5n+iDveivu+i/m+adpe+8jAogIC8vLyDnvLrku4DkuYjooaXku4DkuYjvvIzkuI3orqnkuIDnr4fogIHmlofnq6DmiormlbTkuKrliJfooajor7vngrjjgIIKICBmYWN0b3J5IEFydGljbGUuZnJvbUpzb24oTWFwPFN0cmluZywgZHluYW1pYz4gaikgPT4gQXJ0aWNsZSgKICAgICAgICBpZDogKGpbJ2lkJ10gYXMgU3RyaW5nPykgPz8gJycsCiAgICAgICAgdGl0bGU6IChqWyd0aXRsZSddIGFzIFN0cmluZz8pID8/ICcnLAogICAgICAgIHNvdXJjZTogKGpbJ3NvdXJjZSddIGFzIFN0cmluZz8pID8/ICcnLAogICAgICAgIHVybDogKGpbJ3VybCddIGFzIFN0cmluZz8pID8/ICcnLAogICAgICAgIGNvdmVyOiAoalsnY292ZXInXSBhcyBTdHJpbmc/KSA/PyAnJywKICAgICAgICBkYXRlOiAoalsnZGF0ZSddIGFzIFN0cmluZz8pID8/ICcnLAogICAgICAgIGJhbmQ6IChqWydiYW5kJ10gYXMgU3RyaW5nPykgPz8gJycsCiAgICAgICAgc2NvcmU6ICgoalsnc2NvcmUnXSBhcyBudW0/KSA/PyAwKS50b0RvdWJsZSgpLAogICAgICAgIHdvcmRDb3VudDogKChqWyd3b3JkQ291bnQnXSBhcyBudW0/KSA/PyAwKS50b0ludCgpLAogICAgICAgIG1pbnV0ZXM6ICgoalsnbWludXRlcyddIGFzIG51bT8pID8/IDApLnRvSW50KCksCiAgICAgICAgcGFyYWdyYXBoczoKICAgICAgICAgICAgKChqWydwYXJhZ3JhcGhzJ10gYXMgTGlzdD8pID8/IFtdKS53aGVyZVR5cGU8U3RyaW5nPigpLnRvTGlzdCgpLAogICAgICApOwoKICBNYXA8U3RyaW5nLCBkeW5hbWljPiB0b0pzb24oKSA9PiB7CiAgICAgICAgJ2lkJzogaWQsCiAgICAgICAgJ3RpdGxlJzogdGl0bGUsCiAgICAgICAgJ3NvdXJjZSc6IHNvdXJjZSwKICAgICAgICAndXJsJzogdXJsLAogICAgICAgIGlmIChjb3Zlci5pc05vdEVtcHR5KSAnY292ZXInOiBjb3ZlciwKICAgICAgICBpZiAoZGF0ZS5pc05vdEVtcHR5KSAnZGF0ZSc6IGRhdGUsCiAgICAgICAgJ2JhbmQnOiBiYW5kLAogICAgICAgICdzY29yZSc6IHNjb3JlLAogICAgICAgICd3b3JkQ291bnQnOiB3b3JkQ291bnQsCiAgICAgICAgJ21pbnV0ZXMnOiBtaW51dGVzLAogICAgICAgICdwYXJhZ3JhcGhzJzogcGFyYWdyYXBocywKICAgICAgfTsKCiAgLy8vIOaWh+eroOW6k+e0r+enr+WIpOmHjemUru+8muacieWOn+aWh+mTvuaOpeeUqOmTvuaOpe+8iOWQjOS4gOevh+aNouS4qiBpZCDkuZ/mmK/lkIzkuIDnr4fvvInvvIwKICAvLy8g5rKh6ZO+5o6l5omN6YCA5ZueIGlk44CCCiAgU3RyaW5nIGdldCBkZWR1cGVLZXkgPT4gdXJsLmlzTm90RW1wdHkgPyB1cmwgOiBpZDsKCiAgQXJ0aWNsZSBjb3B5V2l0aCh7U3RyaW5nPyBjb3ZlciwgU3RyaW5nPyBkYXRlfSkgPT4gQXJ0aWNsZSgKICAgICAgICBpZDogaWQsCiAgICAgICAgdGl0bGU6IHRpdGxlLAogICAgICAgIHNvdXJjZTogc291cmNlLAogICAgICAgIHVybDogdXJsLAogICAgICAgIGNvdmVyOiBjb3ZlciA/PyB0aGlzLmNvdmVyLAogICAgICAgIGRhdGU6IGRhdGUgPz8gdGhpcy5kYXRlLAogICAgICAgIGJhbmQ6IGJhbmQsCiAgICAgICAgc2NvcmU6IHNjb3JlLAogICAgICAgIHdvcmRDb3VudDogd29yZENvdW50LAogICAgICAgIG1pbnV0ZXM6IG1pbnV0ZXMsCiAgICAgICAgcGFyYWdyYXBoczogcGFyYWdyYXBocywKICAgICAgKTsKCiAgU3RyaW5nIGdldCBwcmV2aWV3ID0+IHBhcmFncmFwaHMuaXNFbXB0eSA/ICcnIDogcGFyYWdyYXBocy5maXJzdDsKfQoKY2xhc3MgRGljdEVudHJ5IHsKICBmaW5hbCBTdHJpbmcgd29yZDsKICBmaW5hbCBTdHJpbmcgcGhvbmV0aWM7CiAgZmluYWwgTGlzdDxTdHJpbmc+IHBvczsKICBmaW5hbCBTdHJpbmcgdHJhbnNsYXRpb247CgogIC8vLyDor43lvaI6IHMg5aSN5pWwIC8gcCDov4fljrvlvI8gLyBkIOi/h+WOu+WIhuivjSAvIGkg546w5Zyo5YiG6K+NIC8gdGhpcmQg5LiJ5Y2VIC8gciDmr5TovoPnuqcgLyB0IOacgOmrmOe6pwogIGZpbmFsIE1hcDxTdHJpbmcsIFN0cmluZz4gZm9ybXM7CgogIC8vLyDlkK/lj5HlvI/or43ml4/vvIjpnZ7mnYPlqIHooY3nlJ/or43ooajvvIzopobnm5bnjofnuqYgMTAl77yM6KeBIE0yLXJlcG9ydO+8iQogIGZpbmFsIExpc3Q8U3RyaW5nPiBkZXJpdmF0aXZlczsKCiAgLy8vIOWPr+aVsOaAp++8mkVDRElDVCDml6DmraTmlbDmja7vvIzmgZLkuLogbnVsbO+8m1VJIOaMieinhOiMg+S4jeaYvuekuui/meS4gOagj++8iOS4jee8lumAoO+8ieOAggogIGZpbmFsIFN0cmluZz8gY291bnRhYmlsaXR5OwoKICBjb25zdCBEaWN0RW50cnkoewogICAgcmVxdWlyZWQgdGhpcy53b3JkLAogICAgcmVxdWlyZWQgdGhpcy5waG9uZXRpYywKICAgIHJlcXVpcmVkIHRoaXMucG9zLAogICAgcmVxdWlyZWQgdGhpcy50cmFuc2xhdGlvbiwKICAgIHJlcXVpcmVkIHRoaXMuZm9ybXMsCiAgICByZXF1aXJlZCB0aGlzLmRlcml2YXRpdmVzLAogICAgdGhpcy5jb3VudGFiaWxpdHksCiAgfSk7CgogIGZhY3RvcnkgRGljdEVudHJ5LmZyb21Kc29uKFN0cmluZyB3b3JkLCBNYXA8U3RyaW5nLCBkeW5hbWljPiBqKSA9PiBEaWN0RW50cnkoCiAgICAgICAgd29yZDogd29yZCwKICAgICAgICBwaG9uZXRpYzogKGpbJ3BoJ10gYXMgU3RyaW5nPykgPz8gJycsCiAgICAgICAgcG9zOiAoKGpbJ3BvcyddIGFzIExpc3Q/KSA/PyBbXSkuY2FzdDxTdHJpbmc+KCksCiAgICAgICAgdHJhbnNsYXRpb246IChqWyd0ciddIGFzIFN0cmluZz8pID8/ICcnLAogICAgICAgIGZvcm1zOiAoKGpbJ2Zvcm1zJ10gYXMgTWFwPykgPz8ge30pLm1hcCgKICAgICAgICAgIChrLCB2KSA9PiBNYXBFbnRyeShrLnRvU3RyaW5nKCksIHYudG9TdHJpbmcoKSksCiAgICAgICAgKSwKICAgICAgICBkZXJpdmF0aXZlczogKChqWydkZXInXSBhcyBMaXN0PykgPz8gW10pLmNhc3Q8U3RyaW5nPigpLAogICAgICApOwp9CgovLy8g5LiA5qyh5p+l6K+N55qE57uT5p6c77ya5omA54K56K+NICsg6L+Y5Y6f5Ye655qE5Y6f5b2iICsg5Y6f5b2i6K+N5p2h77yI5Y+v6IO95pyq5pS25b2V77yJ44CCCmNsYXNzIExvb2t1cFJlc3VsdCB7CiAgZmluYWwgU3RyaW5nIHN1cmZhY2U7IC8vIOaJgOeCueeahOivjeacrOi6q++8iOW8ueeql+agh+mimO+8jOawuOS4jeabv+aNou+8iQogIGZpbmFsIFN0cmluZyBsZW1tYTsgLy8g5Y6f5b2i5qCP5pi+56S655qE6K+NCiAgZmluYWwgRGljdEVudHJ5PyBlbnRyeTsgLy8g5Y6f5b2i55qE6K+N5p2h77ybbnVsbCA9IOacquaUtuW9lQogIGZpbmFsIFN0cmluZyB2aWE7IC8vIG93bi1sZW1tYSAvIGRpcmVjdCAvIGluZGV4IC8gcnVsZSAvIG1pc3PvvIjosIPor5XkuI7pqozor4HnlKjvvIkKCiAgY29uc3QgTG9va3VwUmVzdWx0KHsKICAgIHJlcXVpcmVkIHRoaXMuc3VyZmFjZSwKICAgIHJlcXVpcmVkIHRoaXMubGVtbWEsCiAgICByZXF1aXJlZCB0aGlzLmVudHJ5LAogICAgcmVxdWlyZWQgdGhpcy52aWEsCiAgfSk7Cn0K
+/// 数据模型：文章与词典词条（字段与 tools/build_assets.py 的输出一致）。
+class Article {
+  final String id;
+  final String title;
+  final String source;
+  final String url;
+
+  /// 封面图 URL（管线从原文页面 og:image 提取）；空 = 数据里没有封面，
+  /// 展示时先按原文链接懒补拉（state.ensureCover），补不到才用占位图。
+  final String cover;
+
+  /// 文章归属日期 yyyy-MM-dd（文章库按日期分组用）；
+  /// 老数据没有这个字段时为空字符串，分组时归到「内置样例 / 日期未知」一组。
+  final String date;
+
+  final String band; // 简单 / 中等 / 困难
+  final double score;
+  final int wordCount;
+  final int minutes;
+  final List<String> paragraphs;
+
+  const Article({
+    required this.id,
+    required this.title,
+    required this.source,
+    required this.url,
+    this.cover = '',
+    this.date = '',
+    required this.band,
+    required this.score,
+    required this.wordCount,
+    required this.minutes,
+    required this.paragraphs,
+  });
+
+  /// 全字段可选读：老格式 JSON（无 cover / date，词数是 num）也能读进来，
+  /// 缺什么补什么，不让一篇老文章把整个列表读炸。
+  factory Article.fromJson(Map<String, dynamic> j) => Article(
+        id: (j['id'] as String?) ?? '',
+        title: (j['title'] as String?) ?? '',
+        source: (j['source'] as String?) ?? '',
+        url: (j['url'] as String?) ?? '',
+        cover: (j['cover'] as String?) ?? '',
+        date: (j['date'] as String?) ?? '',
+        band: (j['band'] as String?) ?? '',
+        score: ((j['score'] as num?) ?? 0).toDouble(),
+        wordCount: ((j['wordCount'] as num?) ?? 0).toInt(),
+        minutes: ((j['minutes'] as num?) ?? 0).toInt(),
+        paragraphs:
+            ((j['paragraphs'] as List?) ?? []).whereType<String>().toList(),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'source': source,
+        'url': url,
+        if (cover.isNotEmpty) 'cover': cover,
+        if (date.isNotEmpty) 'date': date,
+        'band': band,
+        'score': score,
+        'wordCount': wordCount,
+        'minutes': minutes,
+        'paragraphs': paragraphs,
+      };
+
+  /// 文章库累积判重键：有原文链接用链接（同一篇换个 id 也是同一篇），
+  /// 没链接才退回 id。
+  String get dedupeKey => url.isNotEmpty ? url : id;
+
+  Article copyWith({String? cover, String? date}) => Article(
+        id: id,
+        title: title,
+        source: source,
+        url: url,
+        cover: cover ?? this.cover,
+        date: date ?? this.date,
+        band: band,
+        score: score,
+        wordCount: wordCount,
+        minutes: minutes,
+        paragraphs: paragraphs,
+      );
+
+  String get preview => paragraphs.isEmpty ? '' : paragraphs.first;
+}
+
+class DictEntry {
+  final String word;
+  final String phonetic;
+  final List<String> pos;
+  final String translation;
+
+  /// 词形: s 复数 / p 过去式 / d 过去分词 / i 现在分词 / third 三单 / r 比较级 / t 最高级
+  final Map<String, String> forms;
+
+  /// 启发式词族（非权威衍生词表，覆盖率约 10%，见 M2-report）
+  final List<String> derivatives;
+
+  /// 可数性：ECDICT 无此数据，恒为 null；UI 按规范不显示这一栏（不编造）。
+  final String? countability;
+
+  const DictEntry({
+    required this.word,
+    required this.phonetic,
+    required this.pos,
+    required this.translation,
+    required this.forms,
+    required this.derivatives,
+    this.countability,
+  });
+
+  factory DictEntry.fromJson(String word, Map<String, dynamic> j) => DictEntry(
+        word: word,
+        phonetic: (j['ph'] as String?) ?? '',
+        pos: ((j['pos'] as List?) ?? []).cast<String>(),
+        translation: (j['tr'] as String?) ?? '',
+        forms: ((j['forms'] as Map?) ?? {}).map(
+          (k, v) => MapEntry(k.toString(), v.toString()),
+        ),
+        derivatives: ((j['der'] as List?) ?? []).cast<String>(),
+      );
+}
+
+/// 一次查词的结果：所点词 + 还原出的原形 + 原形词条（可能未收录）。
+class LookupResult {
+  final String surface; // 所点的词本身（弹窗标题，永不替换）
+  final String lemma; // 原形栏显示的词
+  final DictEntry? entry; // 原形的词条；null = 未收录
+  final String via; // own-lemma / direct / index / rule / miss（调试与验证用）
+
+  const LookupResult({
+    required this.surface,
+    required this.lemma,
+    required this.entry,
+    required this.via,
+  });
+}

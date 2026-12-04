@@ -1,1 +1,104 @@
-aW1wb3J0ICdwYWNrYWdlOmVuZ2xpc2hfcmVhZGluZ19hcHAvcmV2aWV3LmRhcnQnOwppbXBvcnQgJ3BhY2thZ2U6Zmx1dHRlcl90ZXN0L2ZsdXR0ZXJfdGVzdC5kYXJ0JzsKCnZvaWQgbWFpbigpIHsKICBjb25zdCB0b2RheSA9ICcyMDI2LTEyLTA0JzsKCiAgZ3JvdXAoJ+mXtOmalOihqOS4juivhOaho+inhOWImScsICgpIHsKICAgIHRlc3QoJ+mYtuair+WGmeatu+S4uiBbMCwxLDIsNCw3LDE1LDMwXScsICgpIHsKICAgICAgZXhwZWN0KHJldmlld0xhZGRlckRheXMsIFswLCAxLCAyLCA0LCA3LCAxNSwgMzBdKTsKICAgIH0pOwoKICAgIHRlc3QoJ+aWsOivjeivhOOAjOiupOivhuOAje+8mnN0YWdlIDAtPjHvvIwrMSDlpKnliLDmnJ8nLCAoKSB7CiAgICAgIGZpbmFsIHIgPSBhcHBseVJldmlld0dyYWRlKG51bGwsIGdyYWRlS25vd24sIHRvZGF5KTsKICAgICAgZXhwZWN0KHIuc3RhZ2UsIDEpOwogICAgICBleHBlY3Qoci5kdWVEYXRlLCAnMjAyNi0xMi0wNScpOwogICAgICBleHBlY3Qoci5yZXZpZXdDb3VudCwgMSk7CiAgICAgIGV4cGVjdChyLmxhc3RHcmFkZSwgZ3JhZGVLbm93bik7CiAgICB9KTsKCiAgICB0ZXN0KCfov57nnYDor4TjgIzorqTor4bjgI3vvJpzdGFnZSDkuIDot6/niKzvvIzpl7TpmpTmi4nplb8nLCAoKSB7CiAgICAgIHZhciByID0gYXBwbHlSZXZpZXdHcmFkZShudWxsLCBncmFkZUtub3duLCB0b2RheSk7IC8vIHN0YWdlIDEKICAgICAgciA9IGFwcGx5UmV2aWV3R3JhZGUociwgZ3JhZGVLbm93biwgJzIwMjYtMTItMDUnKTsgLy8gc3RhZ2UgMiwgKzIKICAgICAgZXhwZWN0KHIuc3RhZ2UsIDIpOwogICAgICBleHBlY3Qoci5kdWVEYXRlLCAnMjAyNi0xMi0wNycpOwogICAgICByID0gYXBwbHlSZXZpZXdHcmFkZShyLCBncmFkZUtub3duLCAnMjAyNi0xMi0wNycpOyAvLyBzdGFnZSAzLCArNAogICAgICBleHBlY3Qoci5zdGFnZSwgMyk7CiAgICAgIGV4cGVjdChyLmR1ZURhdGUsICcyMDI2LTEyLTExJyk7CiAgICB9KTsKCiAgICB0ZXN0KCdzdGFnZSDlsIHpobblnKjmnIDpq5jmoaPvvIgzMCDlpKnvvIknLCAoKSB7CiAgICAgIGNvbnN0IHRvcCA9CiAgICAgICAgICBSZXZpZXdSZWNvcmQoc3RhZ2U6IDYsIGxhc3RHcmFkZTogMiwgZHVlRGF0ZTogdG9kYXksIHJldmlld0NvdW50OiA5KTsKICAgICAgZmluYWwgciA9IGFwcGx5UmV2aWV3R3JhZGUodG9wLCBncmFkZUtub3duLCB0b2RheSk7CiAgICAgIGV4cGVjdChyLnN0YWdlLCA2KTsKICAgICAgZXhwZWN0KHIuZHVlRGF0ZSwgJzIwMjctMDEtMDMnKTsKICAgIH0pOwoKICAgIHRlc3QoJ+ivhOOAjOaooeeziuOAje+8mnN0YWdlIOS4jeWPmO+8jCsxIOWkqeWIsOacnycsICgpIHsKICAgICAgY29uc3Qgb2xkID0KICAgICAgICAgIFJldmlld1JlY29yZChzdGFnZTogMywgbGFzdEdyYWRlOiAyLCBkdWVEYXRlOiB0b2RheSwgcmV2aWV3Q291bnQ6IDQpOwogICAgICBmaW5hbCByID0gYXBwbHlSZXZpZXdHcmFkZShvbGQsIGdyYWRlRnV6enksIHRvZGF5KTsKICAgICAgZXhwZWN0KHIuc3RhZ2UsIDMpOwogICAgICBleHBlY3Qoci5kdWVEYXRlLCAnMjAyNi0xMi0wNScpOwogICAgfSk7CgogICAgdGVzdCgn5paw6K+N6K+E44CM5qih57OK44CN77yac3RhZ2UgMO+8jOmYtuairyAwIOWkqSAtPiDku4rlpKnov5jliLDmnJ/vvIjlvZPlpKnlho3nu4PvvIknLCAoKSB7CiAgICAgIGZpbmFsIHIgPSBhcHBseVJldmlld0dyYWRlKG51bGwsIGdyYWRlRnV6enksIHRvZGF5KTsKICAgICAgZXhwZWN0KHIuc3RhZ2UsIDApOwogICAgICBleHBlY3Qoci5kdWVEYXRlLCB0b2RheSk7CiAgICB9KTsKCiAgICB0ZXN0KCfor4TjgIzkuI3orqTor4bjgI3vvJpzdGFnZSDlvZIgMO+8jOS7iuWkqeWIsOacn++8iOW9k+WkqeWPjeWkje+8iScsICgpIHsKICAgICAgY29uc3Qgb2xkID0KICAgICAgICAgIFJldmlld1JlY29yZChzdGFnZTogNCwgbGFzdEdyYWRlOiAyLCBkdWVEYXRlOiB0b2RheSwgcmV2aWV3Q291bnQ6IDcpOwogICAgICBmaW5hbCByID0gYXBwbHlSZXZpZXdHcmFkZShvbGQsIGdyYWRlVW5rbm93biwgdG9kYXkpOwogICAgICBleHBlY3Qoci5zdGFnZSwgMCk7CiAgICAgIGV4cGVjdChyLmR1ZURhdGUsIHRvZGF5KTsKICAgICAgZXhwZWN0KHIucmV2aWV3Q291bnQsIDgpOwogICAgfSk7CiAgfSk7CgogIGdyb3VwKCfliLDmnJ/liKTmlq0nLCAoKSB7CiAgICB0ZXN0KCfml6DorrDlvZXvvIjmlrDmlLbol4/vvInnq4vljbPliLDmnJ8nLCAoKSB7CiAgICAgIGV4cGVjdChyZXZpZXdJc0R1ZShudWxsLCB0b2RheSksIGlzVHJ1ZSk7CiAgICB9KTsKCiAgICB0ZXN0KCfliLDmnJ/ml6UgPD0g5LuK5aSp566X5Yiw5pyf77yM5pyq5p2l5LiN566XJywgKCkgewogICAgICBSZXZpZXdSZWNvcmQgcmVjKFN0cmluZyBkdWUpID0+CiAgICAgICAgICBSZXZpZXdSZWNvcmQoc3RhZ2U6IDEsIGxhc3RHcmFkZTogMiwgZHVlRGF0ZTogZHVlLCByZXZpZXdDb3VudDogMSk7CiAgICAgIGV4cGVjdChyZXZpZXdJc0R1ZShyZWMoJzIwMjYtMTItMDMnKSwgdG9kYXkpLCBpc1RydWUpOwogICAgICBleHBlY3QocmV2aWV3SXNEdWUocmVjKCcyMDI2LTEyLTA0JyksIHRvZGF5KSwgaXNUcnVlKTsKICAgICAgZXhwZWN0KHJldmlld0lzRHVlKHJlYygnMjAyNi0xMi0wNScpLCB0b2RheSksIGlzRmFsc2UpOwogICAgfSk7CiAgfSk7CgogIGdyb3VwKCfml6XmnJ/liqDlh4/kuI7nvJbop6PnoIEnLCAoKSB7CiAgICB0ZXN0KCdhZGREYXlzVG9ZbWQg6Leo5pyI6Leo5bm05q2j56GuJywgKCkgewogICAgICBleHBlY3QoYWRkRGF5c1RvWW1kKCcyMDI2LTEyLTMxJywgMSksICcyMDI3LTAxLTAxJyk7CiAgICAgIGV4cGVjdChhZGREYXlzVG9ZbWQoJzIwMjYtMTItMDQnLCAzMCksICcyMDI3LTAxLTAzJyk7CiAgICAgIGV4cGVjdChhZGREYXlzVG9ZbWQoJzIwMjYtMTItMDQnLCAwKSwgJzIwMjYtMTItMDQnKTsKICAgIH0pOwoKICAgIHRlc3QoJ+iusOW9leihqOe8luino+eggeW+gOi/lO+8m+Wdj+adoeebrui3s+i/hycsICgpIHsKICAgICAgZmluYWwgcmVjb3JkcyA9IHsKICAgICAgICAncmFwaWQnOiBjb25zdCBSZXZpZXdSZWNvcmQoCiAgICAgICAgICAgIHN0YWdlOiAyLCBsYXN0R3JhZGU6IDIsIGR1ZURhdGU6ICcyMDI2LTEyLTA3JywgcmV2aWV3Q291bnQ6IDMpLAogICAgICAgICd2aXZpZCc6IGNvbnN0IFJldmlld1JlY29yZCgKICAgICAgICAgICAgc3RhZ2U6IDAsIGxhc3RHcmFkZTogMCwgZHVlRGF0ZTogJzIwMjYtMTItMDQnLCByZXZpZXdDb3VudDogNSksCiAgICAgIH07CiAgICAgIGZpbmFsIGJhY2sgPSBkZWNvZGVSZXZpZXdSZWNvcmRzKGVuY29kZVJldmlld1JlY29yZHMocmVjb3JkcykpOwogICAgICBleHBlY3QoYmFjay5sZW5ndGgsIDIpOwogICAgICBleHBlY3QoYmFja1sncmFwaWQnXSEuc3RhZ2UsIDIpOwogICAgICBleHBlY3QoYmFja1sncmFwaWQnXSEuZHVlRGF0ZSwgJzIwMjYtMTItMDcnKTsKICAgICAgZXhwZWN0KGJhY2tbJ3ZpdmlkJ10hLnJldmlld0NvdW50LCA1KTsKICAgICAgZmluYWwgd2l0aEJhZCA9IGRlY29kZVJldmlld1JlY29yZHMoewogICAgICAgICdvayc6IHsnc3RhZ2UnOiAxLCAnZ3JhZGUnOiAyLCAnZHVlJzogJzIwMjYtMTItMDUnLCAnY291bnQnOiAxfSwKICAgICAgICAnYmFkJzogJ25vdCBhIG1hcCcsCiAgICAgIH0pOwogICAgICBleHBlY3Qod2l0aEJhZC5rZXlzLCBbJ29rJ10pOwogICAgICBleHBlY3QoZGVjb2RlUmV2aWV3UmVjb3JkcyhudWxsKSwgaXNFbXB0eSk7CiAgICAgIGV4cGVjdChkZWNvZGVSZXZpZXdSZWNvcmRzKCdqdW5rJyksIGlzRW1wdHkpOwogICAgfSk7CiAgfSk7Cn0K
+import 'package:english_reading_app/review.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  const today = '2026-12-04';
+
+  group('间隔表与评档规则', () {
+    test('阶梯写死为 [0,1,2,4,7,15,30]', () {
+      expect(reviewLadderDays, [0, 1, 2, 4, 7, 15, 30]);
+    });
+
+    test('新词评「认识」：stage 0->1，+1 天到期', () {
+      final r = applyReviewGrade(null, gradeKnown, today);
+      expect(r.stage, 1);
+      expect(r.dueDate, '2026-12-05');
+      expect(r.reviewCount, 1);
+      expect(r.lastGrade, gradeKnown);
+    });
+
+    test('连着评「认识」：stage 一路爬，间隔拉长', () {
+      var r = applyReviewGrade(null, gradeKnown, today); // stage 1
+      r = applyReviewGrade(r, gradeKnown, '2026-12-05'); // stage 2, +2
+      expect(r.stage, 2);
+      expect(r.dueDate, '2026-12-07');
+      r = applyReviewGrade(r, gradeKnown, '2026-12-07'); // stage 3, +4
+      expect(r.stage, 3);
+      expect(r.dueDate, '2026-12-11');
+    });
+
+    test('stage 封顶在最高档（30 天）', () {
+      const top =
+          ReviewRecord(stage: 6, lastGrade: 2, dueDate: today, reviewCount: 9);
+      final r = applyReviewGrade(top, gradeKnown, today);
+      expect(r.stage, 6);
+      expect(r.dueDate, '2027-01-03');
+    });
+
+    test('评「模糊」：stage 不变，+1 天到期', () {
+      const old =
+          ReviewRecord(stage: 3, lastGrade: 2, dueDate: today, reviewCount: 4);
+      final r = applyReviewGrade(old, gradeFuzzy, today);
+      expect(r.stage, 3);
+      expect(r.dueDate, '2026-12-05');
+    });
+
+    test('新词评「模糊」：stage 0，阶梯 0 天 -> 今天还到期（当天再练）', () {
+      final r = applyReviewGrade(null, gradeFuzzy, today);
+      expect(r.stage, 0);
+      expect(r.dueDate, today);
+    });
+
+    test('评「不认识」：stage 归 0，今天到期（当天反复）', () {
+      const old =
+          ReviewRecord(stage: 4, lastGrade: 2, dueDate: today, reviewCount: 7);
+      final r = applyReviewGrade(old, gradeUnknown, today);
+      expect(r.stage, 0);
+      expect(r.dueDate, today);
+      expect(r.reviewCount, 8);
+    });
+  });
+
+  group('到期判断', () {
+    test('无记录（新收藏）立即到期', () {
+      expect(reviewIsDue(null, today), isTrue);
+    });
+
+    test('到期日 <= 今天算到期，未来不算', () {
+      ReviewRecord rec(String due) =>
+          ReviewRecord(stage: 1, lastGrade: 2, dueDate: due, reviewCount: 1);
+      expect(reviewIsDue(rec('2026-12-03'), today), isTrue);
+      expect(reviewIsDue(rec('2026-12-04'), today), isTrue);
+      expect(reviewIsDue(rec('2026-12-05'), today), isFalse);
+    });
+  });
+
+  group('日期加减与编解码', () {
+    test('addDaysToYmd 跨月跨年正确', () {
+      expect(addDaysToYmd('2026-12-31', 1), '2027-01-01');
+      expect(addDaysToYmd('2026-12-04', 30), '2027-01-03');
+      expect(addDaysToYmd('2026-12-04', 0), '2026-12-04');
+    });
+
+    test('记录表编解码往返；坏条目跳过', () {
+      final records = {
+        'rapid': const ReviewRecord(
+            stage: 2, lastGrade: 2, dueDate: '2026-12-07', reviewCount: 3),
+        'vivid': const ReviewRecord(
+            stage: 0, lastGrade: 0, dueDate: '2026-12-04', reviewCount: 5),
+      };
+      final back = decodeReviewRecords(encodeReviewRecords(records));
+      expect(back.length, 2);
+      expect(back['rapid']!.stage, 2);
+      expect(back['rapid']!.dueDate, '2026-12-07');
+      expect(back['vivid']!.reviewCount, 5);
+      final withBad = decodeReviewRecords({
+        'ok': {'stage': 1, 'grade': 2, 'due': '2026-12-05', 'count': 1},
+        'bad': 'not a map',
+      });
+      expect(withBad.keys, ['ok']);
+      expect(decodeReviewRecords(null), isEmpty);
+      expect(decodeReviewRecords('junk'), isEmpty);
+    });
+  });
+}

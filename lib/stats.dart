@@ -1,1 +1,55 @@
-Ly8vIOmYheivu+e7n+iuoeeahOe6r+mAu+i+ke+8muaMieaXpee0r+iuoemYheivu+enkuaVsO+8jOeul+S7iuaXpS/mnKzlkajliIbpkp/kuI7ov57nu63lpKnmlbDjgIIKLy8vCi8vLyDmlbDmja7lvaLmgIHvvJpNYXA8eXl5eS1NTS1kZCwgaW50IOenkj7jgILorqHml7blj6PlvoTvvIjpmIXor7vpobXmiafooYzvvInvvJoKLy8vIOWPque7n+iuoemYheivu+mhteWcqOWJjeWPsOWPr+ingeeahOWBnOeVmeaXtumXtO+8jOWIh+WQjuWPsC/plIHlsY8v56a75byA6aG16Z2i6YO95pqC5YGc77yMCi8vLyDmr48gMTAg56eS6JC95LiA5qyh6LSm44CB56a75byA6aG16Z2i5pe257uT5riF6Zu25aS044CCCgovLy8g57qv5Ye95pWw77ya5b6A5p+Q5aSp6LSm5LiK5YqgIFtzZWNvbmRzXSDnp5LvvIg8PTAg5LiN6K6w77yJ44CCCk1hcDxTdHJpbmcsIGludD4gYWRkUmVhZGluZ1NlY29uZHMoCiAgICBNYXA8U3RyaW5nLCBpbnQ+IGxvZywgU3RyaW5nIGRhdGUsIGludCBzZWNvbmRzKSB7CiAgaWYgKHNlY29uZHMgPD0gMCkgcmV0dXJuIGxvZzsKICBmaW5hbCBvdXQgPSBNYXA8U3RyaW5nLCBpbnQ+Lm9mKGxvZyk7CiAgb3V0W2RhdGVdID0gKG91dFtkYXRlXSA/PyAwKSArIHNlY29uZHM7CiAgcmV0dXJuIG91dDsKfQoKLy8vIOafkOWkqeeahOmYheivu+WIhumSn++8iOWQkeS4i+WPluaVtOWIsOaVtOWIhumSn+WxleekuuWPo+W+hOeUseeVjOmdouWGs+Wumu+8jOi/memHjOe7meWOn+Wni+enku+8ieOAggppbnQgcmVhZGluZ1NlY29uZHNPbihNYXA8U3RyaW5nLCBpbnQ+IGxvZywgU3RyaW5nIGRhdGUpID0+IGxvZ1tkYXRlXSA/PyAwOwoKLy8vIOacrOWRqO+8iOiHqueEtuWRqO+8jOWRqOS4gOS4uui1t+eCue+8jOWQq+S7iuWkqe+8ieeahOaAu+enkuaVsOOAggppbnQgcmVhZGluZ1NlY29uZHNUaGlzV2VlayhNYXA8U3RyaW5nLCBpbnQ+IGxvZywgRGF0ZVRpbWUgbm93KSB7CiAgZmluYWwgbW9uZGF5ID0gRGF0ZVRpbWUobm93LnllYXIsIG5vdy5tb250aCwgbm93LmRheSkKICAgICAgLnN1YnRyYWN0KER1cmF0aW9uKGRheXM6IG5vdy53ZWVrZGF5IC0gMSkpOwogIHZhciB0b3RhbCA9IDA7CiAgZm9yICh2YXIgaSA9IDA7IGkgPCA3OyBpKyspIHsKICAgIGZpbmFsIGQgPSBtb25kYXkuYWRkKER1cmF0aW9uKGRheXM6IGkpKTsKICAgIHRvdGFsICs9IGxvZ1tfeW1kKGQpXSA/PyAwOwogIH0KICByZXR1cm4gdG90YWw7Cn0KCi8vLyDov57nu63pmIXor7vlpKnmlbDvvJrku47ku4rlpKnlvoDliY3mlbDvvIzmr4/lpKnnp5LmlbAgPjAg5omN566X5LiA5aSp44CCCi8vLyDku4rlpKnov5jmsqHor7vml7bkuI3ku47ku4rlpKnmlq3nrb7igJTigJTku47mmKjlpKnlvoDliY3mlbDvvIjku4rlpKnov5jmnInmnLrkvJrooaXkuIrvvInvvJsKLy8vIOS7iuWkqeWSjOaYqOWkqemDveayoeivu+WImeS4uiAw44CCCmludCByZWFkaW5nU3RyZWFrRGF5cyhNYXA8U3RyaW5nLCBpbnQ+IGxvZywgRGF0ZVRpbWUgbm93KSB7CiAgdmFyIGN1cnNvciA9IERhdGVUaW1lKG5vdy55ZWFyLCBub3cubW9udGgsIG5vdy5kYXkpOwogIGlmICgobG9nW195bWQoY3Vyc29yKV0gPz8gMCkgPD0gMCkgewogICAgY3Vyc29yID0gY3Vyc29yLnN1YnRyYWN0KGNvbnN0IER1cmF0aW9uKGRheXM6IDEpKTsKICB9CiAgdmFyIHN0cmVhayA9IDA7CiAgd2hpbGUgKChsb2dbX3ltZChjdXJzb3IpXSA/PyAwKSA+IDApIHsKICAgIHN0cmVhaysrOwogICAgY3Vyc29yID0gY3Vyc29yLnN1YnRyYWN0KGNvbnN0IER1cmF0aW9uKGRheXM6IDEpKTsKICB9CiAgcmV0dXJuIHN0cmVhazsKfQoKU3RyaW5nIF95bWQoRGF0ZVRpbWUgZCkgewogIGZpbmFsIG0gPSBkLm1vbnRoLnRvU3RyaW5nKCkucGFkTGVmdCgyLCAnMCcpOwogIGZpbmFsIGRheSA9IGQuZGF5LnRvU3RyaW5nKCkucGFkTGVmdCgyLCAnMCcpOwogIHJldHVybiAnJHtkLnllYXJ9LSRtLSRkYXknOwp9CgovLy8g56eSIC0+IOWIhumSn++8iOWbm+iIjeS6lOWFpe+8jOe7n+iuoeWxleekuueUqO+8muivu+S6hiAzMCDnp5LkuZ/nrpcgMSDliIbpkp/nmoTlv4PmhI/liLDkuobvvJsKLy8vIOS9hiAwIOenkuWwseaYryAwIOWIhumSn++8ieOAggppbnQgc2Vjb25kc1RvTWludXRlcyhpbnQgc2Vjb25kcykgPT4gc2Vjb25kcyA8PSAwID8gMCA6IChzZWNvbmRzIC8gNjApLnJvdW5kKCk7Cg==
+/// 阅读统计的纯逻辑：按日累计阅读秒数，算今日/本周分钟与连续天数。
+///
+/// 数据形态：Map<yyyy-MM-dd, int 秒>。计时口径（阅读页执行）：
+/// 只统计阅读页在前台可见的停留时间，切后台/锁屏/离开页面都暂停，
+/// 每 10 秒落一次账、离开页面时结清零头。
+
+/// 纯函数：往某天账上加 [seconds] 秒（<=0 不记）。
+Map<String, int> addReadingSeconds(
+    Map<String, int> log, String date, int seconds) {
+  if (seconds <= 0) return log;
+  final out = Map<String, int>.of(log);
+  out[date] = (out[date] ?? 0) + seconds;
+  return out;
+}
+
+/// 某天的阅读分钟（向下取整到整分钟展示口径由界面决定，这里给原始秒）。
+int readingSecondsOn(Map<String, int> log, String date) => log[date] ?? 0;
+
+/// 本周（自然周，周一为起点，含今天）的总秒数。
+int readingSecondsThisWeek(Map<String, int> log, DateTime now) {
+  final monday = DateTime(now.year, now.month, now.day)
+      .subtract(Duration(days: now.weekday - 1));
+  var total = 0;
+  for (var i = 0; i < 7; i++) {
+    final d = monday.add(Duration(days: i));
+    total += log[_ymd(d)] ?? 0;
+  }
+  return total;
+}
+
+/// 连续阅读天数：从今天往前数，每天秒数 >0 才算一天。
+/// 今天还没读时不从今天断签——从昨天往前数（今天还有机会补上）；
+/// 今天和昨天都没读则为 0。
+int readingStreakDays(Map<String, int> log, DateTime now) {
+  var cursor = DateTime(now.year, now.month, now.day);
+  if ((log[_ymd(cursor)] ?? 0) <= 0) {
+    cursor = cursor.subtract(const Duration(days: 1));
+  }
+  var streak = 0;
+  while ((log[_ymd(cursor)] ?? 0) > 0) {
+    streak++;
+    cursor = cursor.subtract(const Duration(days: 1));
+  }
+  return streak;
+}
+
+String _ymd(DateTime d) {
+  final m = d.month.toString().padLeft(2, '0');
+  final day = d.day.toString().padLeft(2, '0');
+  return '${d.year}-$m-$day';
+}
+
+/// 秒 -> 分钟（四舍五入，统计展示用：读了 30 秒也算 1 分钟的心意到了；
+/// 但 0 秒就是 0 分钟）。
+int secondsToMinutes(int seconds) => seconds <= 0 ? 0 : (seconds / 60).round();

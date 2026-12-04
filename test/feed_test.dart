@@ -1,1 +1,132 @@
-aW1wb3J0ICdkYXJ0OmNvbnZlcnQnOwppbXBvcnQgJ2RhcnQ6aW8nOwoKaW1wb3J0ICdwYWNrYWdlOmVuZ2xpc2hfcmVhZGluZ19hcHAvZmVlZC5kYXJ0JzsKaW1wb3J0ICdwYWNrYWdlOmZsdXR0ZXJfdGVzdC9mbHV0dGVyX3Rlc3QuZGFydCc7CgpNYXA8U3RyaW5nLCBkeW5hbWljPiBfYXJ0aWNsZSh7CiAgU3RyaW5nIGlkID0gJ2ExJywKICBkb3VibGUgc2NvcmUgPSAzNC41LAogIFN0cmluZyBiYW5kID0gJ+eugOWNlScsCiAgTGlzdDxTdHJpbmc+PyBwYXJhZ3JhcGhzLAp9KSA9PgogICAgewogICAgICAnaWQnOiBpZCwKICAgICAgJ3RpdGxlJzogJ1RpdGxlICRpZCcsCiAgICAgICdzb3VyY2UnOiAnQkJDJywKICAgICAgJ3VybCc6ICdodHRwczovL2V4YW1wbGUuY29tLyRpZCcsCiAgICAgICdiYW5kJzogYmFuZCwKICAgICAgJ3Njb3JlJzogc2NvcmUsCiAgICAgICd3b3JkQ291bnQnOiA0NTYsCiAgICAgICdtaW51dGVzJzogNCwKICAgICAgJ3BhcmFncmFwaHMnOiBwYXJhZ3JhcGhzID8/IFsnRmlyc3QgcGFyYWdyYXBoLicsICdTZWNvbmQgcGFyYWdyYXBoLiddLAogICAgfTsKCnZvaWQgbWFpbigpIHsKICBncm91cCgn6Zq+5bqm6ZiI5YC877yI5qCh5YeG57uT6K6677yJJywgKCkgewogICAgdGVzdCgn566A5Y2VIDw0MCAvIOS4reetiSA0MOKAkzYyIC8g5Zuw6Zq+ID42MicsICgpIHsKICAgICAgZXhwZWN0KGJhbmRGb3JTY29yZSgwKSwgJ+eugOWNlScpOwogICAgICBleHBlY3QoYmFuZEZvclNjb3JlKDM5LjkpLCAn566A5Y2VJyk7CiAgICAgIGV4cGVjdChiYW5kRm9yU2NvcmUoNDApLCAn5Lit562JJyk7CiAgICAgIGV4cGVjdChiYW5kRm9yU2NvcmUoNjIpLCAn5Lit562JJyk7CiAgICAgIGV4cGVjdChiYW5kRm9yU2NvcmUoNjIuMSksICflm7Dpmr4nKTsKICAgICAgZXhwZWN0KGJhbmRGb3JTY29yZSg4Mi4yKSwgJ+WbsOmavicpOwogICAgfSk7CiAgfSk7CgogIGdyb3VwKCdwYXJzZURhaWx5RmVlZCcsICgpIHsKICAgIHRlc3QoJ+WvueixoeW9ou+8muW4piBkYXRlIOWSjCBhcnRpY2xlcycsICgpIHsKICAgICAgZmluYWwgcmF3ID0ganNvbkVuY29kZSh7CiAgICAgICAgJ2RhdGUnOiAnMjAyNi0xMi0wNCcsCiAgICAgICAgJ2FydGljbGVzJzogW19hcnRpY2xlKCldLAogICAgICB9KTsKICAgICAgZmluYWwgZmVlZCA9IHBhcnNlRGFpbHlGZWVkKHJhdyk7CiAgICAgIGV4cGVjdChmZWVkLCBpc05vdE51bGwpOwogICAgICBleHBlY3QoZmVlZCEuZGF0ZSwgJzIwMjYtMTItMDQnKTsKICAgICAgZXhwZWN0KGZlZWQuYXJ0aWNsZXMubGVuZ3RoLCAxKTsKICAgICAgZXhwZWN0KGZlZWQuYXJ0aWNsZXMuZmlyc3QuYmFuZCwgJ+eugOWNlScpOwogICAgfSk7CgogICAgdGVzdCgn6KO45pWw57uE5b2i77ya5LiO5YaF572uIGFydGljbGVzLmpzb24g5ZCM57uT5p6EJywgKCkgewogICAgICBmaW5hbCBmZWVkID0gcGFyc2VEYWlseUZlZWQoanNvbkVuY29kZShbX2FydGljbGUoKV0pKTsKICAgICAgZXhwZWN0KGZlZWQsIGlzTm90TnVsbCk7CiAgICAgIGV4cGVjdChmZWVkIS5kYXRlLCBpc051bGwpOwogICAgICBleHBlY3QoZmVlZC5hcnRpY2xlcy5sZW5ndGgsIDEpOwogICAgfSk7CgogICAgdGVzdCgn5aOw5piO55qEIGJhbmQg5LiO5YiG5pWw5a+55LiN5LiK5pe277yM5Lul5YiG5pWw5aSN5qC45Li65YeGJywgKCkgewogICAgICBmaW5hbCByYXcgPSBqc29uRW5jb2RlKFsKICAgICAgICBfYXJ0aWNsZShzY29yZTogNzMuOCwgYmFuZDogJ+eugOWNlScpLAogICAgICBdKTsKICAgICAgZmluYWwgZmVlZCA9IHBhcnNlRGFpbHlGZWVkKHJhdyk7CiAgICAgIGV4cGVjdChmZWVkIS5hcnRpY2xlcy5maXJzdC5iYW5kLCAn5Zuw6Zq+Jyk7CiAgICB9KTsKCiAgICB0ZXN0KCflnY/nu5PmnoTkuIDlvovov5Tlm54gbnVsbCcsICgpIHsKICAgICAgZXhwZWN0KHBhcnNlRGFpbHlGZWVkKCdub3QganNvbicpLCBpc051bGwpOwogICAgICBleHBlY3QocGFyc2VEYWlseUZlZWQoJ3siYXJ0aWNsZXMiOiBbXX0nKSwgaXNOdWxsKTsKICAgICAgZXhwZWN0KHBhcnNlRGFpbHlGZWVkKCdbXScpLCBpc051bGwpOwogICAgICBleHBlY3QocGFyc2VEYWlseUZlZWQoJ3siZGF0ZSI6ICIyMDI2LTEyLTA0In0nKSwgaXNOdWxsKTsKICAgIH0pOwoKICAgIHRlc3QoJ+ato+aWh+S4uuepuueahOaWh+eroOiiq+i3s+i/h++8jOWFtuS9meWQiOagvOeahOeFp+aUticsICgpIHsKICAgICAgZmluYWwgcmF3ID0ganNvbkVuY29kZShbCiAgICAgICAgX2FydGljbGUoaWQ6ICdiYWQnLCBwYXJhZ3JhcGhzOiBbXSksCiAgICAgICAgX2FydGljbGUoaWQ6ICdnb29kJyksCiAgICAgIF0pOwogICAgICBmaW5hbCBmZWVkID0gcGFyc2VEYWlseUZlZWQocmF3KTsKICAgICAgZXhwZWN0KGZlZWQhLmFydGljbGVzLmxlbmd0aCwgMSk7CiAgICAgIGV4cGVjdChmZWVkLmFydGljbGVzLmZpcnN0LmlkLCAnZ29vZCcpOwogICAgfSk7CgogICAgdGVzdCgn57y6IHdvcmRDb3VudC9taW51dGVzIOaXtuaMieato+aWh+aOqOeul++8jOS4jeWboOatpOS4ouW8gycsICgpIHsKICAgICAgZmluYWwgaiA9IF9hcnRpY2xlKCkKICAgICAgICAuLnJlbW92ZSgnd29yZENvdW50JykKICAgICAgICAuLnJlbW92ZSgnbWludXRlcycpOwogICAgICBmaW5hbCBmZWVkID0gcGFyc2VEYWlseUZlZWQoanNvbkVuY29kZShbal0pKTsKICAgICAgZXhwZWN0KGZlZWQsIGlzTm90TnVsbCk7CiAgICAgIGV4cGVjdChmZWVkIS5hcnRpY2xlcy5maXJzdC53b3JkQ291bnQsIGdyZWF0ZXJUaGFuKDApKTsKICAgICAgZXhwZWN0KGZlZWQuYXJ0aWNsZXMuZmlyc3QubWludXRlcywgZ3JlYXRlclRoYW4oMCkpOwogICAgfSk7CiAgfSk7CgogIGdyb3VwKCfooaXmi4nliKTmlq0nLCAoKSB7CiAgICB0ZXN0KCfkuIrmrKHmi4nlj5bml6XmnJ/kuI3mmK/ku4rlpKnlsLHopoHmi4knLCAoKSB7CiAgICAgIGV4cGVjdChmZWVkTmVlZHNGZXRjaChsYXN0RmV0Y2hlZERhdGU6ICcyMDI2LTEyLTAzJywgdG9kYXk6ICcyMDI2LTEyLTA0JyksCiAgICAgICAgICBpc1RydWUpOwogICAgICBleHBlY3QoZmVlZE5lZWRzRmV0Y2gobGFzdEZldGNoZWREYXRlOiAnJywgdG9kYXk6ICcyMDI2LTEyLTA0JyksIGlzVHJ1ZSk7CiAgICAgIGV4cGVjdChmZWVkTmVlZHNGZXRjaChsYXN0RmV0Y2hlZERhdGU6ICcyMDI2LTEyLTA0JywgdG9kYXk6ICcyMDI2LTEyLTA0JyksCiAgICAgICAgICBpc0ZhbHNlKTsKICAgIH0pOwoKICAgIHRlc3QoJ+aXpeacn+agvOW8jyB5eXl5LU1NLWRkJywgKCkgewogICAgICBleHBlY3QoZmVlZFRvZGF5U3RyaW5nKERhdGVUaW1lKDIwMjYsIDEsIDUpKSwgJzIwMjYtMDEtMDUnKTsKICAgICAgZXhwZWN0KGZlZWRUb2RheVN0cmluZyhEYXRlVGltZSgyMDI2LCAxMiwgMzEpKSwgJzIwMjYtMTItMzEnKTsKICAgIH0pOwogIH0pOwoKICBncm91cCgnRmVlZEZldGNoZXLvvIjms6jlhaXlgYcgR0VU77yM5LiN56Kw55yf5a6e572R57uc77yJJywgKCkgewogICAgdGVzdCgn6L+U5Zue5Y6f5paHJywgKCkgYXN5bmMgewogICAgICBmaW5hbCBmZXRjaGVyID0gRmVlZEZldGNoZXIoZ2V0T3ZlcnJpZGU6ICh1cmwpIGFzeW5jIHsKICAgICAgICBleHBlY3QodXJsLmhvc3QsICdleGFtcGxlLmNvbScpOwogICAgICAgIHJldHVybiAneyJhcnRpY2xlcyI6IFtdfSc7CiAgICAgIH0pOwogICAgICBleHBlY3QoYXdhaXQgZmV0Y2hlci5mZXRjaChVcmkucGFyc2UoJ2h0dHBzOi8vZXhhbXBsZS5jb20vZC5qc29uJykpLAogICAgICAgICAgJ3siYXJ0aWNsZXMiOiBbXX0nKTsKICAgIH0pOwogIH0pOwoKICBncm91cCgnRmVlZEZpbGVDYWNoZe+8iOS4tOaXtuebruW9le+8iScsICgpIHsKICAgIHRlc3QoJ+WGmeWujOiDveWOn+agt+ivu+Wbnu+8m+S4jeWtmOWcqOaXtui/lOWbniBudWxsJywgKCkgYXN5bmMgewogICAgICBmaW5hbCBkaXIgPSBhd2FpdCBEaXJlY3Rvcnkuc3lzdGVtVGVtcC5jcmVhdGVUZW1wKCdmZWVkX2NhY2hlX3Rlc3QnKTsKICAgICAgdHJ5IHsKICAgICAgICBmaW5hbCBjYWNoZSA9IEZlZWRGaWxlQ2FjaGUoRmlsZSgnJHtkaXIucGF0aH0vZGFpbHkuanNvbicpKTsKICAgICAgICBleHBlY3QoYXdhaXQgY2FjaGUucmVhZCgpLCBpc051bGwpOwogICAgICAgIGF3YWl0IGNhY2hlLndyaXRlKCd7ImRhdGUiOiIyMDI2LTEyLTA0IiwiYXJ0aWNsZXMiOltdfScpOwogICAgICAgIGV4cGVjdChhd2FpdCBjYWNoZS5yZWFkKCksICd7ImRhdGUiOiIyMDI2LTEyLTA0IiwiYXJ0aWNsZXMiOltdfScpOwogICAgICB9IGZpbmFsbHkgewogICAgICAgIGF3YWl0IGRpci5kZWxldGUocmVjdXJzaXZlOiB0cnVlKTsKICAgICAgfQogICAgfSk7CiAgfSk7Cn0K
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:english_reading_app/feed.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Map<String, dynamic> _article({
+  String id = 'a1',
+  double score = 34.5,
+  String band = '简单',
+  List<String>? paragraphs,
+}) =>
+    {
+      'id': id,
+      'title': 'Title $id',
+      'source': 'BBC',
+      'url': 'https://example.com/$id',
+      'band': band,
+      'score': score,
+      'wordCount': 456,
+      'minutes': 4,
+      'paragraphs': paragraphs ?? ['First paragraph.', 'Second paragraph.'],
+    };
+
+void main() {
+  group('难度阈值（校准结论）', () {
+    test('简单 <40 / 中等 40–62 / 困难 >62', () {
+      expect(bandForScore(0), '简单');
+      expect(bandForScore(39.9), '简单');
+      expect(bandForScore(40), '中等');
+      expect(bandForScore(62), '中等');
+      expect(bandForScore(62.1), '困难');
+      expect(bandForScore(82.2), '困难');
+    });
+  });
+
+  group('parseDailyFeed', () {
+    test('对象形：带 date 和 articles', () {
+      final raw = jsonEncode({
+        'date': '2026-12-04',
+        'articles': [_article()],
+      });
+      final feed = parseDailyFeed(raw);
+      expect(feed, isNotNull);
+      expect(feed!.date, '2026-12-04');
+      expect(feed.articles.length, 1);
+      expect(feed.articles.first.band, '简单');
+    });
+
+    test('裸数组形：与内置 articles.json 同结构', () {
+      final feed = parseDailyFeed(jsonEncode([_article()]));
+      expect(feed, isNotNull);
+      expect(feed!.date, isNull);
+      expect(feed.articles.length, 1);
+    });
+
+    test('声明的 band 与分数对不上时，以分数复核为准', () {
+      final raw = jsonEncode([
+        _article(score: 73.8, band: '简单'),
+      ]);
+      final feed = parseDailyFeed(raw);
+      expect(feed!.articles.first.band, '困难');
+    });
+
+    test('坏结构一律返回 null', () {
+      expect(parseDailyFeed('not json'), isNull);
+      expect(parseDailyFeed('{"articles": []}'), isNull);
+      expect(parseDailyFeed('[]'), isNull);
+      expect(parseDailyFeed('{"date": "2026-12-04"}'), isNull);
+    });
+
+    test('正文为空的文章被跳过，其余合格的照收', () {
+      final raw = jsonEncode([
+        _article(id: 'bad', paragraphs: []),
+        _article(id: 'good'),
+      ]);
+      final feed = parseDailyFeed(raw);
+      expect(feed!.articles.length, 1);
+      expect(feed.articles.first.id, 'good');
+    });
+
+    test('缺 wordCount/minutes 时按正文推算，不因此丢弃', () {
+      final j = _article()
+        ..remove('wordCount')
+        ..remove('minutes');
+      final feed = parseDailyFeed(jsonEncode([j]));
+      expect(feed, isNotNull);
+      expect(feed!.articles.first.wordCount, greaterThan(0));
+      expect(feed.articles.first.minutes, greaterThan(0));
+    });
+  });
+
+  group('补拉判断', () {
+    test('上次拉取日期不是今天就要拉', () {
+      expect(feedNeedsFetch(lastFetchedDate: '2026-12-03', today: '2026-12-04'),
+          isTrue);
+      expect(feedNeedsFetch(lastFetchedDate: '', today: '2026-12-04'), isTrue);
+      expect(feedNeedsFetch(lastFetchedDate: '2026-12-04', today: '2026-12-04'),
+          isFalse);
+    });
+
+    test('日期格式 yyyy-MM-dd', () {
+      expect(feedTodayString(DateTime(2026, 1, 5)), '2026-01-05');
+      expect(feedTodayString(DateTime(2026, 12, 31)), '2026-12-31');
+    });
+  });
+
+  group('FeedFetcher（注入假 GET，不碰真实网络）', () {
+    test('返回原文', () async {
+      final fetcher = FeedFetcher(getOverride: (url) async {
+        expect(url.host, 'example.com');
+        return '{"articles": []}';
+      });
+      expect(await fetcher.fetch(Uri.parse('https://example.com/d.json')),
+          '{"articles": []}');
+    });
+  });
+
+  group('FeedFileCache（临时目录）', () {
+    test('写完能原样读回；不存在时返回 null', () async {
+      final dir = await Directory.systemTemp.createTemp('feed_cache_test');
+      try {
+        final cache = FeedFileCache(File('${dir.path}/daily.json'));
+        expect(await cache.read(), isNull);
+        await cache.write('{"date":"2026-12-04","articles":[]}');
+        expect(await cache.read(), '{"date":"2026-12-04","articles":[]}');
+      } finally {
+        await dir.delete(recursive: true);
+      }
+    });
+  });
+}

@@ -1,1 +1,120 @@
-Ly8vIOeUn+ivjeWkjeS5oOeahOaOkuacn+e6r+mAu+i+ke+8iOeugOWMluiusOW/huabsue6v++8jFNNLTIg55qE5oCd6Lev44CB5YaZ5q2755qE6Ze06ZqU6KGo77yJ44CCCi8vLwovLy8g5qGj5L2N77yaMCDkuI3orqTor4YgLyAxIOaooeeziiAvIDIg6K6k6K+G44CCCi8vLyDpl7TpmpTpmLbmoq/vvIjlpKnvvInvvJpzdGFnZSAwLi42IOWvueW6lCBbcmV2aWV3TGFkZGVyRGF5c13jgIIKLy8vIOinhOWIme+8iFthcHBseVJldmlld0dyYWRlXe+8ie+8mgovLy8gLSDmlrDor43vvIjml6DorrDlvZXvvInvvJpzdGFnZSAw44CB56uL5Y2z5Yiw5pyf77yI5LuK5aSp5bCx6IO95aSN5Lmg77yJ44CCCi8vLyAtIOiupOivhu+8mnN0YWdlICsx77yI5bCB6aG25pyA6auY5qGj77yJ77yM5LiL5qyh5Yiw5pyfID0g5LuK5aSpICsg6Zi25qKvW+aWsCBzdGFnZV0g5aSp44CCCi8vLyAtIOaooeeziu+8mnN0YWdlIOS4jeWPmO+8jOS4i+asoeWIsOacnyA9IOS7iuWkqSArIDEg5aSp77yI6Zi25qKv5q+UIDEg5aSp6ZW/55qE5Lmf5Y6L5YiwIDEg5aSp77yMCi8vLyAgIOacrOadpeWwseaYr+S7iuWkqS/mmI7lpKnnmoTkv53mjIHpmLbmoq/lgLzvvIzlj5bkuKTogIXovoPlsI/vvInjgIIKLy8vIC0g5LiN6K6k6K+G77yac3RhZ2Ug5b2SIDDvvIzkuIvmrKHliLDmnJ8gPSDku4rlpKnvvIjlvZPlpKnlj43lpI3vvJvlpI3kuaDpobXkvJror53lhoXov5jkvJoKLy8vICAg56uL5Y2z6YeN5o6S77yM6KeBIHJldmlld19wYWdlIOeahOS8muivnemYn+WIl+inhOWIme+8ieOAggovLy8g5pel5pyf5LiA5b6L55SoIHl5eXktTU0tZGQg5a2X56ym5Liy77yM5a2X5YW45bqP5Y2z5pe26Ze05bqP77yM5q+U6L6D5ZKM5Yqg5YeP6YO96LWw57qv5Ye95pWw44CCCgovLy8g6Ze06ZqU6Zi25qKv77yI5aSp77yJ77yM5LiL5qCHID0gc3RhZ2XjgIIKY29uc3QgcmV2aWV3TGFkZGVyRGF5cyA9IFswLCAxLCAyLCA0LCA3LCAxNSwgMzBdOwoKY29uc3QgZ3JhZGVVbmtub3duID0gMDsKY29uc3QgZ3JhZGVGdXp6eSA9IDE7CmNvbnN0IGdyYWRlS25vd24gPSAyOwoKLy8vIOS4gOS4quivjeeahOWkjeS5oOeKtuaAge+8muW9k+WJjSBzdGFnZeOAgeS4iuasoeaho+S9jeOAgeWIsOacn+aXpeOAgee0r+iuoeWkjeS5oOasoeaVsOOAggpjbGFzcyBSZXZpZXdSZWNvcmQgewogIGZpbmFsIGludCBzdGFnZTsKICBmaW5hbCBpbnQgbGFzdEdyYWRlOyAvLyAtMSA9IOi/mOayoeivhOi/hwogIGZpbmFsIFN0cmluZyBkdWVEYXRlOyAvLyB5eXl5LU1NLWRkCiAgZmluYWwgaW50IHJldmlld0NvdW50OwoKICBjb25zdCBSZXZpZXdSZWNvcmQoewogICAgcmVxdWlyZWQgdGhpcy5zdGFnZSwKICAgIHJlcXVpcmVkIHRoaXMubGFzdEdyYWRlLAogICAgcmVxdWlyZWQgdGhpcy5kdWVEYXRlLAogICAgcmVxdWlyZWQgdGhpcy5yZXZpZXdDb3VudCwKICB9KTsKCiAgTWFwPFN0cmluZywgZHluYW1pYz4gdG9Kc29uKCkgPT4gewogICAgICAgICdzdGFnZSc6IHN0YWdlLAogICAgICAgICdncmFkZSc6IGxhc3RHcmFkZSwKICAgICAgICAnZHVlJzogZHVlRGF0ZSwKICAgICAgICAnY291bnQnOiByZXZpZXdDb3VudCwKICAgICAgfTsKCiAgZmFjdG9yeSBSZXZpZXdSZWNvcmQuZnJvbUpzb24oTWFwPFN0cmluZywgZHluYW1pYz4gaikgPT4gUmV2aWV3UmVjb3JkKAogICAgICAgIHN0YWdlOiAoKGpbJ3N0YWdlJ10gYXMgbnVtPykgPz8gMCkudG9JbnQoKSwKICAgICAgICBsYXN0R3JhZGU6ICgoalsnZ3JhZGUnXSBhcyBudW0/KSA/PyAtMSkudG9JbnQoKSwKICAgICAgICBkdWVEYXRlOiAoalsnZHVlJ10gYXMgU3RyaW5nPykgPz8gJycsCiAgICAgICAgcmV2aWV3Q291bnQ6ICgoalsnY291bnQnXSBhcyBudW0/KSA/PyAwKS50b0ludCgpLAogICAgICApOwp9CgovLy8g57uZIHl5eXktTU0tZGQg5YqgIFtkYXlzXSDlpKnvvIjotbAgRGF0ZVRpbWUg6L+Q566X77yM6Leo5pyI6Leo5bm05q2j56Gu77yJ44CCClN0cmluZyBhZGREYXlzVG9ZbWQoU3RyaW5nIHltZCwgaW50IGRheXMpIHsKICBmaW5hbCBwID0geW1kLnNwbGl0KCctJyk7CiAgZmluYWwgZCA9IERhdGVUaW1lKAogICAgaW50LnBhcnNlKHBbMF0pLAogICAgaW50LnBhcnNlKHBbMV0pLAogICAgaW50LnBhcnNlKHBbMl0pLAogICkuYWRkKER1cmF0aW9uKGRheXM6IGRheXMpKTsKICBmaW5hbCBtID0gZC5tb250aC50b1N0cmluZygpLnBhZExlZnQoMiwgJzAnKTsKICBmaW5hbCBkYXkgPSBkLmRheS50b1N0cmluZygpLnBhZExlZnQoMiwgJzAnKTsKICByZXR1cm4gJyR7ZC55ZWFyfS0kbS0kZGF5JzsKfQoKLy8vIOe6r+WHveaVsO+8muivhOS4gOasoeaho++8jOeul+WHuuaWsOeahOWkjeS5oOeKtuaAgeOAgltvbGRdIOS4uiBudWxsIOihqOekuuaWsOivjeesrOS4gOasoeivhOOAggpSZXZpZXdSZWNvcmQgYXBwbHlSZXZpZXdHcmFkZShSZXZpZXdSZWNvcmQ/IG9sZCwgaW50IGdyYWRlLCBTdHJpbmcgdG9kYXkpIHsKICBmaW5hbCBzdGFnZSA9IG9sZD8uc3RhZ2UgPz8gMDsKICBmaW5hbCBjb3VudCA9IChvbGQ/LnJldmlld0NvdW50ID8/IDApICsgMTsKICBzd2l0Y2ggKGdyYWRlKSB7CiAgICBjYXNlIGdyYWRlS25vd246CiAgICAgIGZpbmFsIG5leHQgPSAoc3RhZ2UgKyAxKS5jbGFtcCgwLCByZXZpZXdMYWRkZXJEYXlzLmxlbmd0aCAtIDEpLnRvSW50KCk7CiAgICAgIHJldHVybiBSZXZpZXdSZWNvcmQoCiAgICAgICAgc3RhZ2U6IG5leHQsCiAgICAgICAgbGFzdEdyYWRlOiBncmFkZSwKICAgICAgICBkdWVEYXRlOiBhZGREYXlzVG9ZbWQodG9kYXksIHJldmlld0xhZGRlckRheXNbbmV4dF0pLAogICAgICAgIHJldmlld0NvdW50OiBjb3VudCwKICAgICAgKTsKICAgIGNhc2UgZ3JhZGVGdXp6eToKICAgICAgZmluYWwgbGFkZGVyID0KICAgICAgICAgIHJldmlld0xhZGRlckRheXNbc3RhZ2UuY2xhbXAoMCwgcmV2aWV3TGFkZGVyRGF5cy5sZW5ndGggLSAxKV07CiAgICAgIGZpbmFsIHdhaXQgPSBsYWRkZXIgPCAxID8gbGFkZGVyIDogMTsKICAgICAgcmV0dXJuIFJldmlld1JlY29yZCgKICAgICAgICBzdGFnZTogc3RhZ2UsCiAgICAgICAgbGFzdEdyYWRlOiBncmFkZSwKICAgICAgICBkdWVEYXRlOiBhZGREYXlzVG9ZbWQodG9kYXksIHdhaXQpLAogICAgICAgIHJldmlld0NvdW50OiBjb3VudCwKICAgICAgKTsKICAgIGNhc2UgZ3JhZGVVbmtub3duOgogICAgZGVmYXVsdDoKICAgICAgcmV0dXJuIFJldmlld1JlY29yZCgKICAgICAgICBzdGFnZTogMCwKICAgICAgICBsYXN0R3JhZGU6IGdyYWRlVW5rbm93biwKICAgICAgICBkdWVEYXRlOiB0b2RheSwKICAgICAgICByZXZpZXdDb3VudDogY291bnQsCiAgICAgICk7CiAgfQp9CgovLy8g5piv5ZCm5Yiw5pyf77yI5ZCr5LuO5rKh6K+E6L+H55qE5paw6K+N77ya5peg6K6w5b2V5Y2z5Yiw5pyf77yM5paw5pS26JeP6Ieq5Yqo5YWl6Zif77yJ44CCCmJvb2wgcmV2aWV3SXNEdWUoUmV2aWV3UmVjb3JkPyByZWMsIFN0cmluZyB0b2RheSkgewogIGlmIChyZWMgPT0gbnVsbCkgcmV0dXJuIHRydWU7CiAgcmV0dXJuIHJlYy5kdWVEYXRlLmNvbXBhcmVUbyh0b2RheSkgPD0gMDsKfQoKLy8vIOe6r+WHveaVsO+8muWkjeS5oOiusOW9leihqCA8LT4gSlNPTiDlrZfnrKbkuLLvvIhzdG9yZSDmjIHkuYXljJbkuI7ljZXmtYvlhbHnlKjvvInjgIIKTWFwPFN0cmluZywgUmV2aWV3UmVjb3JkPiBkZWNvZGVSZXZpZXdSZWNvcmRzKE9iamVjdD8gcmF3KSB7CiAgaWYgKHJhdyBpcyEgTWFwKSByZXR1cm4ge307CiAgZmluYWwgb3V0ID0gPFN0cmluZywgUmV2aWV3UmVjb3JkPnt9OwogIHJhdy5mb3JFYWNoKChrLCB2KSB7CiAgICBpZiAodiBpcyBNYXApIHsKICAgICAgdHJ5IHsKICAgICAgICBvdXRbay50b1N0cmluZygpXSA9IFJldmlld1JlY29yZC5mcm9tSnNvbih2LmNhc3Q8U3RyaW5nLCBkeW5hbWljPigpKTsKICAgICAgfSBjYXRjaCAoXykgewogICAgICAgIC8vIOWNleadoeWdj+S6hui3s+i/h++8jOS4jeaLluWeruaVtOihqOOAggogICAgICB9CiAgICB9CiAgfSk7CiAgcmV0dXJuIG91dDsKfQoKTWFwPFN0cmluZywgZHluYW1pYz4gZW5jb2RlUmV2aWV3UmVjb3JkcyhNYXA8U3RyaW5nLCBSZXZpZXdSZWNvcmQ+IHJlY29yZHMpID0+CiAgICByZWNvcmRzLm1hcCgoaywgdikgPT4gTWFwRW50cnkoaywgdi50b0pzb24oKSkpOwo=
+/// 生词复习的排期纯逻辑（简化记忆曲线，SM-2 的思路、写死的间隔表）。
+///
+/// 档位：0 不认识 / 1 模糊 / 2 认识。
+/// 间隔阶梯（天）：stage 0..6 对应 [reviewLadderDays]。
+/// 规则（[applyReviewGrade]）：
+/// - 新词（无记录）：stage 0、立即到期（今天就能复习）。
+/// - 认识：stage +1（封顶最高档），下次到期 = 今天 + 阶梯[新 stage] 天。
+/// - 模糊：stage 不变，下次到期 = 今天 + 1 天（阶梯比 1 天长的也压到 1 天，
+///   本来就是今天/明天的保持阶梯值，取两者较小）。
+/// - 不认识：stage 归 0，下次到期 = 今天（当天反复；复习页会话内还会
+///   立即重排，见 review_page 的会话队列规则）。
+/// 日期一律用 yyyy-MM-dd 字符串，字典序即时间序，比较和加减都走纯函数。
+
+/// 间隔阶梯（天），下标 = stage。
+const reviewLadderDays = [0, 1, 2, 4, 7, 15, 30];
+
+const gradeUnknown = 0;
+const gradeFuzzy = 1;
+const gradeKnown = 2;
+
+/// 一个词的复习状态：当前 stage、上次档位、到期日、累计复习次数。
+class ReviewRecord {
+  final int stage;
+  final int lastGrade; // -1 = 还没评过
+  final String dueDate; // yyyy-MM-dd
+  final int reviewCount;
+
+  const ReviewRecord({
+    required this.stage,
+    required this.lastGrade,
+    required this.dueDate,
+    required this.reviewCount,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'stage': stage,
+        'grade': lastGrade,
+        'due': dueDate,
+        'count': reviewCount,
+      };
+
+  factory ReviewRecord.fromJson(Map<String, dynamic> j) => ReviewRecord(
+        stage: ((j['stage'] as num?) ?? 0).toInt(),
+        lastGrade: ((j['grade'] as num?) ?? -1).toInt(),
+        dueDate: (j['due'] as String?) ?? '',
+        reviewCount: ((j['count'] as num?) ?? 0).toInt(),
+      );
+}
+
+/// 给 yyyy-MM-dd 加 [days] 天（走 DateTime 运算，跨月跨年正确）。
+String addDaysToYmd(String ymd, int days) {
+  final p = ymd.split('-');
+  final d = DateTime(
+    int.parse(p[0]),
+    int.parse(p[1]),
+    int.parse(p[2]),
+  ).add(Duration(days: days));
+  final m = d.month.toString().padLeft(2, '0');
+  final day = d.day.toString().padLeft(2, '0');
+  return '${d.year}-$m-$day';
+}
+
+/// 纯函数：评一次档，算出新的复习状态。[old] 为 null 表示新词第一次评。
+ReviewRecord applyReviewGrade(ReviewRecord? old, int grade, String today) {
+  final stage = old?.stage ?? 0;
+  final count = (old?.reviewCount ?? 0) + 1;
+  switch (grade) {
+    case gradeKnown:
+      final next = (stage + 1).clamp(0, reviewLadderDays.length - 1).toInt();
+      return ReviewRecord(
+        stage: next,
+        lastGrade: grade,
+        dueDate: addDaysToYmd(today, reviewLadderDays[next]),
+        reviewCount: count,
+      );
+    case gradeFuzzy:
+      final ladder =
+          reviewLadderDays[stage.clamp(0, reviewLadderDays.length - 1)];
+      final wait = ladder < 1 ? ladder : 1;
+      return ReviewRecord(
+        stage: stage,
+        lastGrade: grade,
+        dueDate: addDaysToYmd(today, wait),
+        reviewCount: count,
+      );
+    case gradeUnknown:
+    default:
+      return ReviewRecord(
+        stage: 0,
+        lastGrade: gradeUnknown,
+        dueDate: today,
+        reviewCount: count,
+      );
+  }
+}
+
+/// 是否到期（含从没评过的新词：无记录即到期，新收藏自动入队）。
+bool reviewIsDue(ReviewRecord? rec, String today) {
+  if (rec == null) return true;
+  return rec.dueDate.compareTo(today) <= 0;
+}
+
+/// 纯函数：复习记录表 <-> JSON 字符串（store 持久化与单测共用）。
+Map<String, ReviewRecord> decodeReviewRecords(Object? raw) {
+  if (raw is! Map) return {};
+  final out = <String, ReviewRecord>{};
+  raw.forEach((k, v) {
+    if (v is Map) {
+      try {
+        out[k.toString()] = ReviewRecord.fromJson(v.cast<String, dynamic>());
+      } catch (_) {
+        // 单条坏了跳过，不拖垮整表。
+      }
+    }
+  });
+  return out;
+}
+
+Map<String, dynamic> encodeReviewRecords(Map<String, ReviewRecord> records) =>
+    records.map((k, v) => MapEntry(k, v.toJson()));

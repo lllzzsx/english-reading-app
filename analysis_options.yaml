@@ -1,1 +1,7 @@
-YW5hbHl6ZXI6CiAgbGFuZ3VhZ2U6CiAgICBzdHJpY3QtY2FzdHM6IGZhbHNlCmxpbnRlcjoKICBydWxlczoKICAgIC0gcHJlZmVyX2NvbnN0X2NvbnN0cnVjdG9ycwogICAgLSBhdm9pZF9wcmludAo=
+analyzer:
+  language:
+    strict-casts: false
+linter:
+  rules:
+    - prefer_const_constructors
+    - avoid_print

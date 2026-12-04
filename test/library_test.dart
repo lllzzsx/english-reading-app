@@ -1,1 +1,225 @@
-aW1wb3J0ICdwYWNrYWdlOmVuZ2xpc2hfcmVhZGluZ19hcHAvZmVlZC5kYXJ0JzsKaW1wb3J0ICdwYWNrYWdlOmVuZ2xpc2hfcmVhZGluZ19hcHAvbW9kZWxzLmRhcnQnOwppbXBvcnQgJ3BhY2thZ2U6ZW5nbGlzaF9yZWFkaW5nX2FwcC9zdG9yZS5kYXJ0JzsKaW1wb3J0ICdwYWNrYWdlOmZsdXR0ZXJfdGVzdC9mbHV0dGVyX3Rlc3QuZGFydCc7CgovLy8gTTNjIOaWh+eroOW6k++8muWwgemdouWtl+auteino+aekCAvIOWwgemdoiBIVE1MIOaPkOWPliAvIOWIpOmHjee0r+enryAvIOaXpeacn+WIhue7hCAvCi8vLyDogIHmoLzlvI/lhbzlrrnjgILlhajpg6jnuq/lh73mlbDvvIzkuI3norDnvZHnu5zjgIHkuI3norDnnJ/lrp7mlofku7bjgIIKCk1hcDxTdHJpbmcsIGR5bmFtaWM+IGFydEpzb24oewogIFN0cmluZyBpZCA9ICdhMScsCiAgU3RyaW5nIHVybCA9ICdodHRwczovL2V4YW1wbGUuY29tL2ExJywKICBPYmplY3Q/IGNvdmVyID0gJ2h0dHBzOi8vY2RuLmV4YW1wbGUuY29tL2NvdmVyLmpwZycsCiAgT2JqZWN0PyBkYXRlID0gJzIwMjYtMTItMDQnLAogIGRvdWJsZSBzY29yZSA9IDMwLAogIGJvb2wgb21pdENvdmVyID0gZmFsc2UsCiAgYm9vbCBvbWl0RGF0ZSA9IGZhbHNlLAp9KSB7CiAgcmV0dXJuIHsKICAgICdpZCc6IGlkLAogICAgJ3RpdGxlJzogJ1RpdGxlICRpZCcsCiAgICAnc291cmNlJzogJ1BzeWNoZScsCiAgICAndXJsJzogdXJsLAogICAgaWYgKCFvbWl0Q292ZXIpICdjb3Zlcic6IGNvdmVyLAogICAgaWYgKCFvbWl0RGF0ZSkgJ2RhdGUnOiBkYXRlLAogICAgJ2JhbmQnOiAn566A5Y2VJywKICAgICdzY29yZSc6IHNjb3JlLAogICAgJ3dvcmRDb3VudCc6IDUwMCwKICAgICdtaW51dGVzJzogNSwKICAgICdwYXJhZ3JhcGhzJzogWydGaXJzdCBwYXJhZ3JhcGggdGV4dC4nLCAnU2Vjb25kIHBhcmFncmFwaCB0ZXh0LiddLAogIH07Cn0KCkFydGljbGUgbWsoewogIFN0cmluZyBpZCA9ICdhMScsCiAgU3RyaW5nIHVybCA9ICdodHRwczovL2V4YW1wbGUuY29tL2ExJywKICBTdHJpbmcgY292ZXIgPSAnJywKICBTdHJpbmcgZGF0ZSA9ICcnLAogIFN0cmluZyB0aXRsZSA9ICdUJywKfSkgPT4KICAgIEFydGljbGUoCiAgICAgIGlkOiBpZCwKICAgICAgdGl0bGU6IHRpdGxlLAogICAgICBzb3VyY2U6ICdQc3ljaGUnLAogICAgICB1cmw6IHVybCwKICAgICAgY292ZXI6IGNvdmVyLAogICAgICBkYXRlOiBkYXRlLAogICAgICBiYW5kOiAn566A5Y2VJywKICAgICAgc2NvcmU6IDMwLAogICAgICB3b3JkQ291bnQ6IDUwMCwKICAgICAgbWludXRlczogNSwKICAgICAgcGFyYWdyYXBoczogY29uc3QgWydwMScsICdwMiddLAogICAgKTsKCnZvaWQgbWFpbigpIHsKICBncm91cCgn5bCB6Z2i5a2X5q616Kej5p6Q77yIcGFyc2VEYWlseUZlZWTvvIknLCAoKSB7CiAgICB0ZXN0KCfmnInlkIjms5UgY292ZXLvvJrljp/moLfmlLbkuIsnLCAoKSB7CiAgICAgIGZpbmFsIGZlZWQgPSBwYXJzZURhaWx5RmVlZCgKICAgICAgICAgICd7ImRhdGUiOiIyMDI2LTEyLTA0IiwiYXJ0aWNsZXMiOlske19qc29uT2YoYXJ0SnNvbigpKX1dfScpOwogICAgICBleHBlY3QoZmVlZCwgaXNOb3ROdWxsKTsKICAgICAgZXhwZWN0KGZlZWQhLmFydGljbGVzLnNpbmdsZS5jb3ZlciwgJ2h0dHBzOi8vY2RuLmV4YW1wbGUuY29tL2NvdmVyLmpwZycpOwogICAgfSk7CgogICAgdGVzdCgn5pegIGNvdmVyIOWtl+aute+8iOiAgeagvOW8j++8ie+8muino+aekOaIkOWKn++8jGNvdmVyIOS4uuepuicsICgpIHsKICAgICAgZmluYWwgZmVlZCA9IHBhcnNlRGFpbHlGZWVkKAogICAgICAgICAgJ3siYXJ0aWNsZXMiOlske19qc29uT2YoYXJ0SnNvbihvbWl0Q292ZXI6IHRydWUsIG9taXREYXRlOiB0cnVlKSl9XX0nKTsKICAgICAgZXhwZWN0KGZlZWQsIGlzTm90TnVsbCk7CiAgICAgIGV4cGVjdChmZWVkIS5hcnRpY2xlcy5zaW5nbGUuY292ZXIsICcnKTsKICAgICAgZXhwZWN0KGZlZWQuYXJ0aWNsZXMuc2luZ2xlLmRhdGUsICcnKTsKICAgIH0pOwoKICAgIHRlc3QoJ+WdjyBjb3Zlcu+8iGZ0cCAvIOebuOWvuei3r+W+hCAvIOS5seWGme+8ie+8muW9kuepuu+8jOaWh+eroOeFp+aUticsICgpIHsKICAgICAgZm9yIChmaW5hbCBiYWQgaW4gWydmdHA6Ly94L3kuanBnJywgJy9pbWcvY292ZXIuanBnJywgJ25vdGF1cmwnLCAnJ10pIHsKICAgICAgICBmaW5hbCBmZWVkID0KICAgICAgICAgICAgcGFyc2VEYWlseUZlZWQoJ3siYXJ0aWNsZXMiOlske19qc29uT2YoYXJ0SnNvbihjb3ZlcjogYmFkKSl9XX0nKTsKICAgICAgICBleHBlY3QoZmVlZCwgaXNOb3ROdWxsLCByZWFzb246ICdjb3Zlcj0kYmFkIOaXtuaWh+eroOW6lOeFp+aUticpOwogICAgICAgIGV4cGVjdChmZWVkIS5hcnRpY2xlcy5zaW5nbGUuY292ZXIsICcnLCByZWFzb246ICdjb3Zlcj0kYmFkIOW6lOW9kuepuicpOwogICAgICB9CiAgICB9KTsKCiAgICB0ZXN0KCfmlofnq6DmsqHlhpkgZGF0Ze+8mueUqOaVtOS7veaVsOaNrueahCBkYXRlIOWhq+WFhScsICgpIHsKICAgICAgZmluYWwgZmVlZCA9IHBhcnNlRGFpbHlGZWVkKAogICAgICAgICAgJ3siZGF0ZSI6IjIwMjYtMTItMDMiLCJhcnRpY2xlcyI6WyR7X2pzb25PZihhcnRKc29uKG9taXREYXRlOiB0cnVlKSl9XX0nKTsKICAgICAgZXhwZWN0KGZlZWQhLmFydGljbGVzLnNpbmdsZS5kYXRlLCAnMjAyNi0xMi0wMycpOwogICAgfSk7CiAgfSk7CgogIGdyb3VwKCdleHRyYWN0Q292ZXJGcm9tSHRtbO+8iOaHkuihpeaLieaPkOWPlu+8iScsICgpIHsKICAgIGNvbnN0IHBhZ2UgPSAnaHR0cHM6Ly9leGFtcGxlLmNvbS9uZXdzL3N0b3J5LTEnOwogICAgdGVzdCgnb2c6aW1hZ2Ug5qCH5YeG5YaZ5rOVJywgKCkgewogICAgICBjb25zdCBodG1sID0KICAgICAgICAgICc8aHRtbD48aGVhZD48bWV0YSBwcm9wZXJ0eT0ib2c6aW1hZ2UiIGNvbnRlbnQ9Imh0dHBzOi8vY2RuLmV4YW1wbGUuY29tL2EuanBnIj48L2hlYWQ+PC9odG1sPic7CiAgICAgIGV4cGVjdChleHRyYWN0Q292ZXJGcm9tSHRtbChodG1sLCBwYWdlKSwgJ2h0dHBzOi8vY2RuLmV4YW1wbGUuY29tL2EuanBnJyk7CiAgICB9KTsKICAgIHRlc3QoJ+WxnuaAp+mhuuW6j+WPjeedgOWGmeS5n+iDveaPkCcsICgpIHsKICAgICAgY29uc3QgaHRtbCA9CiAgICAgICAgICAnPG1ldGEgY29udGVudD0iaHR0cHM6Ly9jZG4uZXhhbXBsZS5jb20vYi5qcGciIHByb3BlcnR5PSJvZzppbWFnZSI+JzsKICAgICAgZXhwZWN0KGV4dHJhY3RDb3ZlckZyb21IdG1sKGh0bWwsIHBhZ2UpLCAnaHR0cHM6Ly9jZG4uZXhhbXBsZS5jb20vYi5qcGcnKTsKICAgIH0pOwogICAgdGVzdCgn5rKh5pyJIG9nIOaXtumAgCB0d2l0dGVyOmltYWdlJywgKCkgewogICAgICBjb25zdCBodG1sID0KICAgICAgICAgICc8bWV0YSBuYW1lPSJ0d2l0dGVyOmltYWdlIiBjb250ZW50PSJodHRwczovL2Nkbi5leGFtcGxlLmNvbS9jLmpwZyI+JzsKICAgICAgZXhwZWN0KGV4dHJhY3RDb3ZlckZyb21IdG1sKGh0bWwsIHBhZ2UpLCAnaHR0cHM6Ly9jZG4uZXhhbXBsZS5jb20vYy5qcGcnKTsKICAgIH0pOwogICAgdGVzdCgn55u45a+55Zyw5Z2A5oyJ6aG16Z2iIFVSTCDooaXlhagnLCAoKSB7CiAgICAgIGNvbnN0IGh0bWwgPSAnPG1ldGEgcHJvcGVydHk9Im9nOmltYWdlIiBjb250ZW50PSIvaW1nL2QuanBnIj4nOwogICAgICBleHBlY3QoZXh0cmFjdENvdmVyRnJvbUh0bWwoaHRtbCwgcGFnZSksICdodHRwczovL2V4YW1wbGUuY29tL2ltZy9kLmpwZycpOwogICAgfSk7CiAgICB0ZXN0KCfllaXpg73msqHmnInov5Tlm57nqbonLCAoKSB7CiAgICAgIGV4cGVjdChleHRyYWN0Q292ZXJGcm9tSHRtbCgnPGh0bWw+PGhlYWQ+PC9oZWFkPjwvaHRtbD4nLCBwYWdlKSwgJycpOwogICAgfSk7CiAgfSk7CgogIGdyb3VwKCdtZXJnZUFydGljbGVzSW50b0xpYnJhcnnvvIjliKTph43ntK/np6/vvIknLCAoKSB7CiAgICB0ZXN0KCflkIzpk77mjqXkuI3lkIwgaWTvvJrlj6rmlLbkuIDmrKEnLCAoKSB7CiAgICAgIGZpbmFsIG1lcmdlZCA9IG1lcmdlQXJ0aWNsZXNJbnRvTGlicmFyeSgKICAgICAgICBbbWsoaWQ6ICdvbGQtaWQnLCB1cmw6ICdodHRwczovL2V4YW1wbGUuY29tL3gnLCBkYXRlOiAnMjAyNi0xMi0wMScpXSwKICAgICAgICBbbWsoaWQ6ICduZXctaWQnLCB1cmw6ICdodHRwczovL2V4YW1wbGUuY29tL3gnLCBkYXRlOiAnMjAyNi0xMi0wNCcpXSwKICAgICAgKTsKICAgICAgZXhwZWN0KG1lcmdlZC5sZW5ndGgsIDEpOwogICAgICBleHBlY3QobWVyZ2VkLnNpbmdsZS5pZCwgJ29sZC1pZCcpOwogICAgfSk7CgogICAgdGVzdCgn5rKh6ZO+5o6l5pe25oyJIGlkIOWIpOmHjScsICgpIHsKICAgICAgZmluYWwgbWVyZ2VkID0gbWVyZ2VBcnRpY2xlc0ludG9MaWJyYXJ5KAogICAgICAgIFttayhpZDogJ3NhbWUnLCB1cmw6ICcnKV0sCiAgICAgICAgW21rKGlkOiAnc2FtZScsIHVybDogJycpLCBtayhpZDogJ290aGVyJywgdXJsOiAnJyldLAogICAgICApOwogICAgICBleHBlY3QobWVyZ2VkLmxlbmd0aCwgMik7CiAgICB9KTsKCiAgICB0ZXN0KCfov73liqDkuI3mm7/mjaLvvJrmlrDml6fpg73lnKjvvIzmlrDml6XmnJ/mjpLliY3pnaInLCAoKSB7CiAgICAgIGZpbmFsIG1lcmdlZCA9IG1lcmdlQXJ0aWNsZXNJbnRvTGlicmFyeSgKICAgICAgICBbbWsoaWQ6ICdkMScsIHVybDogJ2h0dHBzOi8vZS5jb20vMScsIGRhdGU6ICcyMDI2LTEyLTAxJyldLAogICAgICAgIFttayhpZDogJ2Q0JywgdXJsOiAnaHR0cHM6Ly9lLmNvbS80JywgZGF0ZTogJzIwMjYtMTItMDQnKV0sCiAgICAgICk7CiAgICAgIGV4cGVjdChtZXJnZWQubWFwKChhKSA9PiBhLmlkKS50b0xpc3QoKSwgWydkNCcsICdkMSddKTsKICAgIH0pOwoKICAgIHRlc3QoJ+WQjOevh+WGjeadpeaXtuihpeS4iue8uuWkseeahOWwgemdouWSjOaXpeacnycsICgpIHsKICAgICAgZmluYWwgbWVyZ2VkID0gbWVyZ2VBcnRpY2xlc0ludG9MaWJyYXJ5KAogICAgICAgIFttayhpZDogJ3gnLCB1cmw6ICdodHRwczovL2UuY29tL3gnKV0sCiAgICAgICAgWwogICAgICAgICAgbWsoCiAgICAgICAgICAgICAgaWQ6ICd4MicsCiAgICAgICAgICAgICAgdXJsOiAnaHR0cHM6Ly9lLmNvbS94JywKICAgICAgICAgICAgICBjb3ZlcjogJ2h0dHBzOi8vY2RuLmUuY29tL3guanBnJywKICAgICAgICAgICAgICBkYXRlOiAnMjAyNi0xMi0wNCcpCiAgICAgICAgXSwKICAgICAgKTsKICAgICAgZXhwZWN0KG1lcmdlZC5zaW5nbGUuY292ZXIsICdodHRwczovL2Nkbi5lLmNvbS94LmpwZycpOwogICAgICBleHBlY3QobWVyZ2VkLnNpbmdsZS5kYXRlLCAnMjAyNi0xMi0wNCcpOwogICAgfSk7CgogICAgdGVzdCgn5peg5pel5pyf55qE5Z6r5bqVJywgKCkgewogICAgICBmaW5hbCBtZXJnZWQgPSBtZXJnZUFydGljbGVzSW50b0xpYnJhcnkoCiAgICAgICAgW21rKGlkOiAnbm9kYXRlJywgdXJsOiAnaHR0cHM6Ly9lLmNvbS9uJyldLAogICAgICAgIFttayhpZDogJ2RhdGVkJywgdXJsOiAnaHR0cHM6Ly9lLmNvbS9kJywgZGF0ZTogJzIwMjYtMTItMDInKV0sCiAgICAgICk7CiAgICAgIGV4cGVjdChtZXJnZWQubWFwKChhKSA9PiBhLmlkKS50b0xpc3QoKSwgWydkYXRlZCcsICdub2RhdGUnXSk7CiAgICB9KTsKICB9KTsKCiAgZ3JvdXAoJ2dyb3VwQXJ0aWNsZXNCeURhdGUnLCAoKSB7CiAgICB0ZXN0KCfmjInml6XmnJ/lgJLluo/liIbnu4TvvIznu4TlhoXkv53mjIHljp/luo/vvIzml6Dml6XmnJ/lnqvlupUnLCAoKSB7CiAgICAgIGZpbmFsIGdyb3VwcyA9IGdyb3VwQXJ0aWNsZXNCeURhdGUoWwogICAgICAgIG1rKGlkOiAnYScsIGRhdGU6ICcyMDI2LTEyLTA0JyksCiAgICAgICAgbWsoaWQ6ICdiJywgZGF0ZTogJzIwMjYtMTItMDEnKSwKICAgICAgICBtayhpZDogJ2MnLCBkYXRlOiAnMjAyNi0xMi0wNCcpLAogICAgICAgIG1rKGlkOiAnZCcsIGRhdGU6ICcnKSwKICAgICAgXSk7CiAgICAgIGV4cGVjdCgKICAgICAgICAgIGdyb3Vwcy5tYXAoKGcpID0+IGcua2V5KS50b0xpc3QoKSwgWycyMDI2LTEyLTA0JywgJzIwMjYtMTItMDEnLCAnJ10pOwogICAgICBleHBlY3QoZ3JvdXBzLmZpcnN0LnZhbHVlLm1hcCgoYSkgPT4gYS5pZCkudG9MaXN0KCksIFsnYScsICdjJ10pOwogICAgfSk7CiAgfSk7CgogIGdyb3VwKCfmlofnq6DlupPlrZjnm5jnvJbop6PnoIHvvIhzdG9yZe+8iScsICgpIHsKICAgIHRlc3QoJ+WFqOWtl+auteW+gOi/lO+8iOWQqyBjb3Zlci9kYXRl77yJJywgKCkgewogICAgICBmaW5hbCBhcnRzID0gWwogICAgICAgIG1rKAogICAgICAgICAgICBpZDogJ3gnLAogICAgICAgICAgICB1cmw6ICdodHRwczovL2UuY29tL3gnLAogICAgICAgICAgICBjb3ZlcjogJ2h0dHBzOi8vY2RuLmUuY29tL3guanBnJywKICAgICAgICAgICAgZGF0ZTogJzIwMjYtMTItMDQnKSwKICAgICAgICBtayhpZDogJ3knLCB1cmw6ICdodHRwczovL2UuY29tL3knLCBkYXRlOiAnMjAyNi0xMi0wMScpLAogICAgICBdOwogICAgICBmaW5hbCBiYWNrID0gZGVjb2RlTGlicmFyeShlbmNvZGVMaWJyYXJ5KGFydHMpKTsKICAgICAgZXhwZWN0KGJhY2subGVuZ3RoLCAyKTsKICAgICAgZXhwZWN0KGJhY2suZmlyc3QuY292ZXIsICdodHRwczovL2Nkbi5lLmNvbS94LmpwZycpOwogICAgICBleHBlY3QoYmFjay5maXJzdC5kYXRlLCAnMjAyNi0xMi0wNCcpOwogICAgICBleHBlY3QoYmFjay5sYXN0LmNvdmVyLCAnJyk7CiAgICB9KTsKCiAgICB0ZXN0KCfogIHmoLzlvI/vvIjml6AgY292ZXIvZGF0Ze+8ieWFvOWuueivu+WPlicsICgpIHsKICAgICAgY29uc3Qgb2xkID0KICAgICAgICAgICdbeyJpZCI6Im9sZDEiLCJ0aXRsZSI6Ik9sZCIsInNvdXJjZSI6IkJCQyIsInVybCI6Imh0dHBzOi8vZS5jb20vbyIsJwogICAgICAgICAgJyJiYW5kIjoi5Lit562JIiwic2NvcmUiOjUwLCJ3b3JkQ291bnQiOjQ4MCwibWludXRlcyI6NCwnCiAgICAgICAgICAnInBhcmFncmFwaHMiOlsicDEiLCJwMiJdfV0nOwogICAgICBmaW5hbCBiYWNrID0gZGVjb2RlTGlicmFyeShvbGQpOwogICAgICBleHBlY3QoYmFjay5zaW5nbGUuaWQsICdvbGQxJyk7CiAgICAgIGV4cGVjdChiYWNrLnNpbmdsZS5jb3ZlciwgJycpOwogICAgICBleHBlY3QoYmFjay5zaW5nbGUuZGF0ZSwgJycpOwogICAgfSk7CgogICAgdGVzdCgn5Z2PIEpTT04g6L+U5Zue56m65YiX6KGo5LiN5oqbJywgKCkgewogICAgICBleHBlY3QoZGVjb2RlTGlicmFyeSgne29vcHMnKSwgaXNFbXB0eSk7CiAgICAgIGV4cGVjdChkZWNvZGVMaWJyYXJ5KCd7Im5vdCI6ImEgbGlzdCJ9JyksIGlzRW1wdHkpOwogICAgfSk7CiAgfSk7Cn0KClN0cmluZyBfanNvbk9mKE1hcDxTdHJpbmcsIGR5bmFtaWM+IG0pIHsKICAvLyDmnoHnroAgSlNPTiDnvJbnoIHvvJrmtYvor5XmlbDmja7pg73mmK/lj5fmjqflrZfnrKbkuLLvvIzlpJ/nlKjkuJTkuI3lvJXkvp3otZbjgIIKICBTdHJpbmcgZW5jKE9iamVjdD8gdikgewogICAgaWYgKHYgaXMgU3RyaW5nKSByZXR1cm4gJyIke3YucmVwbGFjZUFsbCgnIicsICdcXCInKX0iJzsKICAgIGlmICh2IGlzIG51bSkgcmV0dXJuICckdic7CiAgICBpZiAodiBpcyBMaXN0KSByZXR1cm4gJ1ske3YubWFwKGVuYykuam9pbignLCcpfV0nOwogICAgaWYgKHYgaXMgTWFwPFN0cmluZywgZHluYW1pYz4pIHsKICAgICAgcmV0dXJuICd7JHt2LmVudHJpZXMubWFwKChlKSA9PiAnIiR7ZS5rZXl9Ijoke2VuYyhlLnZhbHVlKX0nKS5qb2luKCcsJyl9fSc7CiAgICB9CiAgICByZXR1cm4gJ251bGwnOwogIH0KCiAgcmV0dXJuIGVuYyhtKTsKfQo=
+import 'package:english_reading_app/feed.dart';
+import 'package:english_reading_app/models.dart';
+import 'package:english_reading_app/store.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// M3c 文章库：封面字段解析 / 封面 HTML 提取 / 判重累积 / 日期分组 /
+/// 老格式兼容。全部纯函数，不碰网络、不碰真实文件。
+
+Map<String, dynamic> artJson({
+  String id = 'a1',
+  String url = 'https://example.com/a1',
+  Object? cover = 'https://cdn.example.com/cover.jpg',
+  Object? date = '2026-12-04',
+  double score = 30,
+  bool omitCover = false,
+  bool omitDate = false,
+}) {
+  return {
+    'id': id,
+    'title': 'Title $id',
+    'source': 'Psyche',
+    'url': url,
+    if (!omitCover) 'cover': cover,
+    if (!omitDate) 'date': date,
+    'band': '简单',
+    'score': score,
+    'wordCount': 500,
+    'minutes': 5,
+    'paragraphs': ['First paragraph text.', 'Second paragraph text.'],
+  };
+}
+
+Article mk({
+  String id = 'a1',
+  String url = 'https://example.com/a1',
+  String cover = '',
+  String date = '',
+  String title = 'T',
+}) =>
+    Article(
+      id: id,
+      title: title,
+      source: 'Psyche',
+      url: url,
+      cover: cover,
+      date: date,
+      band: '简单',
+      score: 30,
+      wordCount: 500,
+      minutes: 5,
+      paragraphs: const ['p1', 'p2'],
+    );
+
+void main() {
+  group('封面字段解析（parseDailyFeed）', () {
+    test('有合法 cover：原样收下', () {
+      final feed = parseDailyFeed(
+          '{"date":"2026-12-04","articles":[${_jsonOf(artJson())}]}');
+      expect(feed, isNotNull);
+      expect(feed!.articles.single.cover, 'https://cdn.example.com/cover.jpg');
+    });
+
+    test('无 cover 字段（老格式）：解析成功，cover 为空', () {
+      final feed = parseDailyFeed(
+          '{"articles":[${_jsonOf(artJson(omitCover: true, omitDate: true))}]}');
+      expect(feed, isNotNull);
+      expect(feed!.articles.single.cover, '');
+      expect(feed.articles.single.date, '');
+    });
+
+    test('坏 cover（ftp / 相对路径 / 乱写）：归空，文章照收', () {
+      for (final bad in ['ftp://x/y.jpg', '/img/cover.jpg', 'notaurl', '']) {
+        final feed =
+            parseDailyFeed('{"articles":[${_jsonOf(artJson(cover: bad))}]}');
+        expect(feed, isNotNull, reason: 'cover=$bad 时文章应照收');
+        expect(feed!.articles.single.cover, '', reason: 'cover=$bad 应归空');
+      }
+    });
+
+    test('文章没写 date：用整份数据的 date 填充', () {
+      final feed = parseDailyFeed(
+          '{"date":"2026-12-03","articles":[${_jsonOf(artJson(omitDate: true))}]}');
+      expect(feed!.articles.single.date, '2026-12-03');
+    });
+  });
+
+  group('extractCoverFromHtml（懒补拉提取）', () {
+    const page = 'https://example.com/news/story-1';
+    test('og:image 标准写法', () {
+      const html =
+          '<html><head><meta property="og:image" content="https://cdn.example.com/a.jpg"></head></html>';
+      expect(extractCoverFromHtml(html, page), 'https://cdn.example.com/a.jpg');
+    });
+    test('属性顺序反着写也能提', () {
+      const html =
+          '<meta content="https://cdn.example.com/b.jpg" property="og:image">';
+      expect(extractCoverFromHtml(html, page), 'https://cdn.example.com/b.jpg');
+    });
+    test('没有 og 时退 twitter:image', () {
+      const html =
+          '<meta name="twitter:image" content="https://cdn.example.com/c.jpg">';
+      expect(extractCoverFromHtml(html, page), 'https://cdn.example.com/c.jpg');
+    });
+    test('相对地址按页面 URL 补全', () {
+      const html = '<meta property="og:image" content="/img/d.jpg">';
+      expect(extractCoverFromHtml(html, page), 'https://example.com/img/d.jpg');
+    });
+    test('啥都没有返回空', () {
+      expect(extractCoverFromHtml('<html><head></head></html>', page), '');
+    });
+  });
+
+  group('mergeArticlesIntoLibrary（判重累积）', () {
+    test('同链接不同 id：只收一次', () {
+      final merged = mergeArticlesIntoLibrary(
+        [mk(id: 'old-id', url: 'https://example.com/x', date: '2026-12-01')],
+        [mk(id: 'new-id', url: 'https://example.com/x', date: '2026-12-04')],
+      );
+      expect(merged.length, 1);
+      expect(merged.single.id, 'old-id');
+    });
+
+    test('没链接时按 id 判重', () {
+      final merged = mergeArticlesIntoLibrary(
+        [mk(id: 'same', url: '')],
+        [mk(id: 'same', url: ''), mk(id: 'other', url: '')],
+      );
+      expect(merged.length, 2);
+    });
+
+    test('追加不替换：新旧都在，新日期排前面', () {
+      final merged = mergeArticlesIntoLibrary(
+        [mk(id: 'd1', url: 'https://e.com/1', date: '2026-12-01')],
+        [mk(id: 'd4', url: 'https://e.com/4', date: '2026-12-04')],
+      );
+      expect(merged.map((a) => a.id).toList(), ['d4', 'd1']);
+    });
+
+    test('同篇再来时补上缺失的封面和日期', () {
+      final merged = mergeArticlesIntoLibrary(
+        [mk(id: 'x', url: 'https://e.com/x')],
+        [
+          mk(
+              id: 'x2',
+              url: 'https://e.com/x',
+              cover: 'https://cdn.e.com/x.jpg',
+              date: '2026-12-04')
+        ],
+      );
+      expect(merged.single.cover, 'https://cdn.e.com/x.jpg');
+      expect(merged.single.date, '2026-12-04');
+    });
+
+    test('无日期的垫底', () {
+      final merged = mergeArticlesIntoLibrary(
+        [mk(id: 'nodate', url: 'https://e.com/n')],
+        [mk(id: 'dated', url: 'https://e.com/d', date: '2026-12-02')],
+      );
+      expect(merged.map((a) => a.id).toList(), ['dated', 'nodate']);
+    });
+  });
+
+  group('groupArticlesByDate', () {
+    test('按日期倒序分组，组内保持原序，无日期垫底', () {
+      final groups = groupArticlesByDate([
+        mk(id: 'a', date: '2026-12-04'),
+        mk(id: 'b', date: '2026-12-01'),
+        mk(id: 'c', date: '2026-12-04'),
+        mk(id: 'd', date: ''),
+      ]);
+      expect(
+          groups.map((g) => g.key).toList(), ['2026-12-04', '2026-12-01', '']);
+      expect(groups.first.value.map((a) => a.id).toList(), ['a', 'c']);
+    });
+  });
+
+  group('文章库存盘编解码（store）', () {
+    test('全字段往返（含 cover/date）', () {
+      final arts = [
+        mk(
+            id: 'x',
+            url: 'https://e.com/x',
+            cover: 'https://cdn.e.com/x.jpg',
+            date: '2026-12-04'),
+        mk(id: 'y', url: 'https://e.com/y', date: '2026-12-01'),
+      ];
+      final back = decodeLibrary(encodeLibrary(arts));
+      expect(back.length, 2);
+      expect(back.first.cover, 'https://cdn.e.com/x.jpg');
+      expect(back.first.date, '2026-12-04');
+      expect(back.last.cover, '');
+    });
+
+    test('老格式（无 cover/date）兼容读取', () {
+      const old =
+          '[{"id":"old1","title":"Old","source":"BBC","url":"https://e.com/o",'
+          '"band":"中等","score":50,"wordCount":480,"minutes":4,'
+          '"paragraphs":["p1","p2"]}]';
+      final back = decodeLibrary(old);
+      expect(back.single.id, 'old1');
+      expect(back.single.cover, '');
+      expect(back.single.date, '');
+    });
+
+    test('坏 JSON 返回空列表不抛', () {
+      expect(decodeLibrary('{oops'), isEmpty);
+      expect(decodeLibrary('{"not":"a list"}'), isEmpty);
+    });
+  });
+}
+
+String _jsonOf(Map<String, dynamic> m) {
+  // 极简 JSON 编码：测试数据都是受控字符串，够用且不引依赖。
+  String enc(Object? v) {
+    if (v is String) return '"${v.replaceAll('"', '\\"')}"';
+    if (v is num) return '$v';
+    if (v is List) return '[${v.map(enc).join(',')}]';
+    if (v is Map<String, dynamic>) {
+      return '{${v.entries.map((e) => '"${e.key}":${enc(e.value)}').join(',')}}';
+    }
+    return 'null';
+  }
+
+  return enc(m);
+}

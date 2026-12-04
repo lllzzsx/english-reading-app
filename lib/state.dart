@@ -1,1 +1,524 @@
-aW1wb3J0ICdkYXJ0OmFzeW5jJzsKCmltcG9ydCAncGFja2FnZTpmbHV0dGVyL2ZvdW5kYXRpb24uZGFydCc7CgppbXBvcnQgJ2ZlZWQuZGFydCc7CmltcG9ydCAnbW9kZWxzLmRhcnQnOwppbXBvcnQgJ3Jldmlldy5kYXJ0JzsKaW1wb3J0ICdzZW50ZW5jZS5kYXJ0JzsKaW1wb3J0ICdzZXJ2aWNlcy5kYXJ0JzsKaW1wb3J0ICdzdGF0cy5kYXJ0JyBhcyBzdGF0czsKaW1wb3J0ICdzdG9yZS5kYXJ0JzsKaW1wb3J0ICd0cmFuc2xhdGlvbi5kYXJ0JzsKCi8vLyDlhajlsYDnirbmgIHvvIhNMyDotbfmjIHkuYXljJbvvJrmlLbol4/jgIHlt7Lor7vjgIHorr7nva7jgIHor5HmlofnvJPlrZjmnYAgQXBwIOmHjeW8gOi/mOWcqO+8ieOAggovLy8KLy8vIOaMgeS5heWMluetlueVpe+8muavj+asoeaUueWKqOWQjuaKiuebuOWFs+mbhuWQiOaVtOS7veWGmeWbnuacrOWcsCBKU09OIOaWh+S7tu+8iOingSBzdG9yZS5kYXJ077yJ77yMCi8vLyDmlbDmja7ph4/lsI/vvIjmlLbol4/kuI7or5HmlofnvJPlrZjlkITkuI3otoXov4flh6Dnmb7mnaHvvInvvIzlhpnlm57miJDmnKzlj6/lv73nlaXjgIIKLy8vIOe/u+ivkei1sOWPjOW8leaTju+8iERlZXBTZWVrIOS4uyAvIOaZuuiwsSBHTE0g5aSH77yM5Y+v5Zyo6K6+572u6aG15o2i5Li777yJ77yaS2V5IOWtmOaJi+acugovLy8g5pys5Zyw77yM5Li75byV5pOO5aSx6LSl6Ieq5Yqo5YiH5aSH55So77yM6K+R5paH5oyJ5paH56ugK+auteiQvee8k+WtmO+8jOWQjOS4gOauteS4jemHjeWkjeivt+axguOAggovLy8g5q+P5pel5paH56ug77ya5ZCv5Yqo5YWI55So5LiK5qyh57yT5a2Y55qE6L+c56iL5pWw5o2u6aG2552A77yM5omT5byAIEFwcCDlkI7mjInml6XmnJ/ooaXmi4nku4rlpKnnmoQKLy8v77yIZmVlZC5kYXJ0IC8gY2hlY2tEYWlseUZlZWTvvInvvIzmi4nkuI3liLDlsLHpgIDlm57nvJPlrZjmiJblhoXnva7moLfkvovvvIznu53kuI3nmb3lsY/jgIIKY2xhc3MgQXBwU3RhdGUgZXh0ZW5kcyBDaGFuZ2VOb3RpZmllciB7CiAgZmluYWwgQXBwU3RvcmUgc3RvcmU7CiAgZmluYWwgRGVlcFNlZWtDbGllbnQgdHJhbnNsYXRvcjsKICBmaW5hbCBaaGlwdUNsaWVudCB6aGlwdVRyYW5zbGF0b3I7CiAgZmluYWwgRmVlZEZldGNoZXIgZmVlZEZldGNoZXI7CgogIEFwcFN0YXRlKHsKICAgIHJlcXVpcmVkIHRoaXMuc3RvcmUsCiAgICBEZWVwU2Vla0NsaWVudD8gdHJhbnNsYXRvciwKICAgIFpoaXB1Q2xpZW50PyB6aGlwdVRyYW5zbGF0b3IsCiAgICBGZWVkRmV0Y2hlcj8gZmVlZEZldGNoZXIsCiAgfSkgIDogdHJhbnNsYXRvciA9IHRyYW5zbGF0b3IgPz8gRGVlcFNlZWtDbGllbnQoKSwKICAgICAgICB6aGlwdVRyYW5zbGF0b3IgPSB6aGlwdVRyYW5zbGF0b3IgPz8gWmhpcHVDbGllbnQoKSwKICAgICAgICBmZWVkRmV0Y2hlciA9IGZlZWRGZXRjaGVyID8/IEZlZWRGZXRjaGVyKCk7CgogIC8vLyDlj4zlvJXmk47nv7vor5HmnI3liqHvvIjkuLvnv7vkuI3liqjoh6rliqjliIflpIfnlKjvvInvvIzmh5LmnoTpgKDvvIznrYnkuKTkuKrlrqLmiLfnq6/pg73lsLHkvY3jgIIKICBsYXRlIGZpbmFsIFRyYW5zbGF0aW9uU2VydmljZSB0cmFuc2xhdGlvblNlcnZpY2UgPSBUcmFuc2xhdGlvblNlcnZpY2UoCiAgICBkZWVwc2VlazogdHJhbnNsYXRvciwKICAgIHpoaXB1OiB6aGlwdVRyYW5zbGF0b3IsCiAgKTsKCiAgYm9vbCByZWFkeSA9IGZhbHNlOwoKICAvLy8g6ZiF6K+75a2X5Y+35qGj5L2N77yaMCDlsI8gLyAxIOS4rSAvIDIg5aSnCiAgaW50IGZvbnRUaWVyID0gMTsKICBib29sIGRhcmtNb2RlID0gZmFsc2U7CgogIC8vLyBEZWVwU2VlayBBUEkgS2V577yI5omL5py65pys5Zyw77yM6K6+572u6aG15aGr5YaZ77yJ44CCCiAgU3RyaW5nIGFwaUtleSA9ICcnOwoKICAvLy8g5pm66LCxIEdMTSBBUEkgS2V577yI5aSH55So5byV5pOO77yM5omL5py65pys5Zyw77yM6K6+572u6aG15aGr5YaZ77yJ44CCCiAgU3RyaW5nIHpoaXB1QXBpS2V5ID0gJyc7CgogIC8vLyDkuLvlvJXmk47vvIjpu5jorqQgRGVlcFNlZWvvvInvvJvkuLvlvJXmk47lpLHotKXoh6rliqjliIflj6bkuIDkuKrvvIzop4EgdHJhbnNsYXRpb24uZGFydOOAggogIFRyYW5zbGF0aW9uRW5naW5lIHByaW1hcnlFbmdpbmUgPSBUcmFuc2xhdGlvbkVuZ2luZS5kZWVwc2VlazsKCiAgLy8vIOS7u+S4gOW8leaTjuWhq+S6hiBLZXkg5bCx6IO957+76K+R77yI5Li75rKh5aGr5Lya55u05o6l55So5aSH55So55qE77yJ44CCCiAgYm9vbCBnZXQgaGFzQW55VHJhbnNsYXRpb25LZXkgPT4gYXBpS2V5LmlzTm90RW1wdHkgfHwgemhpcHVBcGlLZXkuaXNOb3RFbXB0eTsKCiAgLy8vIOavj+aXpeaWh+eroOa6kOWcsOWdgO+8iOaJi+acuuacrOWcsO+8jOiuvue9rumhteWhq+WGme+8m+epuiA9IOWPqueUqOWGhee9ruagt+S+i++8ieOAggogIFN0cmluZyBmZWVkVXJsID0gJyc7CgogIC8vLyDlvZPliY3mlofnq6DliJfooajnmoTmnaXmupDvvJpidWlsdGlu77yI5YaF572u5qC35L6L77yJLyByZW1vdGXvvIjov5znqIvmr4/ml6UgSlNPTu+8ieOAggogIFN0cmluZyBmZWVkU291cmNlID0gJ2J1aWx0aW4nOwoKICAvLy8g5b2T5YmN6L+c56iL5pWw5o2u55qE5pel5pyf77yI5rqQIEpTT04g6YeM5YaZ55qEIGRhdGXvvIzmsqHmnInliJnnlKjmi4nlj5bml6XvvInjgIIKICBTdHJpbmcgZmVlZExvYWRlZERhdGUgPSAnJzsKCiAgLy8vIOWIt+aWsOeKtuaAgeaWh+ahiO+8iOS7iuaXpemhteS4juiuvue9rumhteWxleekuu+8ie+8muacgOi/keS4gOasoeihpeaLieeahOe7k+aenOivtOaYjuOAggogIFN0cmluZyBmZWVkTWVzc2FnZSA9ICcnOwoKICAvLy8g5q2j5Zyo6KGl5ouJ5Lit77yI6Ziy6YeN5aSN6Kem5Y+R77yJ44CCCiAgYm9vbCBmZWVkQ2hlY2tpbmcgPSBmYWxzZTsKCiAgLy8vIOWNleivjeaUtuiXj++8mmtleSA9IOWOn+W9ou+8m+WPpuWtmOWHuuWkhOS4juaXpeacn++8iOeUn+ivjeacrOWxleekuueUqO+8ieOAggogIGZpbmFsIE1hcDxTdHJpbmcsIFdvcmRGYXY+IGZhdldvcmRNYXAgPSB7fTsKICBTZXQ8U3RyaW5nPiBnZXQgZmF2V29yZHMgPT4gZmF2V29yZE1hcC5rZXlzLnRvU2V0KCk7CgogIC8vLyDmjInmlLbol4/ml6XmnJ/lgJLluo/nmoTljZXor43mlLbol4/vvIjnlJ/or43mnKzliJfooajnlKjvvInjgIIKICBMaXN0PFdvcmRGYXY+IGdldCBmYXZXb3JkTGlzdCB7CiAgICBmaW5hbCBsaXN0ID0gZmF2V29yZE1hcC52YWx1ZXMudG9MaXN0KCk7CiAgICBsaXN0LnNvcnQoKGEsIGIpID0+IGIuZGF0ZS5jb21wYXJlVG8oYS5kYXRlKSk7CiAgICByZXR1cm4gbGlzdDsKICB9CgogIGZpbmFsIFNldDxTdHJpbmc+IGZhdkFydGljbGVzID0ge307IC8vIOWtmOaWh+eroCBpZAogIGZpbmFsIFNldDxTdHJpbmc+IHJlYWRBcnRpY2xlcyA9IHt9OwoKICAvLy8g5Y+l5a2Q5pS26JeP77yI54us56uL5qih5Z2X77yM5LiO5paH56ug5pS26JePL+eUn+ivjeacrOWIhuW8gOWtmOOAgeWIhuW8gOWxleekuu+8ieOAggogIGZpbmFsIExpc3Q8U2VudGVuY2VGYXY+IGZhdlNlbnRlbmNlcyA9IFtdOwoKICAvLy8g5oyJ5pS26JeP5pel5pyf5YCS5bqP55qE5Y+l5a2Q5pS26JeP77yI5Y+l5a2Q5pS26JeP6aG155So77yb5ZCM5pel5L+d5oyB5pS26JeP5YWI5ZCO77yJ44CCCiAgTGlzdDxTZW50ZW5jZUZhdj4gZ2V0IGZhdlNlbnRlbmNlTGlzdCB7CiAgICBmaW5hbCBsaXN0ID0gWy4uLmZhdlNlbnRlbmNlc107CiAgICBsaXN0LnNvcnQoKGEsIGIpID0+IGIuZGF0ZS5jb21wYXJlVG8oYS5kYXRlKSk7CiAgICByZXR1cm4gbGlzdDsKICB9CgogIC8vLyDlj6XlrZDliIbmnpDnvJPlrZjvvJprZXkgPSBzZW50ZW5jZUFuYWx5c2lzS2V5KOWPpeWtkOWOn+aWhynvvIwKICAvLy8gdmFsdWUgPSB7cmF3LCB0cywgZW5naW5lfeOAguWQjOWPpeWPquWIhuaekOS4gOasoeOAgeS4jemHjeWkjeiKsemSseOAggogIGZpbmFsIE1hcDxTdHJpbmcsIE1hcDxTdHJpbmcsIGR5bmFtaWM+PiBzZW50ZW5jZUFuYWx5c2VzID0ge307CgogIC8vLyDnlJ/or43lpI3kuaDnirbmgIHvvJpsZW1tYSAtPiDlpI3kuaDorrDlvZXvvIjmjpLmnJ/op4EgcmV2aWV3LmRhcnTvvInjgIIKICAvLy8g5Y+q5a+55bey5pS26JeP55qE6K+N5pyJ5oSP5LmJ77yb5paw5pS26JeP55qE6K+N5peg6K6w5b2VID0g56uL5Y2z5Yiw5pyf77yM6Ieq5Yqo5YWl6Zif44CCCiAgZmluYWwgTWFwPFN0cmluZywgUmV2aWV3UmVjb3JkPiByZXZpZXdSZWNvcmRzID0ge307CgogIC8vLyDpmIXor7vml7bplb/otKbvvJp5eXl5LU1NLWRkIC0+IOenku+8iOe7n+iuoeingSBzdGF0cy5kYXJ077yJ44CCCiAgZmluYWwgTWFwPFN0cmluZywgaW50PiByZWFkaW5nTG9nID0ge307CgogIC8vLyDmlofnq6DlupPvvJrlhajpg6jntK/np6/mlofnq6DvvIjmr4/ml6XliLfmlrDlj6rov73liqDkuI3mm7/mjaLvvIzliKTph43op4EgZmVlZC5kYXJ077yJ77yMCiAgLy8vIOaVtOS7veWtmOebmOmVv+acn+S/neeVmeOAguaUtuiXj+mhteOAgeeUn+ivjeacrOWHuuWkhOOAgeaWh+eroOW6k+mhtemDveS7jui/memHjOaJvuaWh+eroO+8jAogIC8vLyDmiYDku6Xml6fmlLbol4/kuI3kvJrlho3lm6DkuLrjgIzku4rml6XliJfooajmjaLmlrDjgI3ogIzmib7kuI3liLDljp/mlofjgIIKICBMaXN0PEFydGljbGU+IGxpYnJhcnkgPSBbXTsKCiAgLy8vIOaHkuihpeaLieWwgemdoue8k+WtmO+8mmFydGljbGVJZCAtPiDlsIHpnaIgVVJM77yI56m65LiyID0g6KGl5ouJ6L+H5rKh5ou/5Yiw77yJ44CCCiAgZmluYWwgTWFwPFN0cmluZywgU3RyaW5nPiBjb3ZlckNhY2hlID0ge307CiAgZmluYWwgU2V0PFN0cmluZz4gX2NvdmVyRmV0Y2hpbmcgPSB7fTsKCiAgLy8vIOaMiSBpZCDmib7mlofnq6DvvJrlhYjmn6Xmlofnq6DlupPvvIjplb/mnJ/kv53nlZnvvInvvIzlupPph4zmsqHmnInov5Tlm54gbnVsbOOAggogIEFydGljbGU/IGFydGljbGVCeUlkKFN0cmluZyBpZCkgewogICAgZm9yIChmaW5hbCBhIGluIGxpYnJhcnkpIHsKICAgICAgaWYgKGEuaWQgPT0gaWQpIHJldHVybiBhOwogICAgfQogICAgcmV0dXJuIG51bGw7CiAgfQoKICAvLy8g5oqK5LiA5om55paH56ug57Sv56ev5ZCI5bm26L+b5paH56ug5bqT5bm25a2Y55uY77yI5LuK5pel6aG155qE5paH56ug5Lmf6LWw6L+Z6YeM6L+b5bqT77yJ44CCCiAgdm9pZCBtZXJnZUludG9MaWJyYXJ5KExpc3Q8QXJ0aWNsZT4gaW5jb21pbmcpIHsKICAgIGlmIChpbmNvbWluZy5pc0VtcHR5KSByZXR1cm47CiAgICBmaW5hbCBtZXJnZWQgPSBtZXJnZUFydGljbGVzSW50b0xpYnJhcnkobGlicmFyeSwgaW5jb21pbmcpOwogICAgaWYgKG1lcmdlZC5sZW5ndGggIT0gbGlicmFyeS5sZW5ndGggfHwgIWlkZW50aWNhbChtZXJnZWQsIGxpYnJhcnkpKSB7CiAgICAgIGxpYnJhcnkgPSBtZXJnZWQ7CiAgICAgIHVuYXdhaXRlZChzdG9yZS5zYXZlTGlicmFyeShsaWJyYXJ5KSk7CiAgICAgIG5vdGlmeUxpc3RlbmVycygpOwogICAgfQogIH0KCiAgLy8vIOafkOevh+aWh+eroOWunumZheWPr+eUqOeahOWwgemdoiBVUkzvvJrmlbDmja7oh6rluKbkvJjlhYjvvIzlhbbmrKHmh5LooaXmi4nnvJPlrZjvvJsKICAvLy8g6YO95rKh5pyJ6L+U5Zue56m65a2X56ym5Liy77yI5bGV56S65L6n55So5Y2g5L2N5Zu+77yJ44CCCiAgU3RyaW5nIGNvdmVyRm9yKEFydGljbGUgYSkgewogICAgaWYgKGEuY292ZXIuaXNOb3RFbXB0eSkgcmV0dXJuIGEuY292ZXI7CiAgICByZXR1cm4gY292ZXJDYWNoZVthLmlkXSA/PyAnJzsKICB9CgogIC8vLyDmh5LooaXmi4nlsIHpnaLvvJrmlofnq6DmlbDmja7ph4zmsqHlsIHpnaLml7bvvIzmjInljp/mlofpk77mjqXmipPkuIDmrKHpobXpnaLmj5Dlj5Ygb2c6aW1hZ2XvvIwKICAvLy8g57uT5p6c77yI5ou/5Yiw5oiW5rKh5ou/5Yiw77yJ6YO957yT5a2Y5LiL5p2l77yM5ZCM5LiA56+H5LiN6YeN5aSN5oqT44CC5bGV56S65L6n5Zyo5paH56ugCiAgLy8vIOWHuueOsOWcqOWIl+ihqOaXtuiwg+eUqO+8m+Wksei0peS4jeaKm+mUme+8jGNvdmVyRm9yIOS7jeS4uuepuu+8jOeVjOmdoueUqOWNoOS9jeWbvuOAggogIEZ1dHVyZTx2b2lkPiBlbnN1cmVDb3ZlcihBcnRpY2xlIGEpIGFzeW5jIHsKICAgIGlmIChhLmNvdmVyLmlzTm90RW1wdHkpIHJldHVybjsKICAgIGlmIChjb3ZlckNhY2hlLmNvbnRhaW5zS2V5KGEuaWQpKSByZXR1cm47CiAgICBpZiAoIV9jb3ZlckZldGNoaW5nLmFkZChhLmlkKSkgcmV0dXJuOwogICAgdHJ5IHsKICAgICAgdmFyIGZvdW5kID0gJyc7CiAgICAgIGlmIChhLnVybC5pc05vdEVtcHR5KSB7CiAgICAgICAgdHJ5IHsKICAgICAgICAgIGZpbmFsIGh0bWwgPSBhd2FpdCBmZWVkRmV0Y2hlci5mZXRjaChVcmkucGFyc2UoYS51cmwpKTsKICAgICAgICAgIGZvdW5kID0gZXh0cmFjdENvdmVyRnJvbUh0bWwoaHRtbCwgYS51cmwpOwogICAgICAgIH0gY2F0Y2ggKF8pIHsKICAgICAgICAgIGZvdW5kID0gJyc7IC8vIOaKk+S4jeWIsOWwseW9k+ayoeWwgemdou+8jOWNoOS9jeWbvumhtuS4iu+8jOS4jeaJk+aJsOmYheivu+OAggogICAgICAgIH0KICAgICAgfQogICAgICBjb3ZlckNhY2hlW2EuaWRdID0gZm91bmQ7CiAgICAgIGF3YWl0IHN0b3JlLnNhdmVDb3ZlckNhY2hlKGNvdmVyQ2FjaGUpOwogICAgICAvLyDooaXliLDnmoTlsIHpnaLlm57lhpnov5vmlofnq6DlupPorrDlvZXvvIzmjaLorr7lpIcv6YeN6KOF5LmL5aSW55qE5ZCO57ut5bGV56S655u05o6l5ZG95Lit44CCCiAgICAgIGlmIChmb3VuZC5pc05vdEVtcHR5KSB7CiAgICAgICAgZmluYWwgaWR4ID0gbGlicmFyeS5pbmRleFdoZXJlKCh4KSA9PiB4LmlkID09IGEuaWQpOwogICAgICAgIGlmIChpZHggPj0gMCAmJiBsaWJyYXJ5W2lkeF0uY292ZXIuaXNFbXB0eSkgewogICAgICAgICAgbGlicmFyeSA9IFsuLi5saWJyYXJ5XTsKICAgICAgICAgIGxpYnJhcnlbaWR4XSA9IGxpYnJhcnlbaWR4XS5jb3B5V2l0aChjb3ZlcjogZm91bmQpOwogICAgICAgICAgdW5hd2FpdGVkKHN0b3JlLnNhdmVMaWJyYXJ5KGxpYnJhcnkpKTsKICAgICAgICB9CiAgICAgIH0KICAgICAgbm90aWZ5TGlzdGVuZXJzKCk7CiAgICB9IGZpbmFsbHkgewogICAgICBfY292ZXJGZXRjaGluZy5yZW1vdmUoYS5pZCk7CiAgICB9CiAgfQoKICAvLy8g6K+R5paH57yT5a2Y77yaa2V5ID0gdHJhbnNsYXRpb25LZXkoYXJ0aWNsZUlkLCBwYXJhKe+8jHZhbHVlID0ge3RleHQsIHRzfeOAggogIGZpbmFsIE1hcDxTdHJpbmcsIE1hcDxTdHJpbmcsIGR5bmFtaWM+PiB0cmFuc2xhdGlvbnMgPSB7fTsKCiAgZG91YmxlIGdldCByZWFkZXJGb250U2l6ZSA9PiBjb25zdCBbMTYuMCwgMTguNSwgMjEuMF1bZm9udFRpZXJdOwoKICBTdHJpbmcgX3RvZGF5KCkgewogICAgZmluYWwgbiA9IERhdGVUaW1lLm5vdygpOwogICAgZmluYWwgbSA9IG4ubW9udGgudG9TdHJpbmcoKS5wYWRMZWZ0KDIsICcwJyk7CiAgICBmaW5hbCBkID0gbi5kYXkudG9TdHJpbmcoKS5wYWRMZWZ0KDIsICcwJyk7CiAgICByZXR1cm4gJyR7bi55ZWFyfS0kbS0kZCc7CiAgfQoKICAvLy8g5ZCv5Yqo5pe25LuO5pys5Zyw5a2Y5YKo5oGi5aSN5YWo6YOo54q25oCB77ybbWFpbigpIOmHjOWcqCBydW5BcHAg5LmL5YmNIGF3YWl044CCCiAgRnV0dXJlPHZvaWQ+IGluaXQoKSBhc3luYyB7CiAgICBmb250VGllciA9IHN0b3JlLmZvbnRUaWVyOwogICAgZGFya01vZGUgPSBzdG9yZS5kYXJrTW9kZTsKICAgIGFwaUtleSA9IHN0b3JlLmFwaUtleTsKICAgIHpoaXB1QXBpS2V5ID0gc3RvcmUuemhpcHVBcGlLZXk7CiAgICBwcmltYXJ5RW5naW5lID0gVHJhbnNsYXRpb25FbmdpbmUuZnJvbUlkKHN0b3JlLnByaW1hcnlFbmdpbmVJZCk7CiAgICBmZWVkVXJsID0gc3RvcmUuZmVlZFVybDsKICAgIGZvciAoZmluYWwgZiBpbiBzdG9yZS5sb2FkV29yZEZhdnMoKSkgewogICAgICBmYXZXb3JkTWFwW2YubGVtbWFdID0gZjsKICAgIH0KICAgIGZhdkFydGljbGVzLmFkZEFsbChzdG9yZS5hcnRpY2xlRmF2cyk7CiAgICByZWFkQXJ0aWNsZXMuYWRkQWxsKHN0b3JlLnJlYWRBcnRpY2xlcyk7CiAgICB0cmFuc2xhdGlvbnMuYWRkQWxsKHN0b3JlLmxvYWRUcmFuc2xhdGlvbnMoKSk7CiAgICBsaWJyYXJ5ID0gc3RvcmUubG9hZExpYnJhcnkoKTsKICAgIGNvdmVyQ2FjaGUuYWRkQWxsKHN0b3JlLmxvYWRDb3ZlckNhY2hlKCkpOwogICAgZmF2U2VudGVuY2VzLmFkZEFsbChzdG9yZS5sb2FkU2VudGVuY2VGYXZzKCkpOwogICAgc2VudGVuY2VBbmFseXNlcy5hZGRBbGwoc3RvcmUubG9hZFNlbnRlbmNlQW5hbHlzZXMoKSk7CiAgICByZXZpZXdSZWNvcmRzLmFkZEFsbChzdG9yZS5sb2FkUmV2aWV3UmVjb3JkcygpKTsKICAgIHJlYWRpbmdMb2cuYWRkQWxsKHN0b3JlLmxvYWRSZWFkaW5nTG9nKCkpOwogICAgcmVhZHkgPSB0cnVlOwogICAgbm90aWZ5TGlzdGVuZXJzKCk7CiAgfQoKICB2b2lkIF9wZXJzaXN0V29yZHMoKSB7CiAgICB1bmF3YWl0ZWQoc3RvcmUuc2F2ZVdvcmRGYXZzKGZhdldvcmRMaXN0KSk7CiAgfQoKICB2b2lkIGN5Y2xlRm9udFRpZXIoKSB7CiAgICBmb250VGllciA9IChmb250VGllciArIDEpICUgMzsKICAgIHVuYXdhaXRlZChzdG9yZS5zYXZlRm9udFRpZXIoZm9udFRpZXIpKTsKICAgIG5vdGlmeUxpc3RlbmVycygpOwogIH0KCiAgdm9pZCBzZXRGb250VGllcihpbnQgdCkgewogICAgZm9udFRpZXIgPSB0OwogICAgdW5hd2FpdGVkKHN0b3JlLnNhdmVGb250VGllcihmb250VGllcikpOwogICAgbm90aWZ5TGlzdGVuZXJzKCk7CiAgfQoKICB2b2lkIHRvZ2dsZURhcmsoKSB7CiAgICBkYXJrTW9kZSA9ICFkYXJrTW9kZTsKICAgIHVuYXdhaXRlZChzdG9yZS5zYXZlRGFya01vZGUoZGFya01vZGUpKTsKICAgIG5vdGlmeUxpc3RlbmVycygpOwogIH0KCiAgRnV0dXJlPHZvaWQ+IHNldEFwaUtleShTdHJpbmcga2V5KSBhc3luYyB7CiAgICBhcGlLZXkgPSBrZXkudHJpbSgpOwogICAgYXdhaXQgc3RvcmUuc2F2ZUFwaUtleShhcGlLZXkpOwogICAgbm90aWZ5TGlzdGVuZXJzKCk7CiAgfQoKICBGdXR1cmU8dm9pZD4gc2V0WmhpcHVBcGlLZXkoU3RyaW5nIGtleSkgYXN5bmMgewogICAgemhpcHVBcGlLZXkgPSBrZXkudHJpbSgpOwogICAgYXdhaXQgc3RvcmUuc2F2ZVpoaXB1QXBpS2V5KHpoaXB1QXBpS2V5KTsKICAgIG5vdGlmeUxpc3RlbmVycygpOwogIH0KCiAgRnV0dXJlPHZvaWQ+IHNldFByaW1hcnlFbmdpbmUoVHJhbnNsYXRpb25FbmdpbmUgZW5naW5lKSBhc3luYyB7CiAgICBwcmltYXJ5RW5naW5lID0gZW5naW5lOwogICAgYXdhaXQgc3RvcmUuc2F2ZVByaW1hcnlFbmdpbmVJZChlbmdpbmUuaWQpOwogICAgbm90aWZ5TGlzdGVuZXJzKCk7CiAgfQoKICAvLy8g5pS26JePL+WPlua2iOWNleivjeOAguaUtuiXj+aXtuaKiuivjeadoeWFqOWtl+aute+8iOmfs+aghy/or43mgKcv6YeK5LmJL+WPr+aVsOaApy/or43lvaIv6KGN55Sf6K+N77yJCiAgLy8vIOS7jiBbZW50cnldIOW/q+eFp+i/m+iusOW9le+8jOeUn+ivjeacrOS4jeS+nei1luivjeWFuOi1hOS6p+S5n+iDveWujOaVtOWxleekuu+8mwogIC8vLyBvcmlnaW4g57y655yB5pe25Y+q6K6w5Y6f5b2i5LiO5pel5pyf77yI5L6L5aaC5LuO55Sf6K+N5pys6KGN55Sf6K+N54K56L+b5p2l77yJ44CCCiAgdm9pZCB0b2dnbGVXb3JkKFN0cmluZyBsZW1tYSwge1dvcmRPcmlnaW4/IG9yaWdpbiwgRGljdEVudHJ5PyBlbnRyeX0pIHsKICAgIGlmIChmYXZXb3JkTWFwLmNvbnRhaW5zS2V5KGxlbW1hKSkgewogICAgICBmYXZXb3JkTWFwLnJlbW92ZShsZW1tYSk7CiAgICB9IGVsc2UgewogICAgICBmYXZXb3JkTWFwW2xlbW1hXSA9IFdvcmRGYXYoCiAgICAgICAgbGVtbWE6IGxlbW1hLAogICAgICAgIHBob25ldGljOiBlbnRyeT8ucGhvbmV0aWMsCiAgICAgICAgcG9zOiBlbnRyeT8ucG9zID8/IGNvbnN0IFtdLAogICAgICAgIGdsb3NzOiBlbnRyeT8udHJhbnNsYXRpb24sCiAgICAgICAgY291bnRhYmlsaXR5OiBlbnRyeT8uY291bnRhYmlsaXR5LAogICAgICAgIGZvcm1zOiBlbnRyeT8uZm9ybXMgPz8gY29uc3Qge30sCiAgICAgICAgZGVyaXZhdGl2ZXM6IGVudHJ5Py5kZXJpdmF0aXZlcyA/PyBjb25zdCBbXSwKICAgICAgICBhcnRpY2xlSWQ6IG9yaWdpbj8uYXJ0aWNsZUlkLAogICAgICAgIGFydGljbGVUaXRsZTogb3JpZ2luPy5hcnRpY2xlVGl0bGUsCiAgICAgICAgcGFyYTogb3JpZ2luPy5wYXJhLAogICAgICAgIGRhdGU6IF90b2RheSgpLAogICAgICApOwogICAgfQogICAgX3BlcnNpc3RXb3JkcygpOwogICAgbm90aWZ5TGlzdGVuZXJzKCk7CiAgfQoKICB2b2lkIHRvZ2dsZUFydGljbGUoU3RyaW5nIGlkKSB7CiAgICBmYXZBcnRpY2xlcy5jb250YWlucyhpZCkgPyBmYXZBcnRpY2xlcy5yZW1vdmUoaWQpIDogZmF2QXJ0aWNsZXMuYWRkKGlkKTsKICAgIHVuYXdhaXRlZChzdG9yZS5zYXZlQXJ0aWNsZUZhdnMoZmF2QXJ0aWNsZXMudG9MaXN0KCkpKTsKICAgIG5vdGlmeUxpc3RlbmVycygpOwogIH0KCiAgdm9pZCBtYXJrUmVhZChTdHJpbmcgaWQpIHsKICAgIGlmIChyZWFkQXJ0aWNsZXMuYWRkKGlkKSkgewogICAgICB1bmF3YWl0ZWQoc3RvcmUuc2F2ZVJlYWRBcnRpY2xlcyhyZWFkQXJ0aWNsZXMudG9MaXN0KCkpKTsKICAgICAgbm90aWZ5TGlzdGVuZXJzKCk7CiAgICB9CiAgfQoKICAvLyAtLS0tLS0tLS0tIOWPpeWtkOaUtuiXjyAtLS0tLS0tLS0tCgogIC8vLyDmn5DkvY3nva7nmoTlj6XlrZDmmK/lkKblt7LmlLbol4/vvIjpgInlj6Xmk43kvZzmnaHkuIrmmJ/moIfnmoTnirbmgIHmnaXmupDvvInjgIIKICBib29sIGlzU2VudGVuY2VGYXZlZChTdHJpbmcgYXJ0aWNsZUlkLCBpbnQgcGFyYSwgV29yZFJhbmdlIHJhbmdlKSB7CiAgICByZXR1cm4gZmF2U2VudGVuY2VzLmFueSgoZikgPT4KICAgICAgICBmLmFydGljbGVJZCA9PSBhcnRpY2xlSWQgJiYKICAgICAgICBmLnBhcmEgPT0gcGFyYSAmJgogICAgICAgIGYuc3RhcnRXb3JkID09IHJhbmdlLnN0YXJ0ICYmCiAgICAgICAgZi5lbmRXb3JkID09IHJhbmdlLmVuZCk7CiAgfQoKICAvLy8g5pS26JePL+WPlua2iOS4gOWPpe+8muW3suWcqOWQjOS4gOS9jee9ruaUtuiXj+i/h+Wwseenu+mZpO+8jOayoeacieWwseaWsOWinu+8iOaXpeacn+iusOS7iuWkqe+8ieOAggogIC8vLyDov5Tlm57mk43kvZzlkI7ov5nlj6XmmK/lkKblpITkuo7lt7LmlLbol4/nirbmgIHjgIIKICBib29sIHRvZ2dsZVNlbnRlbmNlRmF2KFNlbnRlbmNlRmF2IGZhdikgewogICAgZmluYWwgaWR4ID0gZmF2U2VudGVuY2VzLmluZGV4V2hlcmUoKGYpID0+IGYuc2FtZVNwb3QoZmF2KSk7CiAgICBpZiAoaWR4ID49IDApIHsKICAgICAgZmF2U2VudGVuY2VzLnJlbW92ZUF0KGlkeCk7CiAgICAgIHVuYXdhaXRlZChzdG9yZS5zYXZlU2VudGVuY2VGYXZzKGZhdlNlbnRlbmNlcykpOwogICAgICBub3RpZnlMaXN0ZW5lcnMoKTsKICAgICAgcmV0dXJuIGZhbHNlOwogICAgfQogICAgZmF2U2VudGVuY2VzLmFkZChmYXYpOwogICAgdW5hd2FpdGVkKHN0b3JlLnNhdmVTZW50ZW5jZUZhdnMoZmF2U2VudGVuY2VzKSk7CiAgICBub3RpZnlMaXN0ZW5lcnMoKTsKICAgIHJldHVybiB0cnVlOwogIH0KCiAgLy8vIOWIoOmZpOS4gOadoeWPpeWtkOaUtuiXj++8iOWPpeWtkOaUtuiXj+mhteeUqO+8ieOAggogIHZvaWQgcmVtb3ZlU2VudGVuY2VGYXYoU2VudGVuY2VGYXYgZmF2KSB7CiAgICBmaW5hbCBpZHggPSBmYXZTZW50ZW5jZXMuaW5kZXhXaGVyZSgoZikgPT4gZi5zYW1lU3BvdChmYXYpKTsKICAgIGlmIChpZHggPCAwKSByZXR1cm47CiAgICBmYXZTZW50ZW5jZXMucmVtb3ZlQXQoaWR4KTsKICAgIHVuYXdhaXRlZChzdG9yZS5zYXZlU2VudGVuY2VGYXZzKGZhdlNlbnRlbmNlcykpOwogICAgbm90aWZ5TGlzdGVuZXJzKCk7CiAgfQoKICAvLyAtLS0tLS0tLS0tIOWPpeWtkOWIhuaekCAtLS0tLS0tLS0tCgogIC8vLyDmn6XnvJPlrZjph4znmoTliIbmnpDvvIjkuI3lj5Hor7fmsYLvvInvvJvmsqHmnInov5Tlm54gbnVsbOOAggogIFNlbnRlbmNlQW5hbHlzaXM/IGFuYWx5c2lzRm9yKFN0cmluZyBzZW50ZW5jZSkgewogICAgZmluYWwgaGl0ID0gc2VudGVuY2VBbmFseXNlc1tzZW50ZW5jZUFuYWx5c2lzS2V5KHNlbnRlbmNlKV07CiAgICBmaW5hbCByYXcgPSBoaXQ/WydyYXcnXSBhcyBTdHJpbmc/OwogICAgaWYgKHJhdyA9PSBudWxsIHx8IHJhdy5pc0VtcHR5KSByZXR1cm4gbnVsbDsKICAgIHJldHVybiBwYXJzZVNlbnRlbmNlQW5hbHlzaXMocmF3LAogICAgICAgIGVuZ2luZUlkOiAoaGl0P1snZW5naW5lJ10gYXMgU3RyaW5nPykgPz8gJycpOwogIH0KCiAgLy8vIOWIhuaekOS4gOWPpe+8muWFiOafpee8k+WtmO+8jOe8k+WtmOayoeacieaJjei1sOWPjOW8leaTju+8iOS4u+W8leaTjuWFiOS4iu+8jOWksei0peiHquWKqOWIhwogIC8vLyDlpIfnlKjvvIzkuI7mrrXokL3nv7vor5HlkIzkuIDlpZfmnI3liqHvvInvvJvmiJDlip/lkI7okL3nvJPlrZjvvIzlkIzlj6XkuI3ph43lpI3or7fmsYLjgIIKICAvLy8g5Lik5LiqIEtleSDpg73msqHloavml7bmnI3liqHlsYLmipsgVHJhbnNsYXRpb25FcnJvcu+8jOeVjOmdouaPkOekuuWOu+iuvue9rumhteOAggogIEZ1dHVyZTxTZW50ZW5jZUFuYWx5c2lzPiBhbmFseXplU2VudGVuY2UoU3RyaW5nIHNlbnRlbmNlKSBhc3luYyB7CiAgICBmaW5hbCBjYWNoZWQgPSBhbmFseXNpc0ZvcihzZW50ZW5jZSk7CiAgICBpZiAoY2FjaGVkICE9IG51bGwpIHJldHVybiBjYWNoZWQ7CiAgICBmaW5hbCBvdXRjb21lID0gYXdhaXQgdHJhbnNsYXRpb25TZXJ2aWNlLmFuYWx5emVTZW50ZW5jZSgKICAgICAgc2VudGVuY2U6IHNlbnRlbmNlLAogICAgICBwcmltYXJ5OiBwcmltYXJ5RW5naW5lLAogICAgICBkZWVwc2Vla0tleTogYXBpS2V5LAogICAgICB6aGlwdUtleTogemhpcHVBcGlLZXksCiAgICApOwogICAgc2VudGVuY2VBbmFseXNlc1tzZW50ZW5jZUFuYWx5c2lzS2V5KHNlbnRlbmNlKV0gPSB7CiAgICAgICdyYXcnOiBvdXRjb21lLnRleHQsCiAgICAgICd0cyc6IERhdGVUaW1lLm5vdygpLm1pbGxpc2Vjb25kc1NpbmNlRXBvY2gsCiAgICAgICdlbmdpbmUnOiBvdXRjb21lLmVuZ2luZS5pZCwKICAgIH07CiAgICBhd2FpdCBzdG9yZS5zYXZlU2VudGVuY2VBbmFseXNlcyhzZW50ZW5jZUFuYWx5c2VzKTsKICAgIG5vdGlmeUxpc3RlbmVycygpOwogICAgcmV0dXJuIHBhcnNlU2VudGVuY2VBbmFseXNpcyhvdXRjb21lLnRleHQsIGVuZ2luZUlkOiBvdXRjb21lLmVuZ2luZS5pZCk7CiAgfQoKICAvLy8g5riF56m65Y+l5a2Q5YiG5p6Q57yT5a2Y77yI6K6+572u6aG177yJ44CC6L+U5Zue5riF5o6J55qE5p2h5pWw44CCCiAgRnV0dXJlPGludD4gY2xlYXJTZW50ZW5jZUFuYWx5c2VzKCkgYXN5bmMgewogICAgZmluYWwgbiA9IHNlbnRlbmNlQW5hbHlzZXMubGVuZ3RoOwogICAgc2VudGVuY2VBbmFseXNlcy5jbGVhcigpOwogICAgYXdhaXQgc3RvcmUuc2F2ZVNlbnRlbmNlQW5hbHlzZXMoc2VudGVuY2VBbmFseXNlcyk7CiAgICBub3RpZnlMaXN0ZW5lcnMoKTsKICAgIHJldHVybiBuOwogIH0KCiAgLy8gLS0tLS0tLS0tLSDnlJ/or43lpI3kuaAgLS0tLS0tLS0tLQoKICAvLy8g5LuK5aSp5Yiw5pyf55qE5pS26JeP6K+N77yI5paw5pS26JeP5peg6K6w5b2V5Lmf566X5Yiw5pyf77yJ77yM5oyJ5pS26JeP5pel5pyf5YCS5bqP44CCCiAgTGlzdDxXb3JkRmF2PiBkdWVSZXZpZXdXb3JkcygpIHsKICAgIGZpbmFsIHRvZGF5ID0gX3RvZGF5KCk7CiAgICByZXR1cm4gZmF2V29yZExpc3QKICAgICAgICAud2hlcmUoKHcpID0+IHJldmlld0lzRHVlKHJldmlld1JlY29yZHNbdy5sZW1tYV0sIHRvZGF5KSkKICAgICAgICAudG9MaXN0KCk7CiAgfQoKICBpbnQgZ2V0IGR1ZVJldmlld0NvdW50ID0+IGR1ZVJldmlld1dvcmRzKCkubGVuZ3RoOwoKICAvLy8g57uZ5LiA5Liq6K+N6K+E5qGj77yIMCDkuI3orqTor4YgLyAxIOaooeeziiAvIDIg6K6k6K+G77yJ77yM5o6S5pyf6KeE5YiZ6KeBIHJldmlldy5kYXJ044CCCiAgdm9pZCBncmFkZVdvcmQoU3RyaW5nIGxlbW1hLCBpbnQgZ3JhZGUpIHsKICAgIHJldmlld1JlY29yZHNbbGVtbWFdID0KICAgICAgICBhcHBseVJldmlld0dyYWRlKHJldmlld1JlY29yZHNbbGVtbWFdLCBncmFkZSwgX3RvZGF5KCkpOwogICAgdW5hd2FpdGVkKHN0b3JlLnNhdmVSZXZpZXdSZWNvcmRzKHJldmlld1JlY29yZHMpKTsKICAgIG5vdGlmeUxpc3RlbmVycygpOwogIH0KCiAgLy8gLS0tLS0tLS0tLSDpmIXor7vnu5/orqEgLS0tLS0tLS0tLQoKICAvLy8g5b6A5LuK5aSp6LSm5LiK6K6wIFtzZWNvbmRzXSDnp5LpmIXor7vml7bplb/vvIjpmIXor7vpobXorqHml7blmajosIPnlKjvvInjgIIKICB2b2lkIGFkZFJlYWRpbmdTZWNvbmRzKGludCBzZWNvbmRzKSB7CiAgICBpZiAoc2Vjb25kcyA8PSAwKSByZXR1cm47CiAgICBmaW5hbCB1cGRhdGVkID0gc3RhdHMuYWRkUmVhZGluZ1NlY29uZHMocmVhZGluZ0xvZywgX3RvZGF5KCksIHNlY29uZHMpOwogICAgcmVhZGluZ0xvZwogICAgICAuLmNsZWFyKCkKICAgICAgLi5hZGRBbGwodXBkYXRlZCk7CiAgICB1bmF3YWl0ZWQoc3RvcmUuc2F2ZVJlYWRpbmdMb2cocmVhZGluZ0xvZykpOwogICAgbm90aWZ5TGlzdGVuZXJzKCk7CiAgfQoKICBpbnQgZ2V0IHRvZGF5UmVhZGluZ01pbnV0ZXMgPT4KICAgICAgc3RhdHMuc2Vjb25kc1RvTWludXRlcyhzdGF0cy5yZWFkaW5nU2Vjb25kc09uKHJlYWRpbmdMb2csIF90b2RheSgpKSk7CgogIGludCBnZXQgd2Vla1JlYWRpbmdNaW51dGVzID0+IHN0YXRzLnNlY29uZHNUb01pbnV0ZXMoCiAgICAgIHN0YXRzLnJlYWRpbmdTZWNvbmRzVGhpc1dlZWsocmVhZGluZ0xvZywgRGF0ZVRpbWUubm93KCkpKTsKCiAgaW50IGdldCByZWFkaW5nU3RyZWFrRGF5cyA9PgogICAgICBzdGF0cy5yZWFkaW5nU3RyZWFrRGF5cyhyZWFkaW5nTG9nLCBEYXRlVGltZS5ub3coKSk7CgogIFN0cmluZz8gdHJhbnNsYXRpb25Gb3IoU3RyaW5nIGFydGljbGVJZCwgaW50IHBhcmEpIHsKICAgIGZpbmFsIGhpdCA9IHRyYW5zbGF0aW9uc1t0cmFuc2xhdGlvbktleShhcnRpY2xlSWQsIHBhcmEpXTsKICAgIGZpbmFsIHRleHQgPSBoaXQ/Wyd0ZXh0J10gYXMgU3RyaW5nPzsKICAgIHJldHVybiAodGV4dCA9PSBudWxsIHx8IHRleHQuaXNFbXB0eSkgPyBudWxsIDogdGV4dDsKICB9CgogIC8vLyDmn5DmrrXnvJPlrZjor5Hmloflrp7pmYXnlKjnmoTlvJXmk47lsZXnpLrlkI3vvIjnlYzpnaLop5LokL3lsI/lrZfmoIfms6jnlKjvvInjgIIKICAvLy8g6ICB57yT5a2Y77yITTMg5pe25pyf77yJ5rKh5pyJIGVuZ2luZSDlrZfmrrXvvIzov5Tlm54gbnVsbO+8jOeVjOmdouWwseS4jeagh+azqO+8jOS4jee8lumAoOOAggogIFN0cmluZz8gdHJhbnNsYXRpb25FbmdpbmVMYWJlbEZvcihTdHJpbmcgYXJ0aWNsZUlkLCBpbnQgcGFyYSkgewogICAgZmluYWwgaGl0ID0gdHJhbnNsYXRpb25zW3RyYW5zbGF0aW9uS2V5KGFydGljbGVJZCwgcGFyYSldOwogICAgZmluYWwgaWQgPSBoaXQ/WydlbmdpbmUnXSBhcyBTdHJpbmc/OwogICAgaWYgKGlkID09IG51bGwpIHJldHVybiBudWxsOwogICAgcmV0dXJuIFRyYW5zbGF0aW9uRW5naW5lLmZyb21JZChpZCkubGFiZWw7CiAgfQoKICAvLy8g57+75LiA5q6177ya5YWI5p+l57yT5a2Y77yM57yT5a2Y5rKh5pyJ5omN6LWw5Y+M5byV5pOO5pyN5Yqh77yI5Li75byV5pOO5YWI57+777yM5aSx6LSl6Ieq5YqoCiAgLy8vIOWIh+Wkh+eUqOW8leaTju+8ie+8m+aIkOWKn+WQjuWGmeWFpee8k+WtmOW5tuaMgeS5heWMlu+8jOe8k+WtmOmHjOWQjOaXtuiusOS4i+WunumZheeUqOeahOW8leaTjuOAggogIC8vLyDnvJPlrZjplK7kuI3luKblvJXmk47nu7TluqbvvJrlkIzkuIDmrrXlj6rlrZjkuIDku73or5HmlofvvIzosIHnv7vnmoTorrDlnKjlgLzph4zigJTigJQKICAvLy8g5Lik5a626K+R5paH6LSo6YeP5beu5byC5LiN5aSn77yM5LiN5YC85b6X5Li65o2i5byV5pOO5YaN6Iqx5LiA5qyh6ZKx6YeN57+744CCCiAgLy8vIOS4pOS4qiBLZXkg6YO95rKh5aGr5pe25pyN5Yqh5bGC5oqbIFRyYW5zbGF0aW9uRXJyb3LvvIznlLHnlYzpnaLmj5DnpLrljrvorr7nva7pobXjgIIKICBGdXR1cmU8U3RyaW5nPiB0cmFuc2xhdGVQYXJhZ3JhcGgoCiAgICAgIFN0cmluZyBhcnRpY2xlSWQsIGludCBwYXJhLCBTdHJpbmcgdGV4dCkgYXN5bmMgewogICAgZmluYWwgY2FjaGVkID0gdHJhbnNsYXRpb25Gb3IoYXJ0aWNsZUlkLCBwYXJhKTsKICAgIGlmIChjYWNoZWQgIT0gbnVsbCkgcmV0dXJuIGNhY2hlZDsKICAgIGZpbmFsIG91dGNvbWUgPSBhd2FpdCB0cmFuc2xhdGlvblNlcnZpY2UudHJhbnNsYXRlKAogICAgICBwYXJhZ3JhcGg6IHRleHQsCiAgICAgIHByaW1hcnk6IHByaW1hcnlFbmdpbmUsCiAgICAgIGRlZXBzZWVrS2V5OiBhcGlLZXksCiAgICAgIHpoaXB1S2V5OiB6aGlwdUFwaUtleSwKICAgICk7CiAgICB0cmFuc2xhdGlvbnNbdHJhbnNsYXRpb25LZXkoYXJ0aWNsZUlkLCBwYXJhKV0gPSB7CiAgICAgICd0ZXh0Jzogb3V0Y29tZS50ZXh0LAogICAgICAndHMnOiBEYXRlVGltZS5ub3coKS5taWxsaXNlY29uZHNTaW5jZUVwb2NoLAogICAgICAnZW5naW5lJzogb3V0Y29tZS5lbmdpbmUuaWQsCiAgICB9OwogICAgYXdhaXQgc3RvcmUuc2F2ZVRyYW5zbGF0aW9ucyh0cmFuc2xhdGlvbnMpOwogICAgbm90aWZ5TGlzdGVuZXJzKCk7CiAgICByZXR1cm4gb3V0Y29tZS50ZXh0OwogIH0KCiAgLy8vIOa4heepuuivkeaWh+e8k+WtmO+8iOiuvue9rumhte+8ieOAgui/lOWbnua4heaOieeahOadoeaVsOOAggogIEZ1dHVyZTxpbnQ+IGNsZWFyVHJhbnNsYXRpb25zKCkgYXN5bmMgewogICAgZmluYWwgbiA9IHRyYW5zbGF0aW9ucy5sZW5ndGg7CiAgICB0cmFuc2xhdGlvbnMuY2xlYXIoKTsKICAgIGF3YWl0IHN0b3JlLmNsZWFyVHJhbnNsYXRpb25zKCk7CiAgICBub3RpZnlMaXN0ZW5lcnMoKTsKICAgIHJldHVybiBuOwogIH0KCiAgRnV0dXJlPHZvaWQ+IHNldEZlZWRVcmwoU3RyaW5nIHVybCkgYXN5bmMgewogICAgZmVlZFVybCA9IHVybC50cmltKCk7CiAgICBhd2FpdCBzdG9yZS5zYXZlRmVlZFVybChmZWVkVXJsKTsKICAgIG5vdGlmeUxpc3RlbmVycygpOwogIH0KCiAgLy8vIOWQr+WKqOaXtuiwg+eUqO+8muaKiuS4iuasoee8k+WtmOeahOi/nOeoi+avj+aXpeaVsOaNruWFiOmhtuS4iu+8iOS4jeetiee9kee7nO+8ie+8jAogIC8vLyDku4rlpKnnmoTmlbDmja7mmK/lkKbopoHogZTnvZHooaXmi4nnlLEgY2hlY2tEYWlseUZlZWQg5o6l552A5Yik5pat44CCCiAgLy8vIOi/lOWbnuaYr+WQpueUqOS4iuS6hue8k+WtmOOAggogIEZ1dHVyZTxib29sPiBhcHBseUNhY2hlZEZlZWQoRGF0YVNlcnZpY2UgZGF0YSkgYXN5bmMgewogICAgZmluYWwgcmF3ID0gYXdhaXQgc3RvcmUubG9hZEZlZWRDYWNoZVJhdygpOwogICAgaWYgKHJhdyA9PSBudWxsKSByZXR1cm4gZmFsc2U7CiAgICBmaW5hbCBmZWVkID0gcGFyc2VEYWlseUZlZWQocmF3KTsKICAgIGlmIChmZWVkID09IG51bGwpIHJldHVybiBmYWxzZTsKICAgIGRhdGEuYXJ0aWNsZXMgPSBmZWVkLmFydGljbGVzOwogICAgZmVlZFNvdXJjZSA9ICdyZW1vdGUnOwogICAgZmVlZExvYWRlZERhdGUgPSBmZWVkLmRhdGUgPz8gc3RvcmUuZmVlZEZldGNoZWREYXRlOwogICAgbWVyZ2VJbnRvTGlicmFyeShmZWVkLmFydGljbGVzKTsKICAgIHJldHVybiB0cnVlOwogIH0KCiAgLy8vIOaJk+W8gCBBcHAg6KGl5ouJ77ya5LuK5aSp6L+Y5rKh5oiQ5Yqf5ouJ6L+H44CB5oiW5omL5Yqo5by65Yi25Yi35paw5pe25omN6IGU572R44CCCiAgLy8vIOaIkOWKnyDihpIg5o2i5LiK5paw5paH56ug5bm26JC957yT5a2Y77yb5aSx6LSlIOKGkiDkv53mjIHnjrDnirbvvIjnvJPlrZjmiJblhoXnva7moLfkvovvvInvvIwKICAvLy8g5Y+q5pu05paw54q25oCB5paH5qGI77yM57ud5LiN5riF56m65YiX6KGo44CC5ZCO5Y+w5a6a5pe25LiN5Y+v6Z2g77yISHlwZXJPUyDmnYDlkI7lj7DvvInvvIwKICAvLy8g5pys5pa55rOV5piv5q+P5pel5pu05paw55qE5ZSv5LiA5L+d6K+B6Lev5b6E77yM5omA5LulIEhvbWVQYWdlIOaJk+W8gOaXtuWwseS8muinpuWPkeS4gOasoeOAggogIEZ1dHVyZTx2b2lkPiBjaGVja0RhaWx5RmVlZChEYXRhU2VydmljZSBkYXRhLCB7Ym9vbCBmb3JjZSA9IGZhbHNlfSkgYXN5bmMgewogICAgaWYgKGZlZWRDaGVja2luZykgcmV0dXJuOwogICAgZmluYWwgdG9kYXkgPSBmZWVkVG9kYXlTdHJpbmcoKTsKICAgIGlmICghZm9yY2UgJiYKICAgICAgICAhZmVlZE5lZWRzRmV0Y2gobGFzdEZldGNoZWREYXRlOiBzdG9yZS5mZWVkRmV0Y2hlZERhdGUsIHRvZGF5OiB0b2RheSkgJiYKICAgICAgICBmZWVkU291cmNlID09ICdyZW1vdGUnKSB7CiAgICAgIHJldHVybjsgLy8g5LuK5aSp5bey57uP5ouJ5Yiw5bm25LiU5q2j5Zyo55SoCiAgICB9CiAgICBpZiAoZmVlZFVybC5pc0VtcHR5KSB7CiAgICAgIGZlZWRNZXNzYWdlID0gJ+acquiuvue9ruavj+aXpeaVsOaNrua6kO+8jOW9k+WJjeaYvuekuuWGhee9ruagt+S+i++8iOWIsOOAjOaIkeeahOOAjemHjOWhq+avj+aXpSBKU09OIOWcsOWdgOWQju+8jOaJk+W8gCBBcHAg5Lya6Ieq5Yqo6KGl5ouJ77yJJzsKICAgICAgbm90aWZ5TGlzdGVuZXJzKCk7CiAgICAgIHJldHVybjsKICAgIH0KICAgIGZlZWRDaGVja2luZyA9IHRydWU7CiAgICBub3RpZnlMaXN0ZW5lcnMoKTsKICAgIHRyeSB7CiAgICAgIGZpbmFsIHJhdyA9IGF3YWl0IGZlZWRGZXRjaGVyLmZldGNoKFVyaS5wYXJzZShmZWVkVXJsKSk7CiAgICAgIGZpbmFsIGZlZWQgPSBwYXJzZURhaWx5RmVlZChyYXcpOwogICAgICBpZiAoZmVlZCA9PSBudWxsKSB0aHJvdyBGZWVkRXJyb3IoJ+avj+aXpeaVsOaNrua6kOWGheWuueagvOW8j+S4jeWvuScpOwogICAgICBhd2FpdCBzdG9yZS5zYXZlRmVlZENhY2hlUmF3KHJhdyk7CiAgICAgIGF3YWl0IHN0b3JlLnNhdmVGZWVkRmV0Y2hlZERhdGUodG9kYXkpOwogICAgICBkYXRhLmFydGljbGVzID0gZmVlZC5hcnRpY2xlczsKICAgICAgZmVlZFNvdXJjZSA9ICdyZW1vdGUnOwogICAgICBmZWVkTG9hZGVkRGF0ZSA9IGZlZWQuZGF0ZSA/PyB0b2RheTsKICAgICAgLy8g5paw5paH56ug6L+95Yqg6L+b5paH56ug5bqT6ZW/5pyf5L+d55WZ77yI5Yik6YeN5ZyoIG1lcmdlIOmHjOWBmu+8ie+8jOS7iuaXpemhteaNouaWsAogICAgICAvLyDkuI3lvbHlk43lupPlkozmlLbol4/jgIIKICAgICAgbWVyZ2VJbnRvTGlicmFyeShmZWVkLmFydGljbGVzKTsKICAgICAgZmVlZE1lc3NhZ2UgPSAn5LuK5pel5paH56ug5bey5pu05paw77yM5YWxICR7ZmVlZC5hcnRpY2xlcy5sZW5ndGh9IOevhyc7CiAgICB9IGNhdGNoIChlKSB7CiAgICAgIGZlZWRNZXNzYWdlID0KICAgICAgICAgIGZlZWRTb3VyY2UgPT0gJ3JlbW90ZScgPyAn5Yi35paw5aSx6LSl77yM5q2j5Zyo5pi+56S65LiK5qyh5ouJ5Yiw55qE5paH56ugJyA6ICfliLfmlrDlpLHotKXvvIzmraPlnKjmmL7npLrlhoXnva7moLfkvosnOwogICAgfSBmaW5hbGx5IHsKICAgICAgZmVlZENoZWNraW5nID0gZmFsc2U7CiAgICAgIG5vdGlmeUxpc3RlbmVycygpOwogICAgfQogIH0KfQo=
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import 'feed.dart';
+import 'models.dart';
+import 'review.dart';
+import 'sentence.dart';
+import 'services.dart';
+import 'stats.dart' as stats;
+import 'store.dart';
+import 'translation.dart';
+
+/// 全局状态（M3 起持久化：收藏、已读、设置、译文缓存杀 App 重开还在）。
+///
+/// 持久化策略：每次改动后把相关集合整份写回本地 JSON 文件（见 store.dart），
+/// 数据量小（收藏与译文缓存各不超过几百条），写回成本可忽略。
+/// 翻译走双引擎（DeepSeek 主 / 智谱 GLM 备，可在设置页换主）：Key 存手机
+/// 本地，主引擎失败自动切备用，译文按文章+段落缓存，同一段不重复请求。
+/// 每日文章：启动先用上次缓存的远程数据顶着，打开 App 后按日期补拉今天的
+///（feed.dart / checkDailyFeed），拉不到就退回缓存或内置样例，绝不白屏。
+class AppState extends ChangeNotifier {
+  final AppStore store;
+  final DeepSeekClient translator;
+  final ZhipuClient zhipuTranslator;
+  final FeedFetcher feedFetcher;
+
+  AppState({
+    required this.store,
+    DeepSeekClient? translator,
+    ZhipuClient? zhipuTranslator,
+    FeedFetcher? feedFetcher,
+  })  : translator = translator ?? DeepSeekClient(),
+        zhipuTranslator = zhipuTranslator ?? ZhipuClient(),
+        feedFetcher = feedFetcher ?? FeedFetcher();
+
+  /// 双引擎翻译服务（主翻不动自动切备用），懒构造，等两个客户端都就位。
+  late final TranslationService translationService = TranslationService(
+    deepseek: translator,
+    zhipu: zhipuTranslator,
+  );
+
+  bool ready = false;
+
+  /// 阅读字号档位：0 小 / 1 中 / 2 大
+  int fontTier = 1;
+  bool darkMode = false;
+
+  /// DeepSeek API Key（手机本地，设置页填写）。
+  String apiKey = '';
+
+  /// 智谱 GLM API Key（备用引擎，手机本地，设置页填写）。
+  String zhipuApiKey = '';
+
+  /// 主引擎（默认 DeepSeek）；主引擎失败自动切另一个，见 translation.dart。
+  TranslationEngine primaryEngine = TranslationEngine.deepseek;
+
+  /// 任一引擎填了 Key 就能翻译（主没填会直接用备用的）。
+  bool get hasAnyTranslationKey => apiKey.isNotEmpty || zhipuApiKey.isNotEmpty;
+
+  /// 每日文章源地址（手机本地，设置页填写；空 = 只用内置样例）。
+  String feedUrl = '';
+
+  /// 当前文章列表的来源：builtin（内置样例）/ remote（远程每日 JSON）。
+  String feedSource = 'builtin';
+
+  /// 当前远程数据的日期（源 JSON 里写的 date，没有则用拉取日）。
+  String feedLoadedDate = '';
+
+  /// 刷新状态文案（今日页与设置页展示）：最近一次补拉的结果说明。
+  String feedMessage = '';
+
+  /// 正在补拉中（防重复触发）。
+  bool feedChecking = false;
+
+  /// 单词收藏：key = 原形；另存出处与日期（生词本展示用）。
+  final Map<String, WordFav> favWordMap = {};
+  Set<String> get favWords => favWordMap.keys.toSet();
+
+  /// 按收藏日期倒序的单词收藏（生词本列表用）。
+  List<WordFav> get favWordList {
+    final list = favWordMap.values.toList();
+    list.sort((a, b) => b.date.compareTo(a.date));
+    return list;
+  }
+
+  final Set<String> favArticles = {}; // 存文章 id
+  final Set<String> readArticles = {};
+
+  /// 句子收藏（独立模块，与文章收藏/生词本分开存、分开展示）。
+  final List<SentenceFav> favSentences = [];
+
+  /// 按收藏日期倒序的句子收藏（句子收藏页用；同日保持收藏先后）。
+  List<SentenceFav> get favSentenceList {
+    final list = [...favSentences];
+    list.sort((a, b) => b.date.compareTo(a.date));
+    return list;
+  }
+
+  /// 句子分析缓存：key = sentenceAnalysisKey(句子原文)，
+  /// value = {raw, ts, engine}。同句只分析一次、不重复花钱。
+  final Map<String, Map<String, dynamic>> sentenceAnalyses = {};
+
+  /// 生词复习状态：lemma -> 复习记录（排期见 review.dart）。
+  /// 只对已收藏的词有意义；新收藏的词无记录 = 立即到期，自动入队。
+  final Map<String, ReviewRecord> reviewRecords = {};
+
+  /// 阅读时长账：yyyy-MM-dd -> 秒（统计见 stats.dart）。
+  final Map<String, int> readingLog = {};
+
+  /// 文章库：全部累积文章（每日刷新只追加不替换，判重见 feed.dart），
+  /// 整份存盘长期保留。收藏页、生词本出处、文章库页都从这里找文章，
+  /// 所以旧收藏不会再因为「今日列表换新」而找不到原文。
+  List<Article> library = [];
+
+  /// 懒补拉封面缓存：articleId -> 封面 URL（空串 = 补拉过没拿到）。
+  final Map<String, String> coverCache = {};
+  final Set<String> _coverFetching = {};
+
+  /// 按 id 找文章：先查文章库（长期保留），库里没有返回 null。
+  Article? articleById(String id) {
+    for (final a in library) {
+      if (a.id == id) return a;
+    }
+    return null;
+  }
+
+  /// 把一批文章累积合并进文章库并存盘（今日页的文章也走这里进库）。
+  void mergeIntoLibrary(List<Article> incoming) {
+    if (incoming.isEmpty) return;
+    final merged = mergeArticlesIntoLibrary(library, incoming);
+    if (merged.length != library.length || !identical(merged, library)) {
+      library = merged;
+      unawaited(store.saveLibrary(library));
+      notifyListeners();
+    }
+  }
+
+  /// 某篇文章实际可用的封面 URL：数据自带优先，其次懒补拉缓存；
+  /// 都没有返回空字符串（展示侧用占位图）。
+  String coverFor(Article a) {
+    if (a.cover.isNotEmpty) return a.cover;
+    return coverCache[a.id] ?? '';
+  }
+
+  /// 懒补拉封面：文章数据里没封面时，按原文链接抓一次页面提取 og:image，
+  /// 结果（拿到或没拿到）都缓存下来，同一篇不重复抓。展示侧在文章
+  /// 出现在列表时调用；失败不抛错，coverFor 仍为空，界面用占位图。
+  Future<void> ensureCover(Article a) async {
+    if (a.cover.isNotEmpty) return;
+    if (coverCache.containsKey(a.id)) return;
+    if (!_coverFetching.add(a.id)) return;
+    try {
+      var found = '';
+      if (a.url.isNotEmpty) {
+        try {
+          final html = await feedFetcher.fetch(Uri.parse(a.url));
+          found = extractCoverFromHtml(html, a.url);
+        } catch (_) {
+          found = ''; // 抓不到就当没封面，占位图顶上，不打扰阅读。
+        }
+      }
+      coverCache[a.id] = found;
+      await store.saveCoverCache(coverCache);
+      // 补到的封面回写进文章库记录，换设备/重装之外的后续展示直接命中。
+      if (found.isNotEmpty) {
+        final idx = library.indexWhere((x) => x.id == a.id);
+        if (idx >= 0 && library[idx].cover.isEmpty) {
+          library = [...library];
+          library[idx] = library[idx].copyWith(cover: found);
+          unawaited(store.saveLibrary(library));
+        }
+      }
+      notifyListeners();
+    } finally {
+      _coverFetching.remove(a.id);
+    }
+  }
+
+  /// 译文缓存：key = translationKey(articleId, para)，value = {text, ts}。
+  final Map<String, Map<String, dynamic>> translations = {};
+
+  double get readerFontSize => const [16.0, 18.5, 21.0][fontTier];
+
+  String _today() {
+    final n = DateTime.now();
+    final m = n.month.toString().padLeft(2, '0');
+    final d = n.day.toString().padLeft(2, '0');
+    return '${n.year}-$m-$d';
+  }
+
+  /// 启动时从本地存储恢复全部状态；main() 里在 runApp 之前 await。
+  Future<void> init() async {
+    fontTier = store.fontTier;
+    darkMode = store.darkMode;
+    apiKey = store.apiKey;
+    zhipuApiKey = store.zhipuApiKey;
+    primaryEngine = TranslationEngine.fromId(store.primaryEngineId);
+    feedUrl = store.feedUrl;
+    for (final f in store.loadWordFavs()) {
+      favWordMap[f.lemma] = f;
+    }
+    favArticles.addAll(store.articleFavs);
+    readArticles.addAll(store.readArticles);
+    translations.addAll(store.loadTranslations());
+    library = store.loadLibrary();
+    coverCache.addAll(store.loadCoverCache());
+    favSentences.addAll(store.loadSentenceFavs());
+    sentenceAnalyses.addAll(store.loadSentenceAnalyses());
+    reviewRecords.addAll(store.loadReviewRecords());
+    readingLog.addAll(store.loadReadingLog());
+    ready = true;
+    notifyListeners();
+  }
+
+  void _persistWords() {
+    unawaited(store.saveWordFavs(favWordList));
+  }
+
+  void cycleFontTier() {
+    fontTier = (fontTier + 1) % 3;
+    unawaited(store.saveFontTier(fontTier));
+    notifyListeners();
+  }
+
+  void setFontTier(int t) {
+    fontTier = t;
+    unawaited(store.saveFontTier(fontTier));
+    notifyListeners();
+  }
+
+  void toggleDark() {
+    darkMode = !darkMode;
+    unawaited(store.saveDarkMode(darkMode));
+    notifyListeners();
+  }
+
+  Future<void> setApiKey(String key) async {
+    apiKey = key.trim();
+    await store.saveApiKey(apiKey);
+    notifyListeners();
+  }
+
+  Future<void> setZhipuApiKey(String key) async {
+    zhipuApiKey = key.trim();
+    await store.saveZhipuApiKey(zhipuApiKey);
+    notifyListeners();
+  }
+
+  Future<void> setPrimaryEngine(TranslationEngine engine) async {
+    primaryEngine = engine;
+    await store.savePrimaryEngineId(engine.id);
+    notifyListeners();
+  }
+
+  /// 收藏/取消单词。收藏时把词条全字段（音标/词性/释义/可数性/词形/衍生词）
+  /// 从 [entry] 快照进记录，生词本不依赖词典资产也能完整展示；
+  /// origin 缺省时只记原形与日期（例如从生词本衍生词点进来）。
+  void toggleWord(String lemma, {WordOrigin? origin, DictEntry? entry}) {
+    if (favWordMap.containsKey(lemma)) {
+      favWordMap.remove(lemma);
+    } else {
+      favWordMap[lemma] = WordFav(
+        lemma: lemma,
+        phonetic: entry?.phonetic,
+        pos: entry?.pos ?? const [],
+        gloss: entry?.translation,
+        countability: entry?.countability,
+        forms: entry?.forms ?? const {},
+        derivatives: entry?.derivatives ?? const [],
+        articleId: origin?.articleId,
+        articleTitle: origin?.articleTitle,
+        para: origin?.para,
+        date: _today(),
+      );
+    }
+    _persistWords();
+    notifyListeners();
+  }
+
+  void toggleArticle(String id) {
+    favArticles.contains(id) ? favArticles.remove(id) : favArticles.add(id);
+    unawaited(store.saveArticleFavs(favArticles.toList()));
+    notifyListeners();
+  }
+
+  void markRead(String id) {
+    if (readArticles.add(id)) {
+      unawaited(store.saveReadArticles(readArticles.toList()));
+      notifyListeners();
+    }
+  }
+
+  // ---------- 句子收藏 ----------
+
+  /// 某位置的句子是否已收藏（选句操作条上星标的状态来源）。
+  bool isSentenceFaved(String articleId, int para, WordRange range) {
+    return favSentences.any((f) =>
+        f.articleId == articleId &&
+        f.para == para &&
+        f.startWord == range.start &&
+        f.endWord == range.end);
+  }
+
+  /// 收藏/取消一句：已在同一位置收藏过就移除，没有就新增（日期记今天）。
+  /// 返回操作后这句是否处于已收藏状态。
+  bool toggleSentenceFav(SentenceFav fav) {
+    final idx = favSentences.indexWhere((f) => f.sameSpot(fav));
+    if (idx >= 0) {
+      favSentences.removeAt(idx);
+      unawaited(store.saveSentenceFavs(favSentences));
+      notifyListeners();
+      return false;
+    }
+    favSentences.add(fav);
+    unawaited(store.saveSentenceFavs(favSentences));
+    notifyListeners();
+    return true;
+  }
+
+  /// 删除一条句子收藏（句子收藏页用）。
+  void removeSentenceFav(SentenceFav fav) {
+    final idx = favSentences.indexWhere((f) => f.sameSpot(fav));
+    if (idx < 0) return;
+    favSentences.removeAt(idx);
+    unawaited(store.saveSentenceFavs(favSentences));
+    notifyListeners();
+  }
+
+  // ---------- 句子分析 ----------
+
+  /// 查缓存里的分析（不发请求）；没有返回 null。
+  SentenceAnalysis? analysisFor(String sentence) {
+    final hit = sentenceAnalyses[sentenceAnalysisKey(sentence)];
+    final raw = hit?['raw'] as String?;
+    if (raw == null || raw.isEmpty) return null;
+    return parseSentenceAnalysis(raw,
+        engineId: (hit?['engine'] as String?) ?? '');
+  }
+
+  /// 分析一句：先查缓存，缓存没有才走双引擎（主引擎先上，失败自动切
+  /// 备用，与段落翻译同一套服务）；成功后落缓存，同句不重复请求。
+  /// 两个 Key 都没填时服务层抛 TranslationError，界面提示去设置页。
+  Future<SentenceAnalysis> analyzeSentence(String sentence) async {
+    final cached = analysisFor(sentence);
+    if (cached != null) return cached;
+    final outcome = await translationService.analyzeSentence(
+      sentence: sentence,
+      primary: primaryEngine,
+      deepseekKey: apiKey,
+      zhipuKey: zhipuApiKey,
+    );
+    sentenceAnalyses[sentenceAnalysisKey(sentence)] = {
+      'raw': outcome.text,
+      'ts': DateTime.now().millisecondsSinceEpoch,
+      'engine': outcome.engine.id,
+    };
+    await store.saveSentenceAnalyses(sentenceAnalyses);
+    notifyListeners();
+    return parseSentenceAnalysis(outcome.text, engineId: outcome.engine.id);
+  }
+
+  /// 清空句子分析缓存（设置页）。返回清掉的条数。
+  Future<int> clearSentenceAnalyses() async {
+    final n = sentenceAnalyses.length;
+    sentenceAnalyses.clear();
+    await store.saveSentenceAnalyses(sentenceAnalyses);
+    notifyListeners();
+    return n;
+  }
+
+  // ---------- 生词复习 ----------
+
+  /// 今天到期的收藏词（新收藏无记录也算到期），按收藏日期倒序。
+  List<WordFav> dueReviewWords() {
+    final today = _today();
+    return favWordList
+        .where((w) => reviewIsDue(reviewRecords[w.lemma], today))
+        .toList();
+  }
+
+  int get dueReviewCount => dueReviewWords().length;
+
+  /// 给一个词评档（0 不认识 / 1 模糊 / 2 认识），排期规则见 review.dart。
+  void gradeWord(String lemma, int grade) {
+    reviewRecords[lemma] =
+        applyReviewGrade(reviewRecords[lemma], grade, _today());
+    unawaited(store.saveReviewRecords(reviewRecords));
+    notifyListeners();
+  }
+
+  // ---------- 阅读统计 ----------
+
+  /// 往今天账上记 [seconds] 秒阅读时长（阅读页计时器调用）。
+  void addReadingSeconds(int seconds) {
+    if (seconds <= 0) return;
+    final updated = stats.addReadingSeconds(readingLog, _today(), seconds);
+    readingLog
+      ..clear()
+      ..addAll(updated);
+    unawaited(store.saveReadingLog(readingLog));
+    notifyListeners();
+  }
+
+  int get todayReadingMinutes =>
+      stats.secondsToMinutes(stats.readingSecondsOn(readingLog, _today()));
+
+  int get weekReadingMinutes => stats.secondsToMinutes(
+      stats.readingSecondsThisWeek(readingLog, DateTime.now()));
+
+  int get readingStreakDays =>
+      stats.readingStreakDays(readingLog, DateTime.now());
+
+  String? translationFor(String articleId, int para) {
+    final hit = translations[translationKey(articleId, para)];
+    final text = hit?['text'] as String?;
+    return (text == null || text.isEmpty) ? null : text;
+  }
+
+  /// 某段缓存译文实际用的引擎展示名（界面角落小字标注用）。
+  /// 老缓存（M3 时期）没有 engine 字段，返回 null，界面就不标注，不编造。
+  String? translationEngineLabelFor(String articleId, int para) {
+    final hit = translations[translationKey(articleId, para)];
+    final id = hit?['engine'] as String?;
+    if (id == null) return null;
+    return TranslationEngine.fromId(id).label;
+  }
+
+  /// 翻一段：先查缓存，缓存没有才走双引擎服务（主引擎先翻，失败自动
+  /// 切备用引擎）；成功后写入缓存并持久化，缓存里同时记下实际用的引擎。
+  /// 缓存键不带引擎维度：同一段只存一份译文，谁翻的记在值里——
+  /// 两家译文质量差异不大，不值得为换引擎再花一次钱重翻。
+  /// 两个 Key 都没填时服务层抛 TranslationError，由界面提示去设置页。
+  Future<String> translateParagraph(
+      String articleId, int para, String text) async {
+    final cached = translationFor(articleId, para);
+    if (cached != null) return cached;
+    final outcome = await translationService.translate(
+      paragraph: text,
+      primary: primaryEngine,
+      deepseekKey: apiKey,
+      zhipuKey: zhipuApiKey,
+    );
+    translations[translationKey(articleId, para)] = {
+      'text': outcome.text,
+      'ts': DateTime.now().millisecondsSinceEpoch,
+      'engine': outcome.engine.id,
+    };
+    await store.saveTranslations(translations);
+    notifyListeners();
+    return outcome.text;
+  }
+
+  /// 清空译文缓存（设置页）。返回清掉的条数。
+  Future<int> clearTranslations() async {
+    final n = translations.length;
+    translations.clear();
+    await store.clearTranslations();
+    notifyListeners();
+    return n;
+  }
+
+  Future<void> setFeedUrl(String url) async {
+    feedUrl = url.trim();
+    await store.saveFeedUrl(feedUrl);
+    notifyListeners();
+  }
+
+  /// 启动时调用：把上次缓存的远程每日数据先顶上（不等网络），
+  /// 今天的数据是否要联网补拉由 checkDailyFeed 接着判断。
+  /// 返回是否用上了缓存。
+  Future<bool> applyCachedFeed(DataService data) async {
+    final raw = await store.loadFeedCacheRaw();
+    if (raw == null) return false;
+    final feed = parseDailyFeed(raw);
+    if (feed == null) return false;
+    data.articles = feed.articles;
+    feedSource = 'remote';
+    feedLoadedDate = feed.date ?? store.feedFetchedDate;
+    mergeIntoLibrary(feed.articles);
+    return true;
+  }
+
+  /// 打开 App 补拉：今天还没成功拉过、或手动强制刷新时才联网。
+  /// 成功 → 换上新文章并落缓存；失败 → 保持现状（缓存或内置样例），
+  /// 只更新状态文案，绝不清空列表。后台定时不可靠（HyperOS 杀后台），
+  /// 本方法是每日更新的唯一保证路径，所以 HomePage 打开时就会触发一次。
+  Future<void> checkDailyFeed(DataService data, {bool force = false}) async {
+    if (feedChecking) return;
+    final today = feedTodayString();
+    if (!force &&
+        !feedNeedsFetch(lastFetchedDate: store.feedFetchedDate, today: today) &&
+        feedSource == 'remote') {
+      return; // 今天已经拉到并且正在用
+    }
+    if (feedUrl.isEmpty) {
+      feedMessage = '未设置每日数据源，当前显示内置样例（到「我的」里填每日 JSON 地址后，打开 App 会自动补拉）';
+      notifyListeners();
+      return;
+    }
+    feedChecking = true;
+    notifyListeners();
+    try {
+      final raw = await feedFetcher.fetch(Uri.parse(feedUrl));
+      final feed = parseDailyFeed(raw);
+      if (feed == null) throw FeedError('每日数据源内容格式不对');
+      await store.saveFeedCacheRaw(raw);
+      await store.saveFeedFetchedDate(today);
+      data.articles = feed.articles;
+      feedSource = 'remote';
+      feedLoadedDate = feed.date ?? today;
+      // 新文章追加进文章库长期保留（判重在 merge 里做），今日页换新
+      // 不影响库和收藏。
+      mergeIntoLibrary(feed.articles);
+      feedMessage = '今日文章已更新，共 ${feed.articles.length} 篇';
+    } catch (e) {
+      feedMessage =
+          feedSource == 'remote' ? '刷新失败，正在显示上次拉到的文章' : '刷新失败，正在显示内置样例';
+    } finally {
+      feedChecking = false;
+      notifyListeners();
+    }
+  }
+}

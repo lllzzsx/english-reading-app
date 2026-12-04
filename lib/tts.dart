@@ -1,1 +1,86 @@
-aW1wb3J0ICdwYWNrYWdlOmZsdXR0ZXIvc2VydmljZXMuZGFydCc7CgovLy8g5paH56ug5pyX6K+777ya6LWw5bmz5Y+w6YCa6YGT6LCDIEFuZHJvaWQg57O757ufIFRUU++8iOWOn+eUn+S+p+WcqCBNYWluQWN0aXZpdHkg6YeMCi8vLyDnlKggYW5kcm9pZC5zcGVlY2gudHRzLlRleHRUb1NwZWVjaCDlrp7njrDvvIzpgJrpgZPlkI0gcmVhZGluZ19hcHAvdHRz77yJ44CCCi8vLwovLy8g5Y2P6K6u77yaCi8vLyAtIEZsdXR0ZXIgLT4g5Y6f55Sf77yaJ2lzQXZhaWxhYmxlJyAtPiBib29s77yI5byV5pOO5Y+v55So5LiU6Iux5paH6K+t6Z+z5bCx57uq77yJCi8vLyAgICAgICAgICAgICAgICAgICAgJ3NwZWFrJyB7aWQsIHRleHR9IC0+IGJvb2zvvIjmmK/lkKbmiJDlip/lvIDlj6PvvIkKLy8vICAgICAgICAgICAgICAgICAgICAnc3RvcCcgLT4gbnVsbAovLy8gLSDljp/nlJ8gLT4gRmx1dHRlcu+8midvblV0dGVyYW5jZURvbmUnIHtpZH3vvIjkuIDmrrXor7vlrozvvIznlYzpnaLmja7mraTmjqjov5vkuIvkuIDmrrXvvIkKLy8vCi8vLyBBbmRyb2lkIOeahCBUVFMg5rKh5pyJ55yf5pqC5YGc77ya5pqC5YGcID0gc3RvcO+8jOaBouWkjSA9IOS7juW9k+WJjeautemHjeivu++8jOacrOexu+S4jeWBh+ijheacieaaguWBnOOAggovLy8g5pys5py65rKZ566x5omT5LiN5LqGIEFQS++8jOi/meS4gOWxguWcqOacrOacuuWPquiDveeUqOazqOWFpeWBh+mAmumBk+WNlea1i+WNj+iuru+8jAovLy8g5Y6f55Sf5L6n5LiO55yf5py66KGM5Li6562JIE00IOijheacuumqjO+8iOingSBNM2Qg5oql5ZGK77yJ44CCCmNsYXNzIFR0c1NlcnZpY2UgewogIHN0YXRpYyBjb25zdCBjaGFubmVsTmFtZSA9ICdyZWFkaW5nX2FwcC90dHMnOwoKICBmaW5hbCBNZXRob2RDaGFubmVsIF9jaGFubmVsOwoKICAvLy8g5rWL6K+V5rOo5YWl54K577ya5pu/5o2i6YCa6YGT6LCD55So5a6e546w77yI5pa55rOV5ZCNLCDlj4LmlbDvvIktPiDov5Tlm57lgLzjgIIKICBmaW5hbCBGdXR1cmU8ZHluYW1pYz4gRnVuY3Rpb24oU3RyaW5nIG1ldGhvZCwgZHluYW1pYyBhcmdzKT8gaW52b2tlT3ZlcnJpZGU7CgogIC8vLyDkuIDmrrXmnJfor7vnu5PmnZ/nmoTlm57osIPvvIjnlYzpnaLlsYLorr7nva7vvIznlKjmnaXpgJDmrrXmjqjov5vvvInjgIIKICB2b2lkIEZ1bmN0aW9uKFN0cmluZyB1dHRlcmFuY2VJZCk/IG9uVXR0ZXJhbmNlRG9uZTsKCiAgVHRzU2VydmljZSh7TWV0aG9kQ2hhbm5lbD8gY2hhbm5lbCwgdGhpcy5pbnZva2VPdmVycmlkZX0pCiAgICAgIDogX2NoYW5uZWwgPSBjaGFubmVsID8/IGNvbnN0IE1ldGhvZENoYW5uZWwoY2hhbm5lbE5hbWUpIHsKICAgIGlmIChpbnZva2VPdmVycmlkZSA9PSBudWxsKSB7CiAgICAgIF9jaGFubmVsLnNldE1ldGhvZENhbGxIYW5kbGVyKChjYWxsKSBhc3luYyB7CiAgICAgICAgaWYgKGNhbGwubWV0aG9kID09ICdvblV0dGVyYW5jZURvbmUnKSB7CiAgICAgICAgICBmaW5hbCBhcmdzID0gY2FsbC5hcmd1bWVudHM7CiAgICAgICAgICBpZiAoYXJncyBpcyBNYXApIG9uVXR0ZXJhbmNlRG9uZT8uY2FsbCgnJHthcmdzWydpZCddID8/ICcnfScpOwogICAgICAgIH0KICAgICAgICByZXR1cm4gbnVsbDsKICAgICAgfSk7CiAgICB9CiAgfQoKICBGdXR1cmU8ZHluYW1pYz4gX2ludm9rZShTdHJpbmcgbWV0aG9kLCBbZHluYW1pYyBhcmdzXSkgewogICAgaWYgKGludm9rZU92ZXJyaWRlICE9IG51bGwpIHJldHVybiBpbnZva2VPdmVycmlkZSEobWV0aG9kLCBhcmdzKTsKICAgIHJldHVybiBfY2hhbm5lbC5pbnZva2VNZXRob2QobWV0aG9kLCBhcmdzKTsKICB9CgogIC8vLyDns7vnu58gVFRTIOaYr+WQpuWPr+eUqO+8iOayoeijheW8leaTji/liJ3lp4vljJblpLHotKUv6Iux5paH6K+t6Z+z57y65aSx6YO9566X5LiN5Y+v55So77yJ44CCCiAgLy8vIOmAmumBk+S4jeWtmOWcqO+8iOmdniBBbmRyb2lkIOeOr+Wig++8ieS5n+W9kuS4uuS4jeWPr+eUqO+8jOS4jeaKm+mUmeOAggogIEZ1dHVyZTxib29sPiBpc0F2YWlsYWJsZSgpIGFzeW5jIHsKICAgIHRyeSB7CiAgICAgIGZpbmFsIHIgPSBhd2FpdCBfaW52b2tlKCdpc0F2YWlsYWJsZScpOwogICAgICByZXR1cm4gciA9PSB0cnVlOwogICAgfSBvbiBNaXNzaW5nUGx1Z2luRXhjZXB0aW9uIHsKICAgICAgcmV0dXJuIGZhbHNlOwogICAgfSBvbiBQbGF0Zm9ybUV4Y2VwdGlvbiB7CiAgICAgIHJldHVybiBmYWxzZTsKICAgIH0KICB9CgogIC8vLyDmnJfor7vkuIDmrrXmlofmnKzjgIJbaWRdIOaYr+i/meauteeahOWUr+S4gOagh+ivhu+8jOivu+WujOaXtue7jyBvblV0dGVyYW5jZURvbmUg5Zue5Lyg44CCCiAgLy8vIOaIkOWKn+W8gOWPo+i/lOWbniB0cnVl77yb5byV5pOO5LiN5Y+v55So5oqbIFtUdHNVbmF2YWlsYWJsZV3vvIznlYzpnaLnu5nlj4vlpb3mj5DnpLrjgIIKICBGdXR1cmU8Ym9vbD4gc3BlYWsoU3RyaW5nIGlkLCBTdHJpbmcgdGV4dCkgYXN5bmMgewogICAgdHJ5IHsKICAgICAgZmluYWwgciA9IGF3YWl0IF9pbnZva2UoJ3NwZWFrJywgeydpZCc6IGlkLCAndGV4dCc6IHRleHR9KTsKICAgICAgcmV0dXJuIHIgPT0gdHJ1ZTsKICAgIH0gb24gTWlzc2luZ1BsdWdpbkV4Y2VwdGlvbiB7CiAgICAgIHRocm93IFR0c1VuYXZhaWxhYmxlKCk7CiAgICB9IG9uIFBsYXRmb3JtRXhjZXB0aW9uIGNhdGNoIChlKSB7CiAgICAgIHRocm93IFR0c1VuYXZhaWxhYmxlKGUubWVzc2FnZSk7CiAgICB9CiAgfQoKICBGdXR1cmU8dm9pZD4gc3RvcCgpIGFzeW5jIHsKICAgIHRyeSB7CiAgICAgIGF3YWl0IF9pbnZva2UoJ3N0b3AnKTsKICAgIH0gY2F0Y2ggKF8pIHsKICAgICAgLy8g5YGc5LiN5LiL5p2l5Lmf5LiN5omT5omw55So5oi377yI6aG16Z2i6YO95YWz5LqG6L+Y5oql5LuA5LmI6ZSZ77yJ44CCCiAgICB9CiAgfQp9CgovLy8gVFRTIOS4jeWPr+eUqO+8iOaXoOW8leaTji/liJ3lp4vljJblpLHotKUv6YCa6YGT57y65aSx77yJ44CC55WM6Z2i57uf5LiA5o+Q56S65LiA5Y+l5Lq66K+d44CCCmNsYXNzIFR0c1VuYXZhaWxhYmxlIGltcGxlbWVudHMgRXhjZXB0aW9uIHsKICBmaW5hbCBTdHJpbmc/IGRldGFpbDsKICBUdHNVbmF2YWlsYWJsZShbdGhpcy5kZXRhaWxdKTsKICBTdHJpbmcgZ2V0IG1lc3NhZ2UgPT4gJ+ezu+e7n+acl+ivu+S4jeWPr+eUqO+8iOWPr+iDveayoeijhSBUVFMg5byV5pOO5oiW6Iux5paH6K+t6Z+z77yJ77yM5YWI55yL5paH5a2X54mI5ZCnJzsKICBAb3ZlcnJpZGUKICBTdHJpbmcgdG9TdHJpbmcoKSA9PiBtZXNzYWdlOwp9Cg==
+import 'package:flutter/services.dart';
+
+/// 文章朗读：走平台通道调 Android 系统 TTS（原生侧在 MainActivity 里
+/// 用 android.speech.tts.TextToSpeech 实现，通道名 reading_app/tts）。
+///
+/// 协议：
+/// - Flutter -> 原生：'isAvailable' -> bool（引擎可用且英文语音就绪）
+///                    'speak' {id, text} -> bool（是否成功开口）
+///                    'stop' -> null
+/// - 原生 -> Flutter：'onUtteranceDone' {id}（一段读完，界面据此推进下一段）
+///
+/// Android 的 TTS 没有真暂停：暂停 = stop，恢复 = 从当前段重读，本类不假装有暂停。
+/// 本机沙箱打不了 APK，这一层在本机只能用注入假通道单测协议，
+/// 原生侧与真机行为等 M4 装机验（见 M3d 报告）。
+class TtsService {
+  static const channelName = 'reading_app/tts';
+
+  final MethodChannel _channel;
+
+  /// 测试注入点：替换通道调用实现（方法名, 参数）-> 返回值。
+  final Future<dynamic> Function(String method, dynamic args)? invokeOverride;
+
+  /// 一段朗读结束的回调（界面层设置，用来逐段推进）。
+  void Function(String utteranceId)? onUtteranceDone;
+
+  TtsService({MethodChannel? channel, this.invokeOverride})
+      : _channel = channel ?? const MethodChannel(channelName) {
+    if (invokeOverride == null) {
+      _channel.setMethodCallHandler((call) async {
+        if (call.method == 'onUtteranceDone') {
+          final args = call.arguments;
+          if (args is Map) onUtteranceDone?.call('${args['id'] ?? ''}');
+        }
+        return null;
+      });
+    }
+  }
+
+  Future<dynamic> _invoke(String method, [dynamic args]) {
+    if (invokeOverride != null) return invokeOverride!(method, args);
+    return _channel.invokeMethod(method, args);
+  }
+
+  /// 系统 TTS 是否可用（没装引擎/初始化失败/英文语音缺失都算不可用）。
+  /// 通道不存在（非 Android 环境）也归为不可用，不抛错。
+  Future<bool> isAvailable() async {
+    try {
+      final r = await _invoke('isAvailable');
+      return r == true;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  /// 朗读一段文本。[id] 是这段的唯一标识，读完时经 onUtteranceDone 回传。
+  /// 成功开口返回 true；引擎不可用抛 [TtsUnavailable]，界面给友好提示。
+  Future<bool> speak(String id, String text) async {
+    try {
+      final r = await _invoke('speak', {'id': id, 'text': text});
+      return r == true;
+    } on MissingPluginException {
+      throw TtsUnavailable();
+    } on PlatformException catch (e) {
+      throw TtsUnavailable(e.message);
+    }
+  }
+
+  Future<void> stop() async {
+    try {
+      await _invoke('stop');
+    } catch (_) {
+      // 停不下来也不打扰用户（页面都关了还报什么错）。
+    }
+  }
+}
+
+/// TTS 不可用（无引擎/初始化失败/通道缺失）。界面统一提示一句人话。
+class TtsUnavailable implements Exception {
+  final String? detail;
+  TtsUnavailable([this.detail]);
+  String get message => '系统朗读不可用（可能没装 TTS 引擎或英文语音），先看文字版吧';
+  @override
+  String toString() => message;
+}

@@ -1,1 +1,142 @@
-aW1wb3J0ICdwYWNrYWdlOmVuZ2xpc2hfcmVhZGluZ19hcHAvc3RvcmUuZGFydCc7CmltcG9ydCAncGFja2FnZTplbmdsaXNoX3JlYWRpbmdfYXBwL3RyYW5zbGF0aW9uLmRhcnQnOwppbXBvcnQgJ3BhY2thZ2U6Zmx1dHRlcl90ZXN0L2ZsdXR0ZXJfdGVzdC5kYXJ0JzsKCnZvaWQgbWFpbigpIHsKICBncm91cCgn5Y2V6K+N5pS26JeP57yW6Kej56CBJywgKCkgewogICAgdGVzdCgn5bim5Ye65aSE55qE5LiA5p2h6K6w5b2V6IO95Y6f5qC35Zue5p2lJywgKCkgewogICAgICBmaW5hbCBmYXZzID0gWwogICAgICAgIGNvbnN0IFdvcmRGYXYoCiAgICAgICAgICBsZW1tYTogJ3N0dWR5JywKICAgICAgICAgIGFydGljbGVJZDogJ2ExJywKICAgICAgICAgIGFydGljbGVUaXRsZTogJ1Rlc3QgVGl0bGUnLAogICAgICAgICAgcGFyYTogMywKICAgICAgICAgIGRhdGU6ICcyMDI2LTEyLTA0JywKICAgICAgICApLAogICAgICAgIGNvbnN0IFdvcmRGYXYobGVtbWE6ICdnbycsIGRhdGU6ICcyMDI2LTEyLTA0JyksCiAgICAgIF07CiAgICAgIGZpbmFsIGJhY2sgPSBkZWNvZGVXb3JkRmF2cyhlbmNvZGVXb3JkRmF2cyhmYXZzKSk7CiAgICAgIGV4cGVjdChiYWNrLmxlbmd0aCwgMik7CiAgICAgIGV4cGVjdChiYWNrLmZpcnN0LmxlbW1hLCAnc3R1ZHknKTsKICAgICAgZXhwZWN0KGJhY2suZmlyc3QuYXJ0aWNsZVRpdGxlLCAnVGVzdCBUaXRsZScpOwogICAgICBleHBlY3QoYmFjay5maXJzdC5wYXJhLCAzKTsKICAgICAgZXhwZWN0KGJhY2subGFzdC5hcnRpY2xlSWQsIGlzTnVsbCk7CiAgICB9KTsKCiAgICB0ZXN0KCflnY/mjonnmoQgSlNPTiDkuI3ngrjvvIzov5Tlm57nqbrliJfooagnLCAoKSB7CiAgICAgIGV4cGVjdChkZWNvZGVXb3JkRmF2cygnbm90IGpzb24nKSwgaXNFbXB0eSk7CiAgICAgIGV4cGVjdChkZWNvZGVXb3JkRmF2cygnJyksIGlzRW1wdHkpOwogICAgfSk7CgogICAgdGVzdCgn6K+N5p2h5YWo5a2X5q615b+r54Wn6IO95Y6f5qC35Zue5p2lJywgKCkgewogICAgICBmaW5hbCBmYXZzID0gWwogICAgICAgIGNvbnN0IFdvcmRGYXYoCiAgICAgICAgICBsZW1tYTogJ3N0dWR5JywKICAgICAgICAgIHBob25ldGljOiAny4hzdMqMZGknLAogICAgICAgICAgcG9zOiBbJ24uJywgJ3Z0LiddLAogICAgICAgICAgZ2xvc3M6ICduLiDlrabkuaDvvJvnoJTnqbYnLAogICAgICAgICAgY291bnRhYmlsaXR5OiBudWxsLAogICAgICAgICAgZm9ybXM6IHsncyc6ICdzdHVkaWVzJywgJ3AnOiAnc3R1ZGllZCd9LAogICAgICAgICAgZGVyaXZhdGl2ZXM6IFsnc3R1ZGlvdXMnXSwKICAgICAgICAgIGFydGljbGVJZDogJ2ExJywKICAgICAgICAgIGFydGljbGVUaXRsZTogJ1Rlc3QgVGl0bGUnLAogICAgICAgICAgcGFyYTogMiwKICAgICAgICAgIGRhdGU6ICcyMDI2LTEyLTA0JywKICAgICAgICApLAogICAgICBdOwogICAgICBmaW5hbCBiYWNrID0gZGVjb2RlV29yZEZhdnMoZW5jb2RlV29yZEZhdnMoZmF2cykpOwogICAgICBleHBlY3QoYmFjay5sZW5ndGgsIDEpOwogICAgICBmaW5hbCBmID0gYmFjay5maXJzdDsKICAgICAgZXhwZWN0KGYucGhvbmV0aWMsICfLiHN0yoxkaScpOwogICAgICBleHBlY3QoZi5wb3MsIFsnbi4nLCAndnQuJ10pOwogICAgICBleHBlY3QoZi5nbG9zcywgJ24uIOWtpuS5oO+8m+eglOepticpOwogICAgICBleHBlY3QoZi5jb3VudGFiaWxpdHksIGlzTnVsbCk7CiAgICAgIGV4cGVjdChmLmZvcm1zWydwJ10sICdzdHVkaWVkJyk7CiAgICAgIGV4cGVjdChmLmRlcml2YXRpdmVzLCBbJ3N0dWRpb3VzJ10pOwogICAgfSk7CgogICAgdGVzdCgn5pen5qC85byP6K6w5b2V77yI5peg5b+r54Wn5a2X5q6177yJ6IO96K+75Ye677yM5b+r54Wn5a2X5q615Li656m6JywgKCkgewogICAgICBmaW5hbCBiYWNrID0gZGVjb2RlV29yZEZhdnMoCiAgICAgICAgICAnW3sibGVtbWEiOiJnbyIsImFydGljbGVJZCI6ImE5IiwicGFyYSI6MCwiZGF0ZSI6IjIwMjYtMTItMDEifV0nKTsKICAgICAgZXhwZWN0KGJhY2subGVuZ3RoLCAxKTsKICAgICAgZXhwZWN0KGJhY2suZmlyc3QubGVtbWEsICdnbycpOwogICAgICBleHBlY3QoYmFjay5maXJzdC5waG9uZXRpYywgaXNOdWxsKTsKICAgICAgZXhwZWN0KGJhY2suZmlyc3QucG9zLCBpc0VtcHR5KTsKICAgICAgZXhwZWN0KGJhY2suZmlyc3QuZm9ybXMsIGlzRW1wdHkpOwogICAgfSk7CiAgfSk7CgogIGdyb3VwKCfor5HmlofnvJPlrZgnLCAoKSB7CiAgICB0ZXN0KCfplK7mmK/mlofnq6AgaWQgKyDmrrXokL3lj7cnLCAoKSB7CiAgICAgIGV4cGVjdCh0cmFuc2xhdGlvbktleSgnYTEnLCAzKSwgJ2ExIzMnKTsKICAgICAgZXhwZWN0KHRyYW5zbGF0aW9uS2V5KCdhMScsIDMpID09IHRyYW5zbGF0aW9uS2V5KCdhMScsIDQpLCBpc0ZhbHNlKTsKICAgIH0pOwoKICAgIHRlc3QoJ+i2hSAyMDAg5p2h5Y+q55WZ5pyA5paw55qEIDIwMCDmnaEnLCAoKSB7CiAgICAgIGZpbmFsIGNhY2hlID0gPFN0cmluZywgTWFwPFN0cmluZywgZHluYW1pYz4+e307CiAgICAgIGZvciAodmFyIGkgPSAwOyBpIDwgMjUwOyBpKyspIHsKICAgICAgICBjYWNoZVsnYSMkaSddID0geyd0ZXh0JzogJ3QkaScsICd0cyc6IGl9OwogICAgICB9CiAgICAgIGZpbmFsIHBydW5lZCA9IHBydW5lVHJhbnNsYXRpb25DYWNoZShjYWNoZSk7CiAgICAgIGV4cGVjdChwcnVuZWQubGVuZ3RoLCAyMDApOwogICAgICBleHBlY3QocHJ1bmVkLmNvbnRhaW5zS2V5KCdhIzAnKSwgaXNGYWxzZSk7CiAgICAgIGV4cGVjdChwcnVuZWQuY29udGFpbnNLZXkoJ2EjMjQ5JyksIGlzVHJ1ZSk7CiAgICB9KTsKICB9KTsKCiAgZ3JvdXAoJ0RlZXBTZWVrIOWTjeW6lOino+aekCcsICgpIHsKICAgIHRlc3QoJ+ato+W4uOWTjeW6lOWPluWHuuivkeaWh+W5tuWOu+epuueZvScsICgpIHsKICAgICAgY29uc3QganNvbiA9IHsKICAgICAgICAnY2hvaWNlcyc6IFsKICAgICAgICAgIHsKICAgICAgICAgICAgJ21lc3NhZ2UnOiB7J2NvbnRlbnQnOiAnICDov5nmmK/or5HmlofjgIIgICd9LAogICAgICAgICAgfSwKICAgICAgICBdLAogICAgICB9OwogICAgICBleHBlY3QocGFyc2VEZWVwU2Vla1Jlc3BvbnNlKGpzb24pLCAn6L+Z5piv6K+R5paH44CCJyk7CiAgICB9KTsKCiAgICB0ZXN0KCfluKYgZXJyb3Ig55qE5ZON5bqU5oqb5Lit5paH6K+05piOJywgKCkgewogICAgICBjb25zdCBqc29uID0gewogICAgICAgICdlcnJvcic6IHsnbWVzc2FnZSc6ICdJbmNvcnJlY3QgQVBJIGtleSBwcm92aWRlZC4nfSwKICAgICAgfTsKICAgICAgZXhwZWN0KAogICAgICAgICgpID0+IHBhcnNlRGVlcFNlZWtSZXNwb25zZShqc29uKSwKICAgICAgICB0aHJvd3NBKGlzQTxUcmFuc2xhdGlvbkVycm9yPigpLmhhdmluZygKICAgICAgICAgIChlKSA9PiBlLm1lc3NhZ2UsCiAgICAgICAgICAnbWVzc2FnZScsCiAgICAgICAgICBjb250YWlucygnSW5jb3JyZWN0IEFQSSBrZXknKSwKICAgICAgICApKSwKICAgICAgKTsKICAgIH0pOwoKICAgIHRlc3QoJ+epuiBjaG9pY2VzIOaKm+mUme+8jOS4jei/lOWbnuepuuS4sicsICgpIHsKICAgICAgZXhwZWN0KCgpID0+IHBhcnNlRGVlcFNlZWtSZXNwb25zZSh7J2Nob2ljZXMnOiBbXX0pLAogICAgICAgICAgdGhyb3dzQShpc0E8VHJhbnNsYXRpb25FcnJvcj4oKSkpOwogICAgfSk7CiAgfSk7CgogIGdyb3VwKCdEZWVwU2VlayDnv7vor5HosIPnlKgnLCAoKSB7CiAgICB0ZXN0KCfor7fmsYLkvZPph4zluKYgZGVlcHNlZWstY2hhdO+8jOi/lOWbnuivkeaWhycsICgpIGFzeW5jIHsKICAgICAgU3RyaW5nPyBjYXB0dXJlZEJvZHk7CiAgICAgIGZpbmFsIGNsaWVudCA9IERlZXBTZWVrQ2xpZW50KAogICAgICAgIHBvc3RPdmVycmlkZTogKHVybCwgaGVhZGVycywgYm9keSkgYXN5bmMgewogICAgICAgICAgY2FwdHVyZWRCb2R5ID0gYm9keTsKICAgICAgICAgIGV4cGVjdCh1cmwuaG9zdCwgJ2FwaS5kZWVwc2Vlay5jb20nKTsKICAgICAgICAgIGV4cGVjdChoZWFkZXJzWydBdXRob3JpemF0aW9uJ10sIHN0YXJ0c1dpdGgoJ0JlYXJlciAnKSk7CiAgICAgICAgICByZXR1cm4gewogICAgICAgICAgICAnY2hvaWNlcyc6IFsKICAgICAgICAgICAgICB7CiAgICAgICAgICAgICAgICAnbWVzc2FnZSc6IHsnY29udGVudCc6ICfmtYvor5Xor5HmlocnfSwKICAgICAgICAgICAgICB9LAogICAgICAgICAgICBdLAogICAgICAgICAgfTsKICAgICAgICB9LAogICAgICApOwogICAgICBmaW5hbCBvdXQgPSBhd2FpdCBjbGllbnQudHJhbnNsYXRlKCdzay10ZXN0JywgJ0hlbGxvIHdvcmxkLicpOwogICAgICBleHBlY3Qob3V0LCAn5rWL6K+V6K+R5paHJyk7CiAgICAgIGV4cGVjdChjYXB0dXJlZEJvZHksIGNvbnRhaW5zKCdkZWVwc2Vlay1jaGF0JykpOwogICAgICBleHBlY3QoY2FwdHVyZWRCb2R5LCBjb250YWlucygnSGVsbG8gd29ybGQuJykpOwogICAgfSk7CiAgfSk7Cn0K
+import 'package:english_reading_app/store.dart';
+import 'package:english_reading_app/translation.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('单词收藏编解码', () {
+    test('带出处的一条记录能原样回来', () {
+      final favs = [
+        const WordFav(
+          lemma: 'study',
+          articleId: 'a1',
+          articleTitle: 'Test Title',
+          para: 3,
+          date: '2026-12-04',
+        ),
+        const WordFav(lemma: 'go', date: '2026-12-04'),
+      ];
+      final back = decodeWordFavs(encodeWordFavs(favs));
+      expect(back.length, 2);
+      expect(back.first.lemma, 'study');
+      expect(back.first.articleTitle, 'Test Title');
+      expect(back.first.para, 3);
+      expect(back.last.articleId, isNull);
+    });
+
+    test('坏掉的 JSON 不炸，返回空列表', () {
+      expect(decodeWordFavs('not json'), isEmpty);
+      expect(decodeWordFavs(''), isEmpty);
+    });
+
+    test('词条全字段快照能原样回来', () {
+      final favs = [
+        const WordFav(
+          lemma: 'study',
+          phonetic: 'ˈstʌdi',
+          pos: ['n.', 'vt.'],
+          gloss: 'n. 学习；研究',
+          countability: null,
+          forms: {'s': 'studies', 'p': 'studied'},
+          derivatives: ['studious'],
+          articleId: 'a1',
+          articleTitle: 'Test Title',
+          para: 2,
+          date: '2026-12-04',
+        ),
+      ];
+      final back = decodeWordFavs(encodeWordFavs(favs));
+      expect(back.length, 1);
+      final f = back.first;
+      expect(f.phonetic, 'ˈstʌdi');
+      expect(f.pos, ['n.', 'vt.']);
+      expect(f.gloss, 'n. 学习；研究');
+      expect(f.countability, isNull);
+      expect(f.forms['p'], 'studied');
+      expect(f.derivatives, ['studious']);
+    });
+
+    test('旧格式记录（无快照字段）能读出，快照字段为空', () {
+      final back = decodeWordFavs(
+          '[{"lemma":"go","articleId":"a9","para":0,"date":"2026-12-01"}]');
+      expect(back.length, 1);
+      expect(back.first.lemma, 'go');
+      expect(back.first.phonetic, isNull);
+      expect(back.first.pos, isEmpty);
+      expect(back.first.forms, isEmpty);
+    });
+  });
+
+  group('译文缓存', () {
+    test('键是文章 id + 段落号', () {
+      expect(translationKey('a1', 3), 'a1#3');
+      expect(translationKey('a1', 3) == translationKey('a1', 4), isFalse);
+    });
+
+    test('超 200 条只留最新的 200 条', () {
+      final cache = <String, Map<String, dynamic>>{};
+      for (var i = 0; i < 250; i++) {
+        cache['a#$i'] = {'text': 't$i', 'ts': i};
+      }
+      final pruned = pruneTranslationCache(cache);
+      expect(pruned.length, 200);
+      expect(pruned.containsKey('a#0'), isFalse);
+      expect(pruned.containsKey('a#249'), isTrue);
+    });
+  });
+
+  group('DeepSeek 响应解析', () {
+    test('正常响应取出译文并去空白', () {
+      const json = {
+        'choices': [
+          {
+            'message': {'content': '  这是译文。  '},
+          },
+        ],
+      };
+      expect(parseDeepSeekResponse(json), '这是译文。');
+    });
+
+    test('带 error 的响应抛中文说明', () {
+      const json = {
+        'error': {'message': 'Incorrect API key provided.'},
+      };
+      expect(
+        () => parseDeepSeekResponse(json),
+        throwsA(isA<TranslationError>().having(
+          (e) => e.message,
+          'message',
+          contains('Incorrect API key'),
+        )),
+      );
+    });
+
+    test('空 choices 抛错，不返回空串', () {
+      expect(() => parseDeepSeekResponse({'choices': []}),
+          throwsA(isA<TranslationError>()));
+    });
+  });
+
+  group('DeepSeek 翻译调用', () {
+    test('请求体里带 deepseek-chat，返回译文', () async {
+      String? capturedBody;
+      final client = DeepSeekClient(
+        postOverride: (url, headers, body) async {
+          capturedBody = body;
+          expect(url.host, 'api.deepseek.com');
+          expect(headers['Authorization'], startsWith('Bearer '));
+          return {
+            'choices': [
+              {
+                'message': {'content': '测试译文'},
+              },
+            ],
+          };
+        },
+      );
+      final out = await client.translate('sk-test', 'Hello world.');
+      expect(out, '测试译文');
+      expect(capturedBody, contains('deepseek-chat'));
+      expect(capturedBody, contains('Hello world.'));
+    });
+  });
+}

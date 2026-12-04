@@ -1,1 +1,93 @@
-cGFja2FnZSBjb20uZXhhbXBsZS5hcHAKCmltcG9ydCBhbmRyb2lkLm9zLkJ1bmRsZQppbXBvcnQgYW5kcm9pZC5zcGVlY2gudHRzLlRleHRUb1NwZWVjaAppbXBvcnQgYW5kcm9pZC5zcGVlY2gudHRzLlV0dGVyYW5jZVByb2dyZXNzTGlzdGVuZXIKaW1wb3J0IGlvLmZsdXR0ZXIuZW1iZWRkaW5nLmFuZHJvaWQuRmx1dHRlckFjdGl2aXR5CmltcG9ydCBpby5mbHV0dGVyLmVtYmVkZGluZy5lbmdpbmUuRmx1dHRlckVuZ2luZQppbXBvcnQgaW8uZmx1dHRlci5wbHVnaW4uY29tbW9uLk1ldGhvZENoYW5uZWwKaW1wb3J0IGphdmEudXRpbC5Mb2NhbGUKCi8vLyDpmIXor7sgQXBwIOS4uyBBY3Rpdml0eeOAgumZpCBGbHV0dGVyIOm7mOiupOihjOS4uuWklu+8jOWPquWkmuaMguS4gOS4quW5s+WPsOmAmumBkwovLy8gcmVhZGluZ19hcHAvdHRz77yM5oqKIERhcnQg5L6n55qE5pyX6K+76K+35rGC6L2s57uZIEFuZHJvaWQg57O757ufIFRUUwovLy8g77yIYW5kcm9pZC5zcGVlY2gudHRzLlRleHRUb1NwZWVjaO+8ie+8jOmbtuesrOS4ieaWueS+nei1luOAggovLy8KLy8vIOWNj+iuru+8iOS4jiBsaWIvdHRzLmRhcnQg5a+56b2Q77yJ77yaCi8vLyAtIERhcnQgLT4g5Y6f55Sf77yaaXNBdmFpbGFibGUgLT4gQm9vbGVhbu+8iOW8leaTjuWIneWni+WMluaIkOWKn+S4lOiLseaWh+ivremfs+WPr+eUqO+8iQovLy8gICAgICAgICAgICAgICAgIHNwZWFrIHtpZCwgdGV4dH0gLT4gQm9vbGVhbu+8iOaYr+WQpuaIkOWKn+W8gOWPo++8iQovLy8gICAgICAgICAgICAgICAgIHN0b3AgLT4gbnVsbAovLy8gLSDljp/nlJ8gLT4gRGFydO+8mm9uVXR0ZXJhbmNlRG9uZSB7aWR977yI5LiA5q616K+75a6ML+WHuumUme+8jERhcnQg5L6n5o2u5q2k5o6o6L+b5LiL5LiA5q6177yJCi8vLwovLy8g57O757uf5rKh6KOFIFRUUyDlvJXmk47miJbliJ3lp4vljJblpLHotKXml7YgaXNBdmFpbGFibGUg6L+U5ZueIGZhbHNl77yMCi8vLyBEYXJ0IOS+p+e7meWPi+WlveaPkOekuu+8jOS4jeW0qea6g+OAgkFuZHJvaWQgVFRTIOayoeacieecn+aaguWBnO+8jOaaguWBnOeUsSBEYXJ0IOS+pwovLy8g55SoIHN0b3AgKyDorrDkvY/mrrXlj7flrp7njrDvvIjmgaLlpI3ml7bku47lvZPliY3mrrXph43or7vvvInjgIIKY2xhc3MgTWFpbkFjdGl2aXR5IDogRmx1dHRlckFjdGl2aXR5KCkgewogICAgcHJpdmF0ZSB2YWwgY2hhbm5lbE5hbWUgPSAicmVhZGluZ19hcHAvdHRzIgogICAgcHJpdmF0ZSB2YXIgY2hhbm5lbDogTWV0aG9kQ2hhbm5lbD8gPSBudWxsCiAgICBwcml2YXRlIHZhciB0dHM6IFRleHRUb1NwZWVjaD8gPSBudWxsCiAgICBwcml2YXRlIHZhciB0dHNSZWFkeSA9IGZhbHNlCgogICAgb3ZlcnJpZGUgZnVuIGNvbmZpZ3VyZUZsdXR0ZXJFbmdpbmUoZmx1dHRlckVuZ2luZTogRmx1dHRlckVuZ2luZSkgewogICAgICAgIHN1cGVyLmNvbmZpZ3VyZUZsdXR0ZXJFbmdpbmUoZmx1dHRlckVuZ2luZSkKICAgICAgICB2YWwgY2ggPSBNZXRob2RDaGFubmVsKGZsdXR0ZXJFbmdpbmUuZGFydEV4ZWN1dG9yLmJpbmFyeU1lc3NlbmdlciwgY2hhbm5lbE5hbWUpCiAgICAgICAgY2hhbm5lbCA9IGNoCgogICAgICAgIHR0cyA9IFRleHRUb1NwZWVjaCh0aGlzKSB7IHN0YXR1cyAtPgogICAgICAgICAgICBpZiAoc3RhdHVzID09IFRleHRUb1NwZWVjaC5TVUNDRVNTKSB7CiAgICAgICAgICAgICAgICB2YWwgciA9IHR0cz8uc2V0TGFuZ3VhZ2UoTG9jYWxlLlVTKQogICAgICAgICAgICAgICAgdHRzUmVhZHkgPSByICE9IFRleHRUb1NwZWVjaC5MQU5HX01JU1NJTkdfREFUQSAmJgogICAgICAgICAgICAgICAgICAgIHIgIT0gVGV4dFRvU3BlZWNoLkxBTkdfTk9UX1NVUFBPUlRFRAogICAgICAgICAgICAgICAgdHRzPy5zZXRPblV0dGVyYW5jZVByb2dyZXNzTGlzdGVuZXIob2JqZWN0IDogVXR0ZXJhbmNlUHJvZ3Jlc3NMaXN0ZW5lcigpIHsKICAgICAgICAgICAgICAgICAgICBvdmVycmlkZSBmdW4gb25TdGFydCh1dHRlcmFuY2VJZDogU3RyaW5nPykge30KCiAgICAgICAgICAgICAgICAgICAgb3ZlcnJpZGUgZnVuIG9uRG9uZSh1dHRlcmFuY2VJZDogU3RyaW5nPykgewogICAgICAgICAgICAgICAgICAgICAgICBub3RpZnlEb25lKHV0dGVyYW5jZUlkKQogICAgICAgICAgICAgICAgICAgIH0KCiAgICAgICAgICAgICAgICAgICAgQERlcHJlY2F0ZWQoIkRlcHJlY2F0ZWQgaW4gSmF2YSIpCiAgICAgICAgICAgICAgICAgICAgb3ZlcnJpZGUgZnVuIG9uRXJyb3IodXR0ZXJhbmNlSWQ6IFN0cmluZz8pIHsKICAgICAgICAgICAgICAgICAgICAgICAgLy8g5Ye66ZSZ5Lmf5b2T5L2c44CM6L+Z5q6157uT5p2f44CN77yM6K6pIERhcnQg5L6n6IO95o6o6L+bL+aUtuWwvu+8jOS4jeWNoeatu+OAggogICAgICAgICAgICAgICAgICAgICAgICBub3RpZnlEb25lKHV0dGVyYW5jZUlkKQogICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIH0pCiAgICAgICAgICAgIH0gZWxzZSB7CiAgICAgICAgICAgICAgICB0dHNSZWFkeSA9IGZhbHNlCiAgICAgICAgICAgIH0KICAgICAgICB9CgogICAgICAgIGNoLnNldE1ldGhvZENhbGxIYW5kbGVyIHsgY2FsbCwgcmVzdWx0IC0+CiAgICAgICAgICAgIHdoZW4gKGNhbGwubWV0aG9kKSB7CiAgICAgICAgICAgICAgICAiaXNBdmFpbGFibGUiIC0+IHJlc3VsdC5zdWNjZXNzKHR0c1JlYWR5KQogICAgICAgICAgICAgICAgInNwZWFrIiAtPiB7CiAgICAgICAgICAgICAgICAgICAgdmFsIHRleHQgPSBjYWxsLmFyZ3VtZW50PFN0cmluZz4oInRleHQiKSA/OiAiIgogICAgICAgICAgICAgICAgICAgIHZhbCBpZCA9IGNhbGwuYXJndW1lbnQ8U3RyaW5nPigiaWQiKSA/OiAiIgogICAgICAgICAgICAgICAgICAgIGlmICghdHRzUmVhZHkgfHwgdGV4dC5pc0VtcHR5KCkpIHsKICAgICAgICAgICAgICAgICAgICAgICAgcmVzdWx0LnN1Y2Nlc3MoZmFsc2UpCiAgICAgICAgICAgICAgICAgICAgfSBlbHNlIHsKICAgICAgICAgICAgICAgICAgICAgICAgdmFsIHBhcmFtcyA9IEJ1bmRsZSgpCiAgICAgICAgICAgICAgICAgICAgICAgIHBhcmFtcy5wdXRTdHJpbmcoVGV4dFRvU3BlZWNoLkVuZ2luZS5LRVlfUEFSQU1fVVRURVJBTkNFX0lELCBpZCkKICAgICAgICAgICAgICAgICAgICAgICAgdmFsIHJjID0gdHRzPy5zcGVhayh0ZXh0LCBUZXh0VG9TcGVlY2guUVVFVUVfRkxVU0gsIHBhcmFtcywgaWQpCiAgICAgICAgICAgICAgICAgICAgICAgIHJlc3VsdC5zdWNjZXNzKHJjID09IFRleHRUb1NwZWVjaC5TVUNDRVNTKQogICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICJzdG9wIiAtPiB7CiAgICAgICAgICAgICAgICAgICAgdHRzPy5zdG9wKCkKICAgICAgICAgICAgICAgICAgICByZXN1bHQuc3VjY2VzcyhudWxsKQogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgZWxzZSAtPiByZXN1bHQubm90SW1wbGVtZW50ZWQoKQogICAgICAgICAgICB9CiAgICAgICAgfQogICAgfQoKICAgIHByaXZhdGUgZnVuIG5vdGlmeURvbmUodXR0ZXJhbmNlSWQ6IFN0cmluZz8pIHsKICAgICAgICBydW5PblVpVGhyZWFkIHsKICAgICAgICAgICAgY2hhbm5lbD8uaW52b2tlTWV0aG9kKCJvblV0dGVyYW5jZURvbmUiLCBtYXBPZigiaWQiIHRvICh1dHRlcmFuY2VJZCA/OiAiIikpKQogICAgICAgIH0KICAgIH0KCiAgICBvdmVycmlkZSBmdW4gb25EZXN0cm95KCkgewogICAgICAgIHR0cz8uc3RvcCgpCiAgICAgICAgdHRzPy5zaHV0ZG93bigpCiAgICAgICAgc3VwZXIub25EZXN0cm95KCkKICAgIH0KfQo=
+package com.example.app
+
+import android.os.Bundle
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+import java.util.Locale
+
+/// 阅读 App 主 Activity。除 Flutter 默认行为外，只多挂一个平台通道
+/// reading_app/tts，把 Dart 侧的朗读请求转给 Android 系统 TTS
+/// （android.speech.tts.TextToSpeech），零第三方依赖。
+///
+/// 协议（与 lib/tts.dart 对齐）：
+/// - Dart -> 原生：isAvailable -> Boolean（引擎初始化成功且英文语音可用）
+///                 speak {id, text} -> Boolean（是否成功开口）
+///                 stop -> null
+/// - 原生 -> Dart：onUtteranceDone {id}（一段读完/出错，Dart 侧据此推进下一段）
+///
+/// 系统没装 TTS 引擎或初始化失败时 isAvailable 返回 false，
+/// Dart 侧给友好提示，不崩溃。Android TTS 没有真暂停，暂停由 Dart 侧
+/// 用 stop + 记住段号实现（恢复时从当前段重读）。
+class MainActivity : FlutterActivity() {
+    private val channelName = "reading_app/tts"
+    private var channel: MethodChannel? = null
+    private var tts: TextToSpeech? = null
+    private var ttsReady = false
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        val ch = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
+        channel = ch
+
+        tts = TextToSpeech(this) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                val r = tts?.setLanguage(Locale.US)
+                ttsReady = r != TextToSpeech.LANG_MISSING_DATA &&
+                    r != TextToSpeech.LANG_NOT_SUPPORTED
+                tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                    override fun onStart(utteranceId: String?) {}
+
+                    override fun onDone(utteranceId: String?) {
+                        notifyDone(utteranceId)
+                    }
+
+                    @Deprecated("Deprecated in Java")
+                    override fun onError(utteranceId: String?) {
+                        // 出错也当作「这段结束」，让 Dart 侧能推进/收尾，不卡死。
+                        notifyDone(utteranceId)
+                    }
+                })
+            } else {
+                ttsReady = false
+            }
+        }
+
+        ch.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "isAvailable" -> result.success(ttsReady)
+                "speak" -> {
+                    val text = call.argument<String>("text") ?: ""
+                    val id = call.argument<String>("id") ?: ""
+                    if (!ttsReady || text.isEmpty()) {
+                        result.success(false)
+                    } else {
+                        val params = Bundle()
+                        params.putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, id)
+                        val rc = tts?.speak(text, TextToSpeech.QUEUE_FLUSH, params, id)
+                        result.success(rc == TextToSpeech.SUCCESS)
+                    }
+                }
+                "stop" -> {
+                    tts?.stop()
+                    result.success(null)
+                }
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    private fun notifyDone(utteranceId: String?) {
+        runOnUiThread {
+            channel?.invokeMethod("onUtteranceDone", mapOf("id" to (utteranceId ?: "")))
+        }
+    }
+
+    override fun onDestroy() {
+        tts?.stop()
+        tts?.shutdown()
+        super.onDestroy()
+    }
+}

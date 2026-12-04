@@ -1,1 +1,81 @@
-aW1wb3J0ICdtb2RlbHMuZGFydCc7CmltcG9ydCAnc3RvcmUuZGFydCc7CgovLy8g57qv5Ye95pWw77ya5oqK5LiJ57G75pS26JeP5a+85oiQ5LiA5Lu9IE1hcmtkb3duIOaWh+acrO+8iOWkh+S7vSAvIOWvvOWFpeWFtuS7luW3peWFt+eUqO+8ieOAggovLy8g5paH56ug5pS26JeP5Lyg5bey6Kej5p6Q5aW955qEIEFydGljbGUg5YiX6KGo77yI5qCH6aKYL+adpea6kC/ml6XmnJ/pg73pvZDvvInvvIwKLy8vIOWNleivjeS4juWPpeWtkOaUtuiXj+ebtOaOpeeUqOaUtuiXj+iusOW9leacrOi6q++8iOmDveW4puW/q+eFp+Wtl+aute+8jOS4jeS+nei1luivjeWFuOS4juaWh+eroOW6k++8ieOAggovLy8g5LiJ5Liq5Yy66YO95YaZ5piO5p2h5pWw77yb5p+Q5Liq5Yy65Li656m65pe25YaZ44CM77yI5peg77yJ44CN77yM5paH5qGj57uT5p6E5LiN5aGM44CCClN0cmluZyBidWlsZEZhdm9yaXRlc01hcmtkb3duKHsKICByZXF1aXJlZCBMaXN0PEFydGljbGU+IGZhdkFydGljbGVzLAogIHJlcXVpcmVkIExpc3Q8V29yZEZhdj4gZmF2V29yZHMsCiAgcmVxdWlyZWQgTGlzdDxTZW50ZW5jZUZhdj4gZmF2U2VudGVuY2VzLAogIHJlcXVpcmVkIFN0cmluZyBleHBvcnRlZERhdGUsCn0pIHsKICBmaW5hbCBiID0gU3RyaW5nQnVmZmVyKCk7CiAgYi53cml0ZWxuKCcjIOiAg+eglOmYheivuyDCtyDmlLbol4/lr7zlh7onKTsKICBiLndyaXRlbG4oKTsKICBiLndyaXRlbG4oJ+WvvOWHuuaXpeacn++8miRleHBvcnRlZERhdGUnKTsKICBiLndyaXRlbG4oKTsKCiAgYi53cml0ZWxuKCcjIyDmlofnq6DmlLbol4/vvIgke2ZhdkFydGljbGVzLmxlbmd0aH0g56+H77yJJyk7CiAgYi53cml0ZWxuKCk7CiAgaWYgKGZhdkFydGljbGVzLmlzRW1wdHkpIHsKICAgIGIud3JpdGVsbign77yI5peg77yJJyk7CiAgICBiLndyaXRlbG4oKTsKICB9IGVsc2UgewogICAgZm9yIChmaW5hbCBhIGluIGZhdkFydGljbGVzKSB7CiAgICAgIGIud3JpdGVsbignIyMjICR7YS50aXRsZX0nKTsKICAgICAgYi53cml0ZWxuKCk7CiAgICAgIGIud3JpdGVsbigKICAgICAgICAgICctIOadpea6kO+8miR7YS5zb3VyY2V9IMK3ICR7YS5iYW5kfSDCtyDpmr7luqbliIYgJHthLnNjb3JlLnRvU3RyaW5nQXNGaXhlZCgxKX0nKTsKICAgICAgaWYgKGEuZGF0ZS5pc05vdEVtcHR5KSBiLndyaXRlbG4oJy0g5pel5pyf77yaJHthLmRhdGV9Jyk7CiAgICAgIGlmIChhLnVybC5pc05vdEVtcHR5KSBiLndyaXRlbG4oJy0g5Y6f5paH77yaJHthLnVybH0nKTsKICAgICAgYi53cml0ZWxuKCk7CiAgICB9CiAgfQoKICBiLndyaXRlbG4oJyMjIOWNleivjeaUtuiXj++8iCR7ZmF2V29yZHMubGVuZ3RofSDkuKrvvIknKTsKICBiLndyaXRlbG4oKTsKICBpZiAoZmF2V29yZHMuaXNFbXB0eSkgewogICAgYi53cml0ZWxuKCfvvIjml6DvvIknKTsKICAgIGIud3JpdGVsbigpOwogIH0gZWxzZSB7CiAgICBmb3IgKGZpbmFsIHcgaW4gZmF2V29yZHMpIHsKICAgICAgZmluYWwgaGVhZCA9IFN0cmluZ0J1ZmZlcignIyMjICR7dy5sZW1tYX0nKTsKICAgICAgaWYgKHcucGhvbmV0aWMgIT0gbnVsbCAmJiB3LnBob25ldGljIS5pc05vdEVtcHR5KSB7CiAgICAgICAgaGVhZC53cml0ZSgnIC8ke3cucGhvbmV0aWN9LycpOwogICAgICB9CiAgICAgIGlmICh3LnBvcy5pc05vdEVtcHR5KSBoZWFkLndyaXRlKCfvvIgke3cucG9zLmpvaW4oJywgJyl977yJJyk7CiAgICAgIGIud3JpdGVsbihoZWFkLnRvU3RyaW5nKCkpOwogICAgICBiLndyaXRlbG4oKTsKICAgICAgaWYgKHcuZ2xvc3MgIT0gbnVsbCAmJiB3Lmdsb3NzIS5pc05vdEVtcHR5KSB7CiAgICAgICAgYi53cml0ZWxuKHcuZ2xvc3MpOwogICAgICAgIGIud3JpdGVsbigpOwogICAgICB9CiAgICAgIGlmICh3LmNvdW50YWJpbGl0eSAhPSBudWxsKSBiLndyaXRlbG4oJy0g5Y+v5pWw5oCn77yaJHt3LmNvdW50YWJpbGl0eX0nKTsKICAgICAgaWYgKHcuYXJ0aWNsZVRpdGxlICE9IG51bGwpIHsKICAgICAgICBiLndyaXRlbG4oCiAgICAgICAgICAgICctIOWHuuWkhO+8muOAiiR7dy5hcnRpY2xlVGl0bGV944CLJHt3LnBhcmEgIT0gbnVsbCA/ICcg56ysICR7dy5wYXJhISArIDF9IOautScgOiAnJ30nKTsKICAgICAgfQogICAgICBpZiAody5kYXRlLmlzTm90RW1wdHkpIGIud3JpdGVsbignLSDmlLbol4/ml6XmnJ/vvJoke3cuZGF0ZX0nKTsKICAgICAgYi53cml0ZWxuKCk7CiAgICB9CiAgfQoKICBiLndyaXRlbG4oJyMjIOWPpeWtkOaUtuiXj++8iCR7ZmF2U2VudGVuY2VzLmxlbmd0aH0g5Y+l77yJJyk7CiAgYi53cml0ZWxuKCk7CiAgaWYgKGZhdlNlbnRlbmNlcy5pc0VtcHR5KSB7CiAgICBiLndyaXRlbG4oJ++8iOaXoO+8iScpOwogICAgYi53cml0ZWxuKCk7CiAgfSBlbHNlIHsKICAgIGZvciAoZmluYWwgcyBpbiBmYXZTZW50ZW5jZXMpIHsKICAgICAgYi53cml0ZWxuKCc+ICR7cy50ZXh0fScpOwogICAgICBiLndyaXRlbG4oKTsKICAgICAgYi53cml0ZWxuKCctIOWHuuWkhO+8muOAiiR7cy5hcnRpY2xlVGl0bGV944CL56ysICR7cy5wYXJhICsgMX0g5q61Jyk7CiAgICAgIGlmIChzLmRhdGUuaXNOb3RFbXB0eSkgYi53cml0ZWxuKCctIOaUtuiXj+aXpeacn++8miR7cy5kYXRlfScpOwogICAgICBiLndyaXRlbG4oKTsKICAgIH0KICB9CgogIHJldHVybiBiLnRvU3RyaW5nKCkudHJpbVJpZ2h0KCkgKyAnXG4nOwp9Cg==
+import 'models.dart';
+import 'store.dart';
+
+/// 纯函数：把三类收藏导成一份 Markdown 文本（备份 / 导入其他工具用）。
+/// 文章收藏传已解析好的 Article 列表（标题/来源/日期都齐），
+/// 单词与句子收藏直接用收藏记录本身（都带快照字段，不依赖词典与文章库）。
+/// 三个区都写明条数；某个区为空时写「（无）」，文档结构不塌。
+String buildFavoritesMarkdown({
+  required List<Article> favArticles,
+  required List<WordFav> favWords,
+  required List<SentenceFav> favSentences,
+  required String exportedDate,
+}) {
+  final b = StringBuffer();
+  b.writeln('# 考研阅读 · 收藏导出');
+  b.writeln();
+  b.writeln('导出日期：$exportedDate');
+  b.writeln();
+
+  b.writeln('## 文章收藏（${favArticles.length} 篇）');
+  b.writeln();
+  if (favArticles.isEmpty) {
+    b.writeln('（无）');
+    b.writeln();
+  } else {
+    for (final a in favArticles) {
+      b.writeln('### ${a.title}');
+      b.writeln();
+      b.writeln(
+          '- 来源：${a.source} · ${a.band} · 难度分 ${a.score.toStringAsFixed(1)}');
+      if (a.date.isNotEmpty) b.writeln('- 日期：${a.date}');
+      if (a.url.isNotEmpty) b.writeln('- 原文：${a.url}');
+      b.writeln();
+    }
+  }
+
+  b.writeln('## 单词收藏（${favWords.length} 个）');
+  b.writeln();
+  if (favWords.isEmpty) {
+    b.writeln('（无）');
+    b.writeln();
+  } else {
+    for (final w in favWords) {
+      final head = StringBuffer('### ${w.lemma}');
+      if (w.phonetic != null && w.phonetic!.isNotEmpty) {
+        head.write(' /${w.phonetic}/');
+      }
+      if (w.pos.isNotEmpty) head.write('（${w.pos.join(', ')}）');
+      b.writeln(head.toString());
+      b.writeln();
+      if (w.gloss != null && w.gloss!.isNotEmpty) {
+        b.writeln(w.gloss);
+        b.writeln();
+      }
+      if (w.countability != null) b.writeln('- 可数性：${w.countability}');
+      if (w.articleTitle != null) {
+        b.writeln(
+            '- 出处：《${w.articleTitle}》${w.para != null ? ' 第 ${w.para! + 1} 段' : ''}');
+      }
+      if (w.date.isNotEmpty) b.writeln('- 收藏日期：${w.date}');
+      b.writeln();
+    }
+  }
+
+  b.writeln('## 句子收藏（${favSentences.length} 句）');
+  b.writeln();
+  if (favSentences.isEmpty) {
+    b.writeln('（无）');
+    b.writeln();
+  } else {
+    for (final s in favSentences) {
+      b.writeln('> ${s.text}');
+      b.writeln();
+      b.writeln('- 出处：《${s.articleTitle}》第 ${s.para + 1} 段');
+      if (s.date.isNotEmpty) b.writeln('- 收藏日期：${s.date}');
+      b.writeln();
+    }
+  }
+
+  return b.toString().trimRight() + '\n';
+}

@@ -1,1 +1,267 @@
-aW1wb3J0ICdkYXJ0OmlvJzsKaW1wb3J0ICdkYXJ0OnR5cGVkX2RhdGEnOwoKaW1wb3J0ICdwYWNrYWdlOmZsdXR0ZXIvbWF0ZXJpYWwuZGFydCc7CgppbXBvcnQgJy4uL21vZGVscy5kYXJ0JzsKaW1wb3J0ICcuLi9zdGF0ZS5kYXJ0JzsKCi8vLyDlsIHpnaLlm77nu4Tku7bml4/vvJrkuIvovb3lhoXlrZjnvJPlrZggKyDljaDkvY3lm74gKyDmlofnq6DlsIHpnaLmp73kvY3jgIIKLy8vCi8vLyDnrZbnlaXvvIjop4TojIPnrKzkuozoioIgNiDkuI4gTTNjIOimgeaxgu+8ie+8mgovLy8gLSDlkIzkuIDlvKDlm77lhaggQXBwIOWPquS4i+i9veS4gOasoe+8mumdmeaAgSBNYXAg5oyJIFVSTCDnvJPlrZjkuIvovb0gRnV0dXJl77yMCi8vLyAgIOWIl+ihqOa7keWKqOOAgemhtemdouWIh+aNoumDveS4jemHjeWkjeS4i+i9veOAgeS4jemXquOAggovLy8gLSDlm7rlrprlsLrlr7jnlLHosIPnlKjmlrnnu5nvvIhTaXplZEJveC9Bc3BlY3RSYXRpbyDljIXoo7nvvInvvIzlm77niYcgQm94Rml0LmNvdmVyCi8vLyAgIOijgeWJqu+8jOWKoOi9veS4reWSjOWksei0pemDvemhtuWNoOS9je+8jOS4jeaSkeWKqOW4g+WxgOOAgeS4jeW8uemUmeivr+OAggovLy8gLSDljaDkvY0gPSDmnaXmupDoibLlnZcgKyDliIrnianpppblrZfmr40gKyDliIrnianlkI3vvIzpopzoibLnlLHliIrnianlkI3lk4jluIznqLPlrprlhrPlrprvvIwKLy8vICAg5ZCM5LiA5YiK54mp5rC46L+c5ZCM5LiA6Imy44CCCgpjb25zdCBfcGFsZXR0ZSA9IDxDb2xvcj5bCiAgQ29sb3IoMHhGRjBGNzY2RSksIC8vIHRlYWzvvIjkuI7kuLvpopjnp43lrZDoibLlkIzns7vvvIkKICBDb2xvcigweEZGN0M1QzJFKSwKICBDb2xvcigweEZGNEM1QjlFKSwKICBDb2xvcigweEZGOEM0QTZFKSwKICBDb2xvcigweEZGM0U2QjhDKSwKICBDb2xvcigweEZGNkI3QzNFKSwKICBDb2xvcigweEZGOTQ1NTNBKSwKICBDb2xvcigweEZGNUI1RUE2KSwKXTsKCkNvbG9yIHNvdXJjZUNvbG9yKFN0cmluZyBzb3VyY2UpIHsKICBpZiAoc291cmNlLmlzRW1wdHkpIHJldHVybiBfcGFsZXR0ZVswXTsKICB2YXIgaCA9IDA7CiAgZm9yIChmaW5hbCBjIGluIHNvdXJjZS5jb2RlVW5pdHMpIHsKICAgIGggPSAoaCAqIDMxICsgYykgJiAweDdmZmZmZmZmOwogIH0KICByZXR1cm4gX3BhbGV0dGVbaCAlIF9wYWxldHRlLmxlbmd0aF07Cn0KCi8vLyDljaDkvY3lm77vvJrmnaXmupDoibLlnZcgKyDpppblrZfmr40gKyDliIrnianlkI3jgIIKY2xhc3MgQ292ZXJQbGFjZWhvbGRlciBleHRlbmRzIFN0YXRlbGVzc1dpZGdldCB7CiAgZmluYWwgU3RyaW5nIHNvdXJjZTsKICBjb25zdCBDb3ZlclBsYWNlaG9sZGVyKHtzdXBlci5rZXksIHJlcXVpcmVkIHRoaXMuc291cmNlfSk7CgogIEBvdmVycmlkZQogIFdpZGdldCBidWlsZChCdWlsZENvbnRleHQgY29udGV4dCkgewogICAgZmluYWwgY29sb3IgPSBzb3VyY2VDb2xvcihzb3VyY2UpOwogICAgZmluYWwgaW5pdGlhbCA9CiAgICAgICAgc291cmNlLmlzRW1wdHkgPyAn5paHJyA6IFN0cmluZy5mcm9tQ2hhckNvZGUoc291cmNlLnJ1bmVzLmZpcnN0KTsKICAgIHJldHVybiBDb250YWluZXIoCiAgICAgIGNvbG9yOiBjb2xvciwKICAgICAgYWxpZ25tZW50OiBBbGlnbm1lbnQuY2VudGVyLAogICAgICBjaGlsZDogQ29sdW1uKAogICAgICAgIG1haW5BeGlzU2l6ZTogTWFpbkF4aXNTaXplLm1pbiwKICAgICAgICBjaGlsZHJlbjogWwogICAgICAgICAgVGV4dCgKICAgICAgICAgICAgaW5pdGlhbCwKICAgICAgICAgICAgc3R5bGU6IGNvbnN0IFRleHRTdHlsZSgKICAgICAgICAgICAgICBjb2xvcjogQ29sb3JzLndoaXRlLAogICAgICAgICAgICAgIGZvbnRTaXplOiAzMCwKICAgICAgICAgICAgICBmb250V2VpZ2h0OiBGb250V2VpZ2h0Lnc4MDAsCiAgICAgICAgICAgICAgZm9udEZhbWlseTogJ0dlb3JnaWEnLAogICAgICAgICAgICApLAogICAgICAgICAgKSwKICAgICAgICAgIGlmIChzb3VyY2UuaXNOb3RFbXB0eSkKICAgICAgICAgICAgUGFkZGluZygKICAgICAgICAgICAgICBwYWRkaW5nOiBjb25zdCBFZGdlSW5zZXRzLmZyb21MVFJCKDgsIDIsIDgsIDApLAogICAgICAgICAgICAgIGNoaWxkOiBUZXh0KAogICAgICAgICAgICAgICAgc291cmNlLAogICAgICAgICAgICAgICAgbWF4TGluZXM6IDEsCiAgICAgICAgICAgICAgICBvdmVyZmxvdzogVGV4dE92ZXJmbG93LmVsbGlwc2lzLAogICAgICAgICAgICAgICAgc3R5bGU6IGNvbnN0IFRleHRTdHlsZShjb2xvcjogQ29sb3JzLndoaXRlNzAsIGZvbnRTaXplOiAxMSksCiAgICAgICAgICAgICAgKSwKICAgICAgICAgICAgKSwKICAgICAgICBdLAogICAgICApLAogICAgKTsKICB9Cn0KCmZpbmFsIF9ieXRlc0NhY2hlID0gPFN0cmluZywgRnV0dXJlPFVpbnQ4TGlzdD4+e307CgpGdXR1cmU8VWludDhMaXN0PiBfZG93bmxvYWQoU3RyaW5nIHVybCkgYXN5bmMgewogIGZpbmFsIGNsaWVudCA9IEh0dHBDbGllbnQoKTsKICBjbGllbnQuY29ubmVjdGlvblRpbWVvdXQgPSBjb25zdCBEdXJhdGlvbihzZWNvbmRzOiA4KTsKICB0cnkgewogICAgZmluYWwgcmVxID0gYXdhaXQgY2xpZW50LmdldFVybChVcmkucGFyc2UodXJsKSk7CiAgICByZXEuaGVhZGVycy5zZXQoSHR0cEhlYWRlcnMudXNlckFnZW50SGVhZGVyLAogICAgICAgICdNb3ppbGxhLzUuMCAoTGludXg7IEFuZHJvaWQgMTQpIEFwcGxlV2ViS2l0LzUzNy4zNicpOwogICAgZmluYWwgcmVzcCA9IGF3YWl0IHJlcS5jbG9zZSgpLnRpbWVvdXQoY29uc3QgRHVyYXRpb24oc2Vjb25kczogMTUpKTsKICAgIGlmIChyZXNwLnN0YXR1c0NvZGUgIT0gMjAwKSB7CiAgICAgIHRocm93IEh0dHBFeGNlcHRpb24oJ+WwgemdouWbviBIVFRQICR7cmVzcC5zdGF0dXNDb2RlfScsIHVyaTogVXJpLnBhcnNlKHVybCkpOwogICAgfQogICAgZmluYWwgYnVpbGRlciA9IEJ5dGVzQnVpbGRlcihjb3B5OiBmYWxzZSk7CiAgICBhd2FpdCBmb3IgKGZpbmFsIGNodW5rIGluIHJlc3ApIHsKICAgICAgYnVpbGRlci5hZGQoY2h1bmspOwogICAgfQogICAgZmluYWwgYnl0ZXMgPSBidWlsZGVyLnRha2VCeXRlcygpOwogICAgaWYgKGJ5dGVzLmlzRW1wdHkpIHRocm93IGNvbnN0IEh0dHBFeGNlcHRpb24oJ+WwgemdouWbvuS4uuepuicpOwogICAgcmV0dXJuIGJ5dGVzOwogIH0gZmluYWxseSB7CiAgICBjbGllbnQuY2xvc2UoKTsKICB9Cn0KCi8vLyDmjIkgVVJMIOaYvuekuuWwgemdouWbvu+8iOW4puWFqOWxgOS4i+i9vee8k+WtmO+8ieOAguWKoOi9veS4reaYvuekuuWNoOS9je+8mwovLy8g5Yqg6L295aSx6LSl6buY6K6k5pi+56S65Y2g5L2N77yMW2hpZGVPbkVycm9yXSDml7bmlLnkuLrmlbTkvZPkuI3mmL7npLoKLy8v77yI6ZiF6K+76aG15qiq5bmF55So77ya5Zu+5oyC5LqG5bCx5LiN5Y2g5Zyw5pa577yJ44CCCmNsYXNzIENvdmVySW1hZ2VWaWV3IGV4dGVuZHMgU3RhdGVsZXNzV2lkZ2V0IHsKICBmaW5hbCBTdHJpbmcgdXJsOwogIGZpbmFsIFN0cmluZyBzb3VyY2U7CiAgZmluYWwgYm9vbCBoaWRlT25FcnJvcjsKCiAgY29uc3QgQ292ZXJJbWFnZVZpZXcoewogICAgc3VwZXIua2V5LAogICAgcmVxdWlyZWQgdGhpcy51cmwsCiAgICByZXF1aXJlZCB0aGlzLnNvdXJjZSwKICAgIHRoaXMuaGlkZU9uRXJyb3IgPSBmYWxzZSwKICB9KTsKCiAgQG92ZXJyaWRlCiAgV2lkZ2V0IGJ1aWxkKEJ1aWxkQ29udGV4dCBjb250ZXh0KSB7CiAgICBpZiAodXJsLmlzRW1wdHkpIHsKICAgICAgcmV0dXJuIGhpZGVPbkVycm9yCiAgICAgICAgICA/IGNvbnN0IFNpemVkQm94LnNocmluaygpCiAgICAgICAgICA6IENvdmVyUGxhY2Vob2xkZXIoc291cmNlOiBzb3VyY2UpOwogICAgfQogICAgZmluYWwgZnV0dXJlID0gX2J5dGVzQ2FjaGUucHV0SWZBYnNlbnQodXJsLCAoKSA9PiBfZG93bmxvYWQodXJsKSk7CiAgICByZXR1cm4gRnV0dXJlQnVpbGRlcjxVaW50OExpc3Q+KAogICAgICBmdXR1cmU6IGZ1dHVyZSwKICAgICAgYnVpbGRlcjogKGNvbnRleHQsIHNuYXApIHsKICAgICAgICBpZiAoc25hcC5oYXNEYXRhKSB7CiAgICAgICAgICByZXR1cm4gSW1hZ2UubWVtb3J5KAogICAgICAgICAgICBzbmFwLmRhdGEhLAogICAgICAgICAgICBmaXQ6IEJveEZpdC5jb3ZlciwKICAgICAgICAgICAgZ2FwbGVzc1BsYXliYWNrOiB0cnVlLAogICAgICAgICAgKTsKICAgICAgICB9CiAgICAgICAgaWYgKHNuYXAuaGFzRXJyb3IpIHsKICAgICAgICAgIC8vIOWksei0peeahOS4i+i9veS4jeeVmeWcqOe8k+WtmOmHjO+8jOS4i+asoeWxleekuui/mOacieacuuS8mumHjeivleOAggogICAgICAgICAgX2J5dGVzQ2FjaGUucmVtb3ZlKHVybCk7CiAgICAgICAgICByZXR1cm4gaGlkZU9uRXJyb3IKICAgICAgICAgICAgICA/IGNvbnN0IFNpemVkQm94LnNocmluaygpCiAgICAgICAgICAgICAgOiBDb3ZlclBsYWNlaG9sZGVyKHNvdXJjZTogc291cmNlKTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIENvdmVyUGxhY2Vob2xkZXIoc291cmNlOiBzb3VyY2UpOwogICAgICB9LAogICAgKTsKICB9Cn0KCi8vLyDpmIXor7vpobXpobbpg6jlsIHpnaLmqKrluYXvvJrmnInlsIHpnaLkuJTlm77nnJ/liqDovb3miJDlip/kuobmiY3mmL7npLrlubbljaDkvY3vvJsKLy8vIOayoeWwgemdouOAgeihpeaLieayoeaLv+WIsOOAgeWbvuS4i+i9veWksei0pe+8jOS4gOW+i+WhjOmZt+aIkOmbtumrmOW6pu+8jOS4jeeVmeepuueZveOAggpjbGFzcyBBcnRpY2xlQ292ZXJCYW5uZXIgZXh0ZW5kcyBTdGF0ZWZ1bFdpZGdldCB7CiAgZmluYWwgQXJ0aWNsZSBhcnRpY2xlOwogIGZpbmFsIEFwcFN0YXRlIHN0YXRlOwogIGZpbmFsIGRvdWJsZSBoZWlnaHQ7CgogIGNvbnN0IEFydGljbGVDb3ZlckJhbm5lcih7CiAgICBzdXBlci5rZXksCiAgICByZXF1aXJlZCB0aGlzLmFydGljbGUsCiAgICByZXF1aXJlZCB0aGlzLnN0YXRlLAogICAgdGhpcy5oZWlnaHQgPSAxOTAsCiAgfSk7CgogIEBvdmVycmlkZQogIFN0YXRlPEFydGljbGVDb3ZlckJhbm5lcj4gY3JlYXRlU3RhdGUoKSA9PiBfQXJ0aWNsZUNvdmVyQmFubmVyU3RhdGUoKTsKfQoKY2xhc3MgX0FydGljbGVDb3ZlckJhbm5lclN0YXRlIGV4dGVuZHMgU3RhdGU8QXJ0aWNsZUNvdmVyQmFubmVyPiB7CiAgQG92ZXJyaWRlCiAgdm9pZCBpbml0U3RhdGUoKSB7CiAgICBzdXBlci5pbml0U3RhdGUoKTsKICAgIHdpZGdldC5zdGF0ZS5lbnN1cmVDb3Zlcih3aWRnZXQuYXJ0aWNsZSk7CiAgfQoKICBAb3ZlcnJpZGUKICBXaWRnZXQgYnVpbGQoQnVpbGRDb250ZXh0IGNvbnRleHQpIHsKICAgIHJldHVybiBBbmltYXRlZEJ1aWxkZXIoCiAgICAgIGFuaW1hdGlvbjogd2lkZ2V0LnN0YXRlLAogICAgICBidWlsZGVyOiAoY29udGV4dCwgXykgewogICAgICAgIGZpbmFsIHVybCA9IHdpZGdldC5zdGF0ZS5jb3ZlckZvcih3aWRnZXQuYXJ0aWNsZSk7CiAgICAgICAgaWYgKHVybC5pc0VtcHR5KSByZXR1cm4gY29uc3QgU2l6ZWRCb3guc2hyaW5rKCk7CiAgICAgICAgZmluYWwgZnV0dXJlID0gX2J5dGVzQ2FjaGUucHV0SWZBYnNlbnQodXJsLCAoKSA9PiBfZG93bmxvYWQodXJsKSk7CiAgICAgICAgcmV0dXJuIEZ1dHVyZUJ1aWxkZXI8VWludDhMaXN0PigKICAgICAgICAgIGZ1dHVyZTogZnV0dXJlLAogICAgICAgICAgYnVpbGRlcjogKGNvbnRleHQsIHNuYXApIHsKICAgICAgICAgICAgaWYgKCFzbmFwLmhhc0RhdGEpIHsKICAgICAgICAgICAgICBpZiAoc25hcC5oYXNFcnJvcikgX2J5dGVzQ2FjaGUucmVtb3ZlKHVybCk7CiAgICAgICAgICAgICAgcmV0dXJuIGNvbnN0IFNpemVkQm94LnNocmluaygpOwogICAgICAgICAgICB9CiAgICAgICAgICAgIHJldHVybiBQYWRkaW5nKAogICAgICAgICAgICAgIHBhZGRpbmc6IGNvbnN0IEVkZ2VJbnNldHMub25seShib3R0b206IDE0KSwKICAgICAgICAgICAgICBjaGlsZDogQ2xpcFJSZWN0KAogICAgICAgICAgICAgICAgYm9yZGVyUmFkaXVzOiBCb3JkZXJSYWRpdXMuY2lyY3VsYXIoMTYpLAogICAgICAgICAgICAgICAgY2hpbGQ6IFNpemVkQm94KAogICAgICAgICAgICAgICAgICBoZWlnaHQ6IHdpZGdldC5oZWlnaHQsCiAgICAgICAgICAgICAgICAgIHdpZHRoOiBkb3VibGUuaW5maW5pdHksCiAgICAgICAgICAgICAgICAgIGNoaWxkOiBJbWFnZS5tZW1vcnkoc25hcC5kYXRhISwKICAgICAgICAgICAgICAgICAgICAgIGZpdDogQm94Rml0LmNvdmVyLCBnYXBsZXNzUGxheWJhY2s6IHRydWUpLAogICAgICAgICAgICAgICAgKSwKICAgICAgICAgICAgICApLAogICAgICAgICAgICApOwogICAgICAgICAgfSwKICAgICAgICApOwogICAgICB9LAogICAgKTsKICB9Cn0KCi8vLyDmlofnq6DlsIHpnaLmp73kvY3vvJrotJ/otKPop6blj5Hmh5LooaXmi4nlubbmjInmlofnq6Dlrp7pmYXlsIHpnaLmuLLmn5PjgIIKLy8vIC0g5paH56ug6Ieq5bimIGNvdmVyIOaIluihpeaLiee8k+WtmOmHjOaciSDihpIg5pi+56S65Zu+77yI5aSx6LSl5oyJIFtoaWRlT25FcnJvcl0g5aSE55CG77yJ77ybCi8vLyAtIOmDveayoeaciSDihpIgW3BsYWNlaG9sZGVyV2hlbkVtcHR5XSDml7bmmL7npLrljaDkvY3vvIzlkKbliJnkuI3ljaDlnLDmlrkKLy8vICAg77yI6ZiF6K+76aG15qiq5bmF77ya5rKh5bCB6Z2i5bCx5LiN5pi+56S677yJ44CCCmNsYXNzIEFydGljbGVDb3ZlclNsb3QgZXh0ZW5kcyBTdGF0ZWZ1bFdpZGdldCB7CiAgZmluYWwgQXJ0aWNsZSBhcnRpY2xlOwogIGZpbmFsIEFwcFN0YXRlIHN0YXRlOwogIGZpbmFsIGJvb2wgcGxhY2Vob2xkZXJXaGVuRW1wdHk7CiAgZmluYWwgYm9vbCBoaWRlT25FcnJvcjsKCiAgY29uc3QgQXJ0aWNsZUNvdmVyU2xvdCh7CiAgICBzdXBlci5rZXksCiAgICByZXF1aXJlZCB0aGlzLmFydGljbGUsCiAgICByZXF1aXJlZCB0aGlzLnN0YXRlLAogICAgdGhpcy5wbGFjZWhvbGRlcldoZW5FbXB0eSA9IHRydWUsCiAgICB0aGlzLmhpZGVPbkVycm9yID0gZmFsc2UsCiAgfSk7CgogIEBvdmVycmlkZQogIFN0YXRlPEFydGljbGVDb3ZlclNsb3Q+IGNyZWF0ZVN0YXRlKCkgPT4gX0FydGljbGVDb3ZlclNsb3RTdGF0ZSgpOwp9CgpjbGFzcyBfQXJ0aWNsZUNvdmVyU2xvdFN0YXRlIGV4dGVuZHMgU3RhdGU8QXJ0aWNsZUNvdmVyU2xvdD4gewogIEBvdmVycmlkZQogIHZvaWQgaW5pdFN0YXRlKCkgewogICAgc3VwZXIuaW5pdFN0YXRlKCk7CiAgICAvLyDlsZXnpLrljbPooaXmi4nvvJrmlbDmja7ph4zmsqHlsIHpnaLmiY3op6blj5HvvIxzdGF0ZSDlhoXpg6jmnInnvJPlrZjkuI7pmLLph43lpI3jgIIKICAgIHdpZGdldC5zdGF0ZS5lbnN1cmVDb3Zlcih3aWRnZXQuYXJ0aWNsZSk7CiAgfQoKICBAb3ZlcnJpZGUKICB2b2lkIGRpZFVwZGF0ZVdpZGdldChBcnRpY2xlQ292ZXJTbG90IG9sZCkgewogICAgc3VwZXIuZGlkVXBkYXRlV2lkZ2V0KG9sZCk7CiAgICBpZiAob2xkLmFydGljbGUuaWQgIT0gd2lkZ2V0LmFydGljbGUuaWQpIHsKICAgICAgd2lkZ2V0LnN0YXRlLmVuc3VyZUNvdmVyKHdpZGdldC5hcnRpY2xlKTsKICAgIH0KICB9CgogIEBvdmVycmlkZQogIFdpZGdldCBidWlsZChCdWlsZENvbnRleHQgY29udGV4dCkgewogICAgcmV0dXJuIEFuaW1hdGVkQnVpbGRlcigKICAgICAgYW5pbWF0aW9uOiB3aWRnZXQuc3RhdGUsCiAgICAgIGJ1aWxkZXI6IChjb250ZXh0LCBfKSB7CiAgICAgICAgZmluYWwgdXJsID0gd2lkZ2V0LnN0YXRlLmNvdmVyRm9yKHdpZGdldC5hcnRpY2xlKTsKICAgICAgICBpZiAodXJsLmlzRW1wdHkpIHsKICAgICAgICAgIHJldHVybiB3aWRnZXQucGxhY2Vob2xkZXJXaGVuRW1wdHkKICAgICAgICAgICAgICA/IENvdmVyUGxhY2Vob2xkZXIoc291cmNlOiB3aWRnZXQuYXJ0aWNsZS5zb3VyY2UpCiAgICAgICAgICAgICAgOiBjb25zdCBTaXplZEJveC5zaHJpbmsoKTsKICAgICAgICB9CiAgICAgICAgcmV0dXJuIENvdmVySW1hZ2VWaWV3KAogICAgICAgICAgdXJsOiB1cmwsCiAgICAgICAgICBzb3VyY2U6IHdpZGdldC5hcnRpY2xlLnNvdXJjZSwKICAgICAgICAgIGhpZGVPbkVycm9yOiB3aWRnZXQuaGlkZU9uRXJyb3IsCiAgICAgICAgKTsKICAgICAgfSwKICAgICk7CiAgfQp9Cg==
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+
+import '../models.dart';
+import '../state.dart';
+
+/// 封面图组件族：下载内存缓存 + 占位图 + 文章封面槽位。
+///
+/// 策略（规范第二节 6 与 M3c 要求）：
+/// - 同一张图全 App 只下载一次：静态 Map 按 URL 缓存下载 Future，
+///   列表滑动、页面切换都不重复下载、不闪。
+/// - 固定尺寸由调用方给（SizedBox/AspectRatio 包裹），图片 BoxFit.cover
+///   裁剪，加载中和失败都顶占位，不撑动布局、不弹错误。
+/// - 占位 = 来源色块 + 刊物首字母 + 刊物名，颜色由刊物名哈希稳定决定，
+///   同一刊物永远同一色。
+
+const _palette = <Color>[
+  Color(0xFF0F766E), // teal（与主题种子色同系）
+  Color(0xFF7C5C2E),
+  Color(0xFF4C5B9E),
+  Color(0xFF8C4A6E),
+  Color(0xFF3E6B8C),
+  Color(0xFF6B7C3E),
+  Color(0xFF94553A),
+  Color(0xFF5B5EA6),
+];
+
+Color sourceColor(String source) {
+  if (source.isEmpty) return _palette[0];
+  var h = 0;
+  for (final c in source.codeUnits) {
+    h = (h * 31 + c) & 0x7fffffff;
+  }
+  return _palette[h % _palette.length];
+}
+
+/// 占位图：来源色块 + 首字母 + 刊物名。
+class CoverPlaceholder extends StatelessWidget {
+  final String source;
+  const CoverPlaceholder({super.key, required this.source});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = sourceColor(source);
+    final initial =
+        source.isEmpty ? '文' : String.fromCharCode(source.runes.first);
+    return Container(
+      color: color,
+      alignment: Alignment.center,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            initial,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 30,
+              fontWeight: FontWeight.w800,
+              fontFamily: 'Georgia',
+            ),
+          ),
+          if (source.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 2, 8, 0),
+              child: Text(
+                source,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Colors.white70, fontSize: 11),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+final _bytesCache = <String, Future<Uint8List>>{};
+
+Future<Uint8List> _download(String url) async {
+  final client = HttpClient();
+  client.connectionTimeout = const Duration(seconds: 8);
+  try {
+    final req = await client.getUrl(Uri.parse(url));
+    req.headers.set(HttpHeaders.userAgentHeader,
+        'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36');
+    final resp = await req.close().timeout(const Duration(seconds: 15));
+    if (resp.statusCode != 200) {
+      throw HttpException('封面图 HTTP ${resp.statusCode}', uri: Uri.parse(url));
+    }
+    final builder = BytesBuilder(copy: false);
+    await for (final chunk in resp) {
+      builder.add(chunk);
+    }
+    final bytes = builder.takeBytes();
+    if (bytes.isEmpty) throw const HttpException('封面图为空');
+    return bytes;
+  } finally {
+    client.close();
+  }
+}
+
+/// 按 URL 显示封面图（带全局下载缓存）。加载中显示占位；
+/// 加载失败默认显示占位，[hideOnError] 时改为整体不显示
+///（阅读页横幅用：图挂了就不占地方）。
+class CoverImageView extends StatelessWidget {
+  final String url;
+  final String source;
+  final bool hideOnError;
+
+  const CoverImageView({
+    super.key,
+    required this.url,
+    required this.source,
+    this.hideOnError = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (url.isEmpty) {
+      return hideOnError
+          ? const SizedBox.shrink()
+          : CoverPlaceholder(source: source);
+    }
+    final future = _bytesCache.putIfAbsent(url, () => _download(url));
+    return FutureBuilder<Uint8List>(
+      future: future,
+      builder: (context, snap) {
+        if (snap.hasData) {
+          return Image.memory(
+            snap.data!,
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+          );
+        }
+        if (snap.hasError) {
+          // 失败的下载不留在缓存里，下次展示还有机会重试。
+          _bytesCache.remove(url);
+          return hideOnError
+              ? const SizedBox.shrink()
+              : CoverPlaceholder(source: source);
+        }
+        return CoverPlaceholder(source: source);
+      },
+    );
+  }
+}
+
+/// 阅读页顶部封面横幅：有封面且图真加载成功了才显示并占位；
+/// 没封面、补拉没拿到、图下载失败，一律塌陷成零高度，不留空白。
+class ArticleCoverBanner extends StatefulWidget {
+  final Article article;
+  final AppState state;
+  final double height;
+
+  const ArticleCoverBanner({
+    super.key,
+    required this.article,
+    required this.state,
+    this.height = 190,
+  });
+
+  @override
+  State<ArticleCoverBanner> createState() => _ArticleCoverBannerState();
+}
+
+class _ArticleCoverBannerState extends State<ArticleCoverBanner> {
+  @override
+  void initState() {
+    super.initState();
+    widget.state.ensureCover(widget.article);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: widget.state,
+      builder: (context, _) {
+        final url = widget.state.coverFor(widget.article);
+        if (url.isEmpty) return const SizedBox.shrink();
+        final future = _bytesCache.putIfAbsent(url, () => _download(url));
+        return FutureBuilder<Uint8List>(
+          future: future,
+          builder: (context, snap) {
+            if (!snap.hasData) {
+              if (snap.hasError) _bytesCache.remove(url);
+              return const SizedBox.shrink();
+            }
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: SizedBox(
+                  height: widget.height,
+                  width: double.infinity,
+                  child: Image.memory(snap.data!,
+                      fit: BoxFit.cover, gaplessPlayback: true),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+/// 文章封面槽位：负责触发懒补拉并按文章实际封面渲染。
+/// - 文章自带 cover 或补拉缓存里有 → 显示图（失败按 [hideOnError] 处理）；
+/// - 都没有 → [placeholderWhenEmpty] 时显示占位，否则不占地方
+///   （阅读页横幅：没封面就不显示）。
+class ArticleCoverSlot extends StatefulWidget {
+  final Article article;
+  final AppState state;
+  final bool placeholderWhenEmpty;
+  final bool hideOnError;
+
+  const ArticleCoverSlot({
+    super.key,
+    required this.article,
+    required this.state,
+    this.placeholderWhenEmpty = true,
+    this.hideOnError = false,
+  });
+
+  @override
+  State<ArticleCoverSlot> createState() => _ArticleCoverSlotState();
+}
+
+class _ArticleCoverSlotState extends State<ArticleCoverSlot> {
+  @override
+  void initState() {
+    super.initState();
+    // 展示即补拉：数据里没封面才触发，state 内部有缓存与防重复。
+    widget.state.ensureCover(widget.article);
+  }
+
+  @override
+  void didUpdateWidget(ArticleCoverSlot old) {
+    super.didUpdateWidget(old);
+    if (old.article.id != widget.article.id) {
+      widget.state.ensureCover(widget.article);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: widget.state,
+      builder: (context, _) {
+        final url = widget.state.coverFor(widget.article);
+        if (url.isEmpty) {
+          return widget.placeholderWhenEmpty
+              ? CoverPlaceholder(source: widget.article.source)
+              : const SizedBox.shrink();
+        }
+        return CoverImageView(
+          url: url,
+          source: widget.article.source,
+          hideOnError: widget.hideOnError,
+        );
+      },
+    );
+  }
+}

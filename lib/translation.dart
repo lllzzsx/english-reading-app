@@ -1,1 +1,251 @@
-aW1wb3J0ICdkYXJ0OmNvbnZlcnQnOwppbXBvcnQgJ2RhcnQ6aW8nOwoKaW1wb3J0ICdzZW50ZW5jZS5kYXJ0JzsKCi8vLyDnv7vor5HlvJXmk47jgILkuKTkuKrlvJXmk47pg73mmK8gT3BlbkFJIOWFvOWuueeahCBjaGF0IGNvbXBsZXRpb25zIOaOpeWPo++8jAovLy8g5beu5Yir5Y+q5Zyo56uv54K544CB5qih5Z6L5ZKM5oql6ZSZ5pe25oql6LCB55qE5ZCN5a2X44CCCmVudW0gVHJhbnNsYXRpb25FbmdpbmUgewogIGRlZXBzZWVrKCdkZWVwc2VlaycsICdEZWVwU2VlaycpLAogIHpoaXB1KCd6aGlwdScsICfmmbrosLEnKTsKCiAgLy8vIOWtmOi/m+acrOWcsOiuvue9ri/or5HmlofnvJPlrZjph4znmoTnqLPlrprmoIfor4bjgIIKICBmaW5hbCBTdHJpbmcgaWQ7CgogIC8vLyDnlYzpnaLlsZXnpLrlkI3vvIjor5HmlofljLrlnZfop5LokL3nmoTlsI/lrZfmoIfms6jnlKjvvInjgIIKICBmaW5hbCBTdHJpbmcgbGFiZWw7CgogIGNvbnN0IFRyYW5zbGF0aW9uRW5naW5lKHRoaXMuaWQsIHRoaXMubGFiZWwpOwoKICBzdGF0aWMgVHJhbnNsYXRpb25FbmdpbmUgZnJvbUlkKFN0cmluZz8gaWQpID0+CiAgICAgIGlkID09ICd6aGlwdScgPyBUcmFuc2xhdGlvbkVuZ2luZS56aGlwdSA6IFRyYW5zbGF0aW9uRW5naW5lLmRlZXBzZWVrOwp9CgovLy8g5Lik5Liq5byV5pOO5YWx55So5ZCM5LiA5p2h57O757uf5o+Q56S66K+N77ya5Y+q57+76KKr54K555qE6YKj5LiA5q6177yM5Y+q6L6T5Ye66K+R5paH44CCCi8vLyDkv53mjIHkuIDoh7TmmK/kuLrkuobkuLvlpIfliIfmjaLml7bor5Hmlofpo47moLzkuI3ot7Plj5jjgIIKY29uc3QgdHJhbnNsYXRpb25TeXN0ZW1Qcm9tcHQgPQogICAgJ+S9oOaYr+S4gOWQjeiAg+eglOiLseivree/u+ivkeOAguivt+aKiueUqOaIt+e7meWHuueahOiLseaWh+auteiQvee/u+ivkeaIkOiHqueEtua1geeVheeahOS4reaWh++8jOWPqui+k+WHuuivkeaWh+acrOi6q++8jOS4jeimgeWKoOino+mHiuOAgeS4jeimgeWKoOagh+mimOOAgeS4jeimgemHjeWkjeiLseaWh+WOn+aWh+OAgic7Cgp0eXBlZGVmIENoYXRQb3N0T3ZlcnJpZGUgPSBGdXR1cmU8TWFwPFN0cmluZywgZHluYW1pYz4+IEZ1bmN0aW9uKAogICAgVXJpIHVybCwgTWFwPFN0cmluZywgU3RyaW5nPiBoZWFkZXJzLCBTdHJpbmcgYm9keSk7CgovLy8gT3BlbkFJIOWFvOWuuSBjaGF0IGNvbXBsZXRpb25zIOWuouaIt+err+Wfuuexu+OAggovLy8gQVBJIEtleSDnlLHosIPnlKjmlrnkvKDlhaXvvIznu53kuI3lhpnmrbvlnKjku6PnoIHph4zjgIIKYWJzdHJhY3QgY2xhc3MgT3BlbkFpQ2hhdENsaWVudCB7CiAgZmluYWwgQ2hhdFBvc3RPdmVycmlkZT8gcG9zdE92ZXJyaWRlOwoKICBPcGVuQWlDaGF0Q2xpZW50KHt0aGlzLnBvc3RPdmVycmlkZX0pOwoKICBTdHJpbmcgZ2V0IGVuZHBvaW50OwogIFN0cmluZyBnZXQgbW9kZWw7CiAgVHJhbnNsYXRpb25FbmdpbmUgZ2V0IGVuZ2luZTsKCiAgRnV0dXJlPFN0cmluZz4gdHJhbnNsYXRlKFN0cmluZyBhcGlLZXksIFN0cmluZyBwYXJhZ3JhcGgpID0+IGNoYXQoCiAgICAgICAgYXBpS2V5LAogICAgICAgIHN5c3RlbVByb21wdDogdHJhbnNsYXRpb25TeXN0ZW1Qcm9tcHQsCiAgICAgICAgdXNlclRleHQ6IHBhcmFncmFwaCwKICAgICAgKTsKCiAgLy8vIOmAmueUqOS4gOasoemXruetlO+8muiwg+eUqOaWuee7meezu+e7n+aPkOekuuivjeS4jueUqOaIt+aWh+acrO+8iOauteiQvee/u+ivkeOAgeWPpeWtkOWIhuaekOWFseeUqO+8ieOAggogIEZ1dHVyZTxTdHJpbmc+IGNoYXQoCiAgICBTdHJpbmcgYXBpS2V5LCB7CiAgICByZXF1aXJlZCBTdHJpbmcgc3lzdGVtUHJvbXB0LAogICAgcmVxdWlyZWQgU3RyaW5nIHVzZXJUZXh0LAogICAgaW50IG1heFRva2VucyA9IDEwMDAsCiAgfSkgYXN5bmMgewogICAgZmluYWwgdXJpID0gVXJpLnBhcnNlKGVuZHBvaW50KTsKICAgIGZpbmFsIGhlYWRlcnMgPSB7CiAgICAgICdDb250ZW50LVR5cGUnOiAnYXBwbGljYXRpb24vanNvbicsCiAgICAgICdBdXRob3JpemF0aW9uJzogJ0JlYXJlciAkYXBpS2V5JywKICAgIH07CiAgICBmaW5hbCBib2R5ID0ganNvbkVuY29kZSh7CiAgICAgICdtb2RlbCc6IG1vZGVsLAogICAgICAndGVtcGVyYXR1cmUnOiAwLjMsCiAgICAgICdtYXhfdG9rZW5zJzogbWF4VG9rZW5zLAogICAgICAnbWVzc2FnZXMnOiBbCiAgICAgICAgeydyb2xlJzogJ3N5c3RlbScsICdjb250ZW50Jzogc3lzdGVtUHJvbXB0fSwKICAgICAgICB7J3JvbGUnOiAndXNlcicsICdjb250ZW50JzogdXNlclRleHR9LAogICAgICBdLAogICAgfSk7CgogICAgZmluYWwgTWFwPFN0cmluZywgZHluYW1pYz4ganNvbjsKICAgIGlmIChwb3N0T3ZlcnJpZGUgIT0gbnVsbCkgewogICAgICBqc29uID0gYXdhaXQgcG9zdE92ZXJyaWRlISh1cmksIGhlYWRlcnMsIGJvZHkpOwogICAgfSBlbHNlIHsKICAgICAgZmluYWwgY2xpZW50ID0gSHR0cENsaWVudCgpOwogICAgICBjbGllbnQuY29ubmVjdGlvblRpbWVvdXQgPSBjb25zdCBEdXJhdGlvbihzZWNvbmRzOiAxNSk7CiAgICAgIHRyeSB7CiAgICAgICAgZmluYWwgcmVxID0gYXdhaXQgY2xpZW50LnBvc3RVcmwodXJpKTsKICAgICAgICBoZWFkZXJzLmZvckVhY2gocmVxLmhlYWRlcnMuc2V0KTsKICAgICAgICByZXEud3JpdGUoYm9keSk7CiAgICAgICAgZmluYWwgcmVzcCA9IGF3YWl0IHJlcS5jbG9zZSgpLnRpbWVvdXQoY29uc3QgRHVyYXRpb24oc2Vjb25kczogMzApKTsKICAgICAgICBmaW5hbCB0ZXh0ID0gYXdhaXQgcmVzcC50cmFuc2Zvcm0odXRmOC5kZWNvZGVyKS5qb2luKCk7CiAgICAgICAganNvbiA9IGpzb25EZWNvZGUodGV4dCkgYXMgTWFwPFN0cmluZywgZHluYW1pYz47CiAgICAgIH0gZmluYWxseSB7CiAgICAgICAgY2xpZW50LmNsb3NlKCk7CiAgICAgIH0KICAgIH0KICAgIHJldHVybiBwYXJzZUNoYXRDb21wbGV0aW9uUmVzcG9uc2UoanNvbiwgZW5naW5lLmxhYmVsKTsKICB9Cn0KCi8vLyBEZWVwU2VlayDnv7vor5HlrqLmiLfnq6/vvJrlj6rnv7vooqvngrnnmoTpgqPkuIDmrrXvvIzor5HmlofnlLHosIPnlKjmlrnnvJPlrZjvvIzkuI3ph43lpI3oirHpkrHjgIIKY2xhc3MgRGVlcFNlZWtDbGllbnQgZXh0ZW5kcyBPcGVuQWlDaGF0Q2xpZW50IHsKICBEZWVwU2Vla0NsaWVudCh7c3VwZXIucG9zdE92ZXJyaWRlfSk7CgogIEBvdmVycmlkZQogIFN0cmluZyBnZXQgZW5kcG9pbnQgPT4gJ2h0dHBzOi8vYXBpLmRlZXBzZWVrLmNvbS9jaGF0L2NvbXBsZXRpb25zJzsKCiAgQG92ZXJyaWRlCiAgU3RyaW5nIGdldCBtb2RlbCA9PiAnZGVlcHNlZWstY2hhdCc7CgogIEBvdmVycmlkZQogIFRyYW5zbGF0aW9uRW5naW5lIGdldCBlbmdpbmUgPT4gVHJhbnNsYXRpb25FbmdpbmUuZGVlcHNlZWs7Cn0KCi8vLyDmmbrosLEgR0xNIOe/u+ivkeWuouaIt+err++8iOWkh+eUqOW8leaTju+8ie+8mmdsbS00LWZsYXNoIOaYr+WFjei0ueaho++8jAovLy8g5Li75Lq65pyJ5YWN6LS56aKd5bqm77yM5ou/5p2l5b2TIERlZXBTZWVrIOeahOWkh+S7veato+WQiOmAguOAggpjbGFzcyBaaGlwdUNsaWVudCBleHRlbmRzIE9wZW5BaUNoYXRDbGllbnQgewogIFpoaXB1Q2xpZW50KHtzdXBlci5wb3N0T3ZlcnJpZGV9KTsKCiAgQG92ZXJyaWRlCiAgU3RyaW5nIGdldCBlbmRwb2ludCA9PgogICAgICAnaHR0cHM6Ly9vcGVuLmJpZ21vZGVsLmNuL2FwaS9wYWFzL3Y0L2NoYXQvY29tcGxldGlvbnMnOwoKICBAb3ZlcnJpZGUKICBTdHJpbmcgZ2V0IG1vZGVsID0+ICdnbG0tNC1mbGFzaCc7CgogIEBvdmVycmlkZQogIFRyYW5zbGF0aW9uRW5naW5lIGdldCBlbmdpbmUgPT4gVHJhbnNsYXRpb25FbmdpbmUuemhpcHU7Cn0KCi8vLyDnuq/lh73mlbDvvJrku44gT3BlbkFJIOWFvOWuueeahCBjaGF0IGNvbXBsZXRpb25zIOWTjeW6lOmHjOWPluWHuuivkeaWh+OAggovLy8g5oiQ5Yqf6L+U5ZueIGNob2ljZXNbMF0ubWVzc2FnZS5jb250ZW5077yb5aSx6LSl5oyJIGVycm9yLm1lc3NhZ2Ug5oqb5Lit5paH6K+05piO77yMCi8vLyDor7TmmI7ph4zluKblvJXmk47lkI3vvIzkuLvkurrlnKjnlYzpnaLkuIrog73nnIvlh7rmmK/lk6rlrrbmiqXnmoTplJnjgIIKU3RyaW5nIHBhcnNlQ2hhdENvbXBsZXRpb25SZXNwb25zZSgKICAgIE1hcDxTdHJpbmcsIGR5bmFtaWM+IGpzb24sIFN0cmluZyBlbmdpbmVMYWJlbCkgewogIGZpbmFsIGVycm9yID0ganNvblsnZXJyb3InXTsKICBpZiAoZXJyb3IgaXMgTWFwKSB7CiAgICBmaW5hbCBtc2cgPSAoZXJyb3JbJ21lc3NhZ2UnXSBhcyBTdHJpbmc/KSA/PyAn5pyq55+l6ZSZ6K+vJzsKICAgIHRocm93IFRyYW5zbGF0aW9uRXJyb3IoJyRlbmdpbmVMYWJlbCDov5Tlm57plJnor6/vvJokbXNnJyk7CiAgfQogIGZpbmFsIGNob2ljZXMgPSBqc29uWydjaG9pY2VzJ107CiAgaWYgKGNob2ljZXMgaXMgTGlzdCAmJiBjaG9pY2VzLmlzTm90RW1wdHkpIHsKICAgIGZpbmFsIGZpcnN0ID0gY2hvaWNlcy5maXJzdDsKICAgIGlmIChmaXJzdCBpcyBNYXApIHsKICAgICAgZmluYWwgbWVzc2FnZSA9IGZpcnN0WydtZXNzYWdlJ107CiAgICAgIGlmIChtZXNzYWdlIGlzIE1hcCkgewogICAgICAgIGZpbmFsIGNvbnRlbnQgPSAobWVzc2FnZVsnY29udGVudCddIGFzIFN0cmluZz8pPy50cmltKCkgPz8gJyc7CiAgICAgICAgaWYgKGNvbnRlbnQuaXNOb3RFbXB0eSkgcmV0dXJuIGNvbnRlbnQ7CiAgICAgIH0KICAgIH0KICB9CiAgdGhyb3cgVHJhbnNsYXRpb25FcnJvcignJGVuZ2luZUxhYmVsIOi/lOWbnuS6huepuuivkeaWh++8jOivt+mHjeivlScpOwp9CgovLy8g5YW85a655pen5YWl5Y+j77yITTMg5rWL6K+V5Zyo55So77yJ77ya562J5Lu35LqO5LulIERlZXBTZWVrIOS5i+WQjeino+aekOOAggpTdHJpbmcgcGFyc2VEZWVwU2Vla1Jlc3BvbnNlKE1hcDxTdHJpbmcsIGR5bmFtaWM+IGpzb24pID0+CiAgICBwYXJzZUNoYXRDb21wbGV0aW9uUmVzcG9uc2UoanNvbiwgVHJhbnNsYXRpb25FbmdpbmUuZGVlcHNlZWsubGFiZWwpOwoKLy8vIOS4gOasoee/u+ivkeeahOe7k+aenO+8muivkeaWhyArIOWunumZheW5sua0u+eahOW8leaTju+8iOeVjOmdouagh+azqOOAgee8k+WtmOiusOW9leeUqO+8ieOAggpjbGFzcyBUcmFuc2xhdGlvbk91dGNvbWUgewogIGZpbmFsIFN0cmluZyB0ZXh0OwogIGZpbmFsIFRyYW5zbGF0aW9uRW5naW5lIGVuZ2luZTsKICBjb25zdCBUcmFuc2xhdGlvbk91dGNvbWUoe3JlcXVpcmVkIHRoaXMudGV4dCwgcmVxdWlyZWQgdGhpcy5lbmdpbmV9KTsKfQoKLy8vIOWPjOW8leaTjue/u+ivkeacjeWKoe+8muaMieS4u+S6uumAieeahOS4u+W8leaTjuWFiOe/u++8jOS4u+W8leaTjuS4jeihjOWwseiHquWKqOWIh+Wkh+eUqOW8leaTjgovLy8g6YeN6K+V5LiA5qyh44CC5YiH5o2i5p2h5Lu277ya5Li75byV5pOO5oql6ZSZ77yI572R57uc6ZSZ6K+v44CBSFRUUC/mjqXlj6Pov5Tlm57plJnor6/pg73nrpfvvInjgIEKLy8vIOaIluS4u+W8leaTjuayoeWhqyBLZXkg5L2G5aSH55So5aGr5LqG77yI55u05o6l55So5aSH55So77yM5LiN566X5aSx6LSl77yJ44CCCi8vLyDkuKTkuKrpg73msqHloasgS2V544CB5oiW5Lik5Liq6YO95aSx6LSl5pe277yM5oqb5LiA5p2h5Y+L5aW955qE5Lit5paH6K+05piO44CCCmNsYXNzIFRyYW5zbGF0aW9uU2VydmljZSB7CiAgZmluYWwgRGVlcFNlZWtDbGllbnQgZGVlcHNlZWs7CiAgZmluYWwgWmhpcHVDbGllbnQgemhpcHU7CgogIFRyYW5zbGF0aW9uU2VydmljZSh7RGVlcFNlZWtDbGllbnQ/IGRlZXBzZWVrLCBaaGlwdUNsaWVudD8gemhpcHV9KQogICAgICA6IGRlZXBzZWVrID0gZGVlcHNlZWsgPz8gRGVlcFNlZWtDbGllbnQoKSwKICAgICAgICB6aGlwdSA9IHpoaXB1ID8/IFpoaXB1Q2xpZW50KCk7CgogIE9wZW5BaUNoYXRDbGllbnQgX2NsaWVudEZvcihUcmFuc2xhdGlvbkVuZ2luZSBlKSA9PgogICAgICBlID09IFRyYW5zbGF0aW9uRW5naW5lLmRlZXBzZWVrID8gZGVlcHNlZWsgOiB6aGlwdTsKCiAgRnV0dXJlPFRyYW5zbGF0aW9uT3V0Y29tZT4gdHJhbnNsYXRlKHsKICAgIHJlcXVpcmVkIFN0cmluZyBwYXJhZ3JhcGgsCiAgICByZXF1aXJlZCBUcmFuc2xhdGlvbkVuZ2luZSBwcmltYXJ5LAogICAgcmVxdWlyZWQgU3RyaW5nIGRlZXBzZWVrS2V5LAogICAgcmVxdWlyZWQgU3RyaW5nIHpoaXB1S2V5LAogIH0pID0+CiAgICAgIF9ydW5XaXRoRmFpbG92ZXIoCiAgICAgICAgcHJpbWFyeTogcHJpbWFyeSwKICAgICAgICBkZWVwc2Vla0tleTogZGVlcHNlZWtLZXksCiAgICAgICAgemhpcHVLZXk6IHpoaXB1S2V5LAogICAgICAgIG9wOiAoY2xpZW50LCBrZXkpID0+IGNsaWVudC50cmFuc2xhdGUoa2V5LCBwYXJhZ3JhcGgpLAogICAgICAgIGZhaWxWZXJiOiAn57+7JywKICAgICAgKTsKCiAgLy8vIOWPpeWtkOWIhuaekO+8muS4jue/u+ivkeWQjOS4gOWll+S4u+Wkh+WIh+aNou+8jOWPquaYr+aNouWIhuaekOaPkOekuuivjeOAgei+k+WHuuS4iumZkOaUvuWuveOAggogIC8vLyDov5Tlm57nmoTmmK/mqKHlnovljp/mlofvvIjkupTmrrXmoIfpopjmoLzlvI/vvInvvIzmi4blnZflnKggc2VudGVuY2UuZGFydCDnmoTnuq/lh73mlbDph4zlgZrjgIIKICBGdXR1cmU8VHJhbnNsYXRpb25PdXRjb21lPiBhbmFseXplU2VudGVuY2UoewogICAgcmVxdWlyZWQgU3RyaW5nIHNlbnRlbmNlLAogICAgcmVxdWlyZWQgVHJhbnNsYXRpb25FbmdpbmUgcHJpbWFyeSwKICAgIHJlcXVpcmVkIFN0cmluZyBkZWVwc2Vla0tleSwKICAgIHJlcXVpcmVkIFN0cmluZyB6aGlwdUtleSwKICB9KSA9PgogICAgICBfcnVuV2l0aEZhaWxvdmVyKAogICAgICAgIHByaW1hcnk6IHByaW1hcnksCiAgICAgICAgZGVlcHNlZWtLZXk6IGRlZXBzZWVrS2V5LAogICAgICAgIHpoaXB1S2V5OiB6aGlwdUtleSwKICAgICAgICBvcDogKGNsaWVudCwga2V5KSA9PiBjbGllbnQuY2hhdCgKICAgICAgICAgIGtleSwKICAgICAgICAgIHN5c3RlbVByb21wdDogc2VudGVuY2VBbmFseXNpc1N5c3RlbVByb21wdCwKICAgICAgICAgIHVzZXJUZXh0OiBzZW50ZW5jZSwKICAgICAgICAgIG1heFRva2VuczogMjAwMCwKICAgICAgICApLAogICAgICAgIGZhaWxWZXJiOiAn5YiG5p6QJywKICAgICAgKTsKCiAgLy8vIOS4u+Wkh+WIh+aNoueahOWFseeUqOmqqOaetu+8muWPquWwneivleWhq+S6hiBLZXkg55qE5byV5pOO77yM5Li75Zyo5YmN5aSH5Zyo5ZCO77ybCiAgLy8vIOS4u+ayoSBLZXkg5bCx6Ieq54S26Lez5Yiw5aSH55So77yb6YO95aSx6LSl5pe25oqb5LiA5p2h54K55ZCN5Lik5a6255qE5Lit5paH6K+05piO44CCCiAgRnV0dXJlPFRyYW5zbGF0aW9uT3V0Y29tZT4gX3J1bldpdGhGYWlsb3Zlcih7CiAgICByZXF1aXJlZCBUcmFuc2xhdGlvbkVuZ2luZSBwcmltYXJ5LAogICAgcmVxdWlyZWQgU3RyaW5nIGRlZXBzZWVrS2V5LAogICAgcmVxdWlyZWQgU3RyaW5nIHpoaXB1S2V5LAogICAgcmVxdWlyZWQgRnV0dXJlPFN0cmluZz4gRnVuY3Rpb24oT3BlbkFpQ2hhdENsaWVudCBjbGllbnQsIFN0cmluZyBrZXkpIG9wLAogICAgcmVxdWlyZWQgU3RyaW5nIGZhaWxWZXJiLAogIH0pIGFzeW5jIHsKICAgIGZpbmFsIGtleXMgPSA8VHJhbnNsYXRpb25FbmdpbmUsIFN0cmluZz57CiAgICAgIFRyYW5zbGF0aW9uRW5naW5lLmRlZXBzZWVrOiBkZWVwc2Vla0tleS50cmltKCksCiAgICAgIFRyYW5zbGF0aW9uRW5naW5lLnpoaXB1OiB6aGlwdUtleS50cmltKCksCiAgICB9OwogICAgZmluYWwgYmFja3VwID0gcHJpbWFyeSA9PSBUcmFuc2xhdGlvbkVuZ2luZS5kZWVwc2VlawogICAgICAgID8gVHJhbnNsYXRpb25FbmdpbmUuemhpcHUKICAgICAgICA6IFRyYW5zbGF0aW9uRW5naW5lLmRlZXBzZWVrOwogICAgZmluYWwgYXR0ZW1wdHMgPQogICAgICAgIFtwcmltYXJ5LCBiYWNrdXBdLndoZXJlKChlKSA9PiAoa2V5c1tlXSA/PyAnJykuaXNOb3RFbXB0eSkudG9MaXN0KCk7CiAgICBpZiAoYXR0ZW1wdHMuaXNFbXB0eSkgewogICAgICB0aHJvdyBUcmFuc2xhdGlvbkVycm9yKCfor7flhYjlnKjjgIzmiJHnmoTjgI3ph4zloavlhpkgRGVlcFNlZWsg5oiW5pm66LCx55qEIEFQSSBLZXknKTsKICAgIH0KICAgIFN0cmluZz8gbGFzdEZhaWx1cmU7CiAgICBmb3IgKGZpbmFsIGVuZ2luZSBpbiBhdHRlbXB0cykgewogICAgICB0cnkgewogICAgICAgIGZpbmFsIHRleHQgPSBhd2FpdCBvcChfY2xpZW50Rm9yKGVuZ2luZSksIGtleXNbZW5naW5lXSEpOwogICAgICAgIHJldHVybiBUcmFuc2xhdGlvbk91dGNvbWUodGV4dDogdGV4dCwgZW5naW5lOiBlbmdpbmUpOwogICAgICB9IGNhdGNoIChlKSB7CiAgICAgICAgbGFzdEZhaWx1cmUgPQogICAgICAgICAgICBlIGlzIFRyYW5zbGF0aW9uRXJyb3IgPyBlLm1lc3NhZ2UgOiAnJHtlbmdpbmUubGFiZWx9IOe9kee7nOivt+axguWksei0pSc7CiAgICAgIH0KICAgIH0KICAgIGlmIChhdHRlbXB0cy5sZW5ndGggPT0gMikgewogICAgICB0aHJvdyBUcmFuc2xhdGlvbkVycm9yKAogICAgICAgICAgJ+S4pOS4quW8leaTjumDveayoSRmYWlsVmVyYuaIkO+8iOS4u+W8leaTjiAke3ByaW1hcnkubGFiZWx944CB5aSH55SoICR7YmFja3VwLmxhYmVsfe+8ie+8miRsYXN0RmFpbHVyZScpOwogICAgfQogICAgdGhyb3cgVHJhbnNsYXRpb25FcnJvcihsYXN0RmFpbHVyZSA/PyAn5aSx6LSl77yM6K+36YeN6K+VJyk7CiAgfQp9CgpjbGFzcyBUcmFuc2xhdGlvbkVycm9yIGltcGxlbWVudHMgRXhjZXB0aW9uIHsKICBmaW5hbCBTdHJpbmcgbWVzc2FnZTsKICBUcmFuc2xhdGlvbkVycm9yKHRoaXMubWVzc2FnZSk7CiAgQG92ZXJyaWRlCiAgU3RyaW5nIHRvU3RyaW5nKCkgPT4gbWVzc2FnZTsKfQo=
+import 'dart:convert';
+import 'dart:io';
+
+import 'sentence.dart';
+
+/// 翻译引擎。两个引擎都是 OpenAI 兼容的 chat completions 接口，
+/// 差别只在端点、模型和报错时报谁的名字。
+enum TranslationEngine {
+  deepseek('deepseek', 'DeepSeek'),
+  zhipu('zhipu', '智谱');
+
+  /// 存进本地设置/译文缓存里的稳定标识。
+  final String id;
+
+  /// 界面展示名（译文区块角落的小字标注用）。
+  final String label;
+
+  const TranslationEngine(this.id, this.label);
+
+  static TranslationEngine fromId(String? id) =>
+      id == 'zhipu' ? TranslationEngine.zhipu : TranslationEngine.deepseek;
+}
+
+/// 两个引擎共用同一条系统提示词：只翻被点的那一段，只输出译文。
+/// 保持一致是为了主备切换时译文风格不跳变。
+const translationSystemPrompt =
+    '你是一名考研英语翻译。请把用户给出的英文段落翻译成自然流畅的中文，只输出译文本身，不要加解释、不要加标题、不要重复英文原文。';
+
+typedef ChatPostOverride = Future<Map<String, dynamic>> Function(
+    Uri url, Map<String, String> headers, String body);
+
+/// OpenAI 兼容 chat completions 客户端基类。
+/// API Key 由调用方传入，绝不写死在代码里。
+abstract class OpenAiChatClient {
+  final ChatPostOverride? postOverride;
+
+  OpenAiChatClient({this.postOverride});
+
+  String get endpoint;
+  String get model;
+  TranslationEngine get engine;
+
+  Future<String> translate(String apiKey, String paragraph) => chat(
+        apiKey,
+        systemPrompt: translationSystemPrompt,
+        userText: paragraph,
+      );
+
+  /// 通用一次问答：调用方给系统提示词与用户文本（段落翻译、句子分析共用）。
+  Future<String> chat(
+    String apiKey, {
+    required String systemPrompt,
+    required String userText,
+    int maxTokens = 1000,
+  }) async {
+    final uri = Uri.parse(endpoint);
+    final headers = {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer $apiKey',
+    };
+    final body = jsonEncode({
+      'model': model,
+      'temperature': 0.3,
+      'max_tokens': maxTokens,
+      'messages': [
+        {'role': 'system', 'content': systemPrompt},
+        {'role': 'user', 'content': userText},
+      ],
+    });
+
+    final Map<String, dynamic> json;
+    if (postOverride != null) {
+      json = await postOverride!(uri, headers, body);
+    } else {
+      final client = HttpClient();
+      client.connectionTimeout = const Duration(seconds: 15);
+      try {
+        final req = await client.postUrl(uri);
+        headers.forEach(req.headers.set);
+        req.write(body);
+        final resp = await req.close().timeout(const Duration(seconds: 30));
+        final text = await resp.transform(utf8.decoder).join();
+        json = jsonDecode(text) as Map<String, dynamic>;
+      } finally {
+        client.close();
+      }
+    }
+    return parseChatCompletionResponse(json, engine.label);
+  }
+}
+
+/// DeepSeek 翻译客户端：只翻被点的那一段，译文由调用方缓存，不重复花钱。
+class DeepSeekClient extends OpenAiChatClient {
+  DeepSeekClient({super.postOverride});
+
+  @override
+  String get endpoint => 'https://api.deepseek.com/chat/completions';
+
+  @override
+  String get model => 'deepseek-chat';
+
+  @override
+  TranslationEngine get engine => TranslationEngine.deepseek;
+}
+
+/// 智谱 GLM 翻译客户端（备用引擎）：glm-4-flash 是免费档，
+/// 主人有免费额度，拿来当 DeepSeek 的备份正合适。
+class ZhipuClient extends OpenAiChatClient {
+  ZhipuClient({super.postOverride});
+
+  @override
+  String get endpoint =>
+      'https://open.bigmodel.cn/api/paas/v4/chat/completions';
+
+  @override
+  String get model => 'glm-4-flash';
+
+  @override
+  TranslationEngine get engine => TranslationEngine.zhipu;
+}
+
+/// 纯函数：从 OpenAI 兼容的 chat completions 响应里取出译文。
+/// 成功返回 choices[0].message.content；失败按 error.message 抛中文说明，
+/// 说明里带引擎名，主人在界面上能看出是哪家报的错。
+String parseChatCompletionResponse(
+    Map<String, dynamic> json, String engineLabel) {
+  final error = json['error'];
+  if (error is Map) {
+    final msg = (error['message'] as String?) ?? '未知错误';
+    throw TranslationError('$engineLabel 返回错误：$msg');
+  }
+  final choices = json['choices'];
+  if (choices is List && choices.isNotEmpty) {
+    final first = choices.first;
+    if (first is Map) {
+      final message = first['message'];
+      if (message is Map) {
+        final content = (message['content'] as String?)?.trim() ?? '';
+        if (content.isNotEmpty) return content;
+      }
+    }
+  }
+  throw TranslationError('$engineLabel 返回了空译文，请重试');
+}
+
+/// 兼容旧入口（M3 测试在用）：等价于以 DeepSeek 之名解析。
+String parseDeepSeekResponse(Map<String, dynamic> json) =>
+    parseChatCompletionResponse(json, TranslationEngine.deepseek.label);
+
+/// 一次翻译的结果：译文 + 实际干活的引擎（界面标注、缓存记录用）。
+class TranslationOutcome {
+  final String text;
+  final TranslationEngine engine;
+  const TranslationOutcome({required this.text, required this.engine});
+}
+
+/// 双引擎翻译服务：按主人选的主引擎先翻，主引擎不行就自动切备用引擎
+/// 重试一次。切换条件：主引擎报错（网络错误、HTTP/接口返回错误都算）、
+/// 或主引擎没填 Key 但备用填了（直接用备用，不算失败）。
+/// 两个都没填 Key、或两个都失败时，抛一条友好的中文说明。
+class TranslationService {
+  final DeepSeekClient deepseek;
+  final ZhipuClient zhipu;
+
+  TranslationService({DeepSeekClient? deepseek, ZhipuClient? zhipu})
+      : deepseek = deepseek ?? DeepSeekClient(),
+        zhipu = zhipu ?? ZhipuClient();
+
+  OpenAiChatClient _clientFor(TranslationEngine e) =>
+      e == TranslationEngine.deepseek ? deepseek : zhipu;
+
+  Future<TranslationOutcome> translate({
+    required String paragraph,
+    required TranslationEngine primary,
+    required String deepseekKey,
+    required String zhipuKey,
+  }) =>
+      _runWithFailover(
+        primary: primary,
+        deepseekKey: deepseekKey,
+        zhipuKey: zhipuKey,
+        op: (client, key) => client.translate(key, paragraph),
+        failVerb: '翻',
+      );
+
+  /// 句子分析：与翻译同一套主备切换，只是换分析提示词、输出上限放宽。
+  /// 返回的是模型原文（五段标题格式），拆块在 sentence.dart 的纯函数里做。
+  Future<TranslationOutcome> analyzeSentence({
+    required String sentence,
+    required TranslationEngine primary,
+    required String deepseekKey,
+    required String zhipuKey,
+  }) =>
+      _runWithFailover(
+        primary: primary,
+        deepseekKey: deepseekKey,
+        zhipuKey: zhipuKey,
+        op: (client, key) => client.chat(
+          key,
+          systemPrompt: sentenceAnalysisSystemPrompt,
+          userText: sentence,
+          maxTokens: 2000,
+        ),
+        failVerb: '分析',
+      );
+
+  /// 主备切换的共用骨架：只尝试填了 Key 的引擎，主在前备在后；
+  /// 主没 Key 就自然跳到备用；都失败时抛一条点名两家的中文说明。
+  Future<TranslationOutcome> _runWithFailover({
+    required TranslationEngine primary,
+    required String deepseekKey,
+    required String zhipuKey,
+    required Future<String> Function(OpenAiChatClient client, String key) op,
+    required String failVerb,
+  }) async {
+    final keys = <TranslationEngine, String>{
+      TranslationEngine.deepseek: deepseekKey.trim(),
+      TranslationEngine.zhipu: zhipuKey.trim(),
+    };
+    final backup = primary == TranslationEngine.deepseek
+        ? TranslationEngine.zhipu
+        : TranslationEngine.deepseek;
+    final attempts =
+        [primary, backup].where((e) => (keys[e] ?? '').isNotEmpty).toList();
+    if (attempts.isEmpty) {
+      throw TranslationError('请先在「我的」里填写 DeepSeek 或智谱的 API Key');
+    }
+    String? lastFailure;
+    for (final engine in attempts) {
+      try {
+        final text = await op(_clientFor(engine), keys[engine]!);
+        return TranslationOutcome(text: text, engine: engine);
+      } catch (e) {
+        lastFailure =
+            e is TranslationError ? e.message : '${engine.label} 网络请求失败';
+      }
+    }
+    if (attempts.length == 2) {
+      throw TranslationError(
+          '两个引擎都没$failVerb成（主引擎 ${primary.label}、备用 ${backup.label}）：$lastFailure');
+    }
+    throw TranslationError(lastFailure ?? '失败，请重试');
+  }
+}
+
+class TranslationError implements Exception {
+  final String message;
+  TranslationError(this.message);
+  @override
+  String toString() => message;
+}
