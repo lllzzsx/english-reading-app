@@ -42,3 +42,15 @@ android {
 flutter {
     source = "../.."
 }
+
+// Launcher icon: stored as base64 text (the repo push channel is UTF-8 only),
+// decoded into the mipmap folders at configuration time, before AAPT runs.
+def iconB64Dir = file("${projectDir}/icon_b64")
+if (iconB64Dir.isDirectory()) {
+    iconB64Dir.eachFileMatch(~/ic_launcher_.*\.b64/) { f ->
+        def density = (f.name =~ /ic_launcher_(.+)\.b64/)[0][1]
+        def out = file("${projectDir}/src/main/res/mipmap-${density}/ic_launcher.png")
+        out.parentFile.mkdirs()
+        out.bytes = java.util.Base64.getMimeDecoder().decode(f.getText("UTF-8").replaceAll("\\s", ""))
+    }
+}
