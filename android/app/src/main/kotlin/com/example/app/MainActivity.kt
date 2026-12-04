@@ -86,10 +86,15 @@ class MainActivity : FlutterActivity() {
                         // M10：朗读模式可带语速/声音名。顺序必须是
                         // 先语言后声音——setLanguage 会把声音重置成
                         // 该语言的默认声音，先设的声音会被冲掉。
+                        // 语速/音调（M10b）在语言之后、声音之前应用。
                         // 每次开口都重应用，无状态、换段不丢设置。
                         val rate = call.argument<Double>("rate")
                         if (rate != null) {
                             tts?.setSpeechRate(rate.toFloat().coerceIn(0.5f, 2.0f))
+                        }
+                        val pitch = call.argument<Double>("pitch")
+                        if (pitch != null) {
+                            tts?.setPitch(pitch.toFloat().coerceIn(0.5f, 2.0f))
                         }
                         val voiceName = call.argument<String>("voice")
                         if (!voiceName.isNullOrEmpty()) {
@@ -107,6 +112,16 @@ class MainActivity : FlutterActivity() {
                     val rate = call.argument<Double>("rate") ?: 1.0
                     ensureSpeakEngine()
                     val rc = tts?.setSpeechRate(rate.toFloat().coerceIn(0.5f, 2.0f))
+                    result.success(rc == TextToSpeech.SUCCESS)
+                }
+                "setPitch" -> {
+                    // M10b：只设音调（与 setRate 同构；speak 带 pitch
+                    // 参数时也会应用）。注意 setSpeechRate/setPitch 是
+                    // 实例级设置，引擎被 ensureSpeakEngine 重绑后要靠
+                    // speak 时随参重应用兜底，Dart 侧每次开口都带参。
+                    val pitch = call.argument<Double>("pitch") ?: 1.0
+                    ensureSpeakEngine()
+                    val rc = tts?.setPitch(pitch.toFloat().coerceIn(0.5f, 2.0f))
                     result.success(rc == TextToSpeech.SUCCESS)
                 }
                 "setVoice" -> {

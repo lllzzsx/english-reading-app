@@ -115,8 +115,16 @@ class AppState extends ChangeNotifier {
   /// 同一 URL 的文章换 id 供稿也丢不了进度。
   final Map<String, int> readProgress = {};
 
+  /// 阅读滚动位置表（M10b）：key 与 [readProgress] 同口径（dedupeKey），
+  /// value = 上次退出阅读页时的滚动像素偏移。进度百分比是「读到几成」，
+  /// 这张表是「停在哪个像素」——重进文章自动滑回原位靠它（百分比做
+  /// 内容变化时的校验与兜底，见 progress.dart 的 restoreScrollOffset）。
+  final Map<String, int> readOffsets = {};
+
   /// 朗读设置（M10）：语速 0.5–2.0 与选定的声音名（空 = 引擎默认）。
+  /// 音调（M10b）：0.5–2.0，默认 1.0。
   double ttsRate = 1.0;
+  double ttsPitch = 1.0;
   String ttsVoiceName = '';
 
   /// 句子收藏（独立模块，与文章收藏/生词本分开存、分开展示）。
@@ -251,7 +259,9 @@ class AppState extends ChangeNotifier {
     favArticles.addAll(store.articleFavs);
     readArticles.addAll(store.readArticles);
     readProgress.addAll(store.loadReadProgress());
+    readOffsets.addAll(store.loadReadOffsets());
     ttsRate = store.ttsRate;
+    ttsPitch = store.ttsPitch;
     ttsVoiceName = store.ttsVoiceName;
     translations.addAll(store.loadTranslations());
     library = store.loadLibrary();
@@ -384,9 +394,21 @@ class AppState extends ChangeNotifier {
   }
 
   /// 把进度表落盘并通知一次（阅读页退出/滚动停止/朗读暂停时调用）。
+  /// M10b 起连滚动位置表一起落盘（同一次 flush 时机，口径一致）。
   Future<void> persistProgress() async {
     await store.saveReadProgress(readProgress);
+    await store.saveReadOffsets(readOffsets);
     notifyListeners();
+  }
+
+  /// 某篇文章上次的滚动像素偏移；没存过返回 null（与存了 0 区分：
+  /// 0 是「停在开头」，null 是「从没读过」）。
+  int? scrollOffsetFor(Article a) => readOffsets[a.dedupeKey];
+
+  /// 记一次滚动位置（像素）。滚动中高频调用，只改内存，
+  /// 落盘时机与进度表一致（[persistProgress]）。
+  void recordScrollOffset(Article a, int pixels) {
+    readOffsets[a.dedupeKey] = pixels < 0 ? 0 : pixels;
   }
 
   // ---------- 朗读设置（M10） ----------
@@ -394,6 +416,12 @@ class AppState extends ChangeNotifier {
   Future<void> setTtsRate(double rate) async {
     ttsRate = rate.clamp(0.5, 2.0);
     await store.saveTtsRate(ttsRate);
+    notifyListeners();
+  }
+
+  Future<void> setTtsPitch(double pitch) async {
+    ttsPitch = pitch.clamp(0.5, 2.0);
+    await store.saveTtsPitch(ttsPitch);
     notifyListeners();
   }
 

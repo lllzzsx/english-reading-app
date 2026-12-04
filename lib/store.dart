@@ -225,6 +225,27 @@ Map<String, int> decodeReadProgress(Object? raw) {
 Map<String, int> encodeReadProgress(Map<String, int> progress) =>
     Map.of(progress);
 
+/// 纯函数：阅读滚动位置表 <-> JSON 对象（M10b）。键与进度表同口径
+/// （dedupeKey），值 = 像素偏移（>= 0 的整数，**不夹到 100**——它不是
+/// 百分比）。坏值（非数字、负数）跳过/归零，老数据无此表按空表处理。
+/// 用途：重进文章时按像素精确回到上次位置（见 progress.dart 的
+/// restoreScrollOffset 与阅读页恢复逻辑）。
+Map<String, int> decodeReadOffsets(Object? raw) {
+  if (raw is! Map) return {};
+  final out = <String, int>{};
+  for (final e in raw.entries) {
+    final v = e.value;
+    if (v is num) {
+      final px = v.toInt();
+      out[e.key.toString()] = px < 0 ? 0 : px;
+    }
+  }
+  return out;
+}
+
+Map<String, int> encodeReadOffsets(Map<String, int> offsets) =>
+    Map.of(offsets);
+
 /// 纯函数：译文缓存瘦身——超过上限时按时间戳丢最旧的，保留 [max] 条。
 Map<String, Map<String, dynamic>> pruneTranslationCache(
   Map<String, Map<String, dynamic>> cache, [
@@ -360,6 +381,16 @@ class AppStore {
     await _flush();
   }
 
+  /// 阅读滚动位置表（M10b）：dedupeKey -> 上次退出时的滚动像素偏移。
+  /// 与进度表分开存：进度是比例（跨设备/内容微变也稳），偏移是像素
+  /// （同设备同内容时精确）。恢复时两者互相校验，见 progress.dart。
+  Map<String, int> loadReadOffsets() => decodeReadOffsets(_doc['read_offsets']);
+
+  Future<void> saveReadOffsets(Map<String, int> offsets) async {
+    _doc['read_offsets'] = encodeReadOffsets(offsets);
+    await _flush();
+  }
+
   /// 朗读设置（M10）：语速（0.5–2.0，默认 1.0）与选定的声音名
   /// （空 = 用引擎默认声音）。只存朗读模式用，查词发音不跟随。
   double get ttsRate {
@@ -370,6 +401,19 @@ class AppStore {
 
   Future<void> saveTtsRate(double v) async {
     _doc['tts_rate'] = v;
+    await _flush();
+  }
+
+  /// 朗读音调（M10b）：0.5–2.0，默认 1.0。用户嫌合成音「没人味」，
+  /// 音调是除语速/换声音外第三个可调维度（setPitch）。
+  double get ttsPitch {
+    final v = _doc['tts_pitch'];
+    if (v is num) return v.toDouble().clamp(0.5, 2.0);
+    return 1.0;
+  }
+
+  Future<void> saveTtsPitch(double v) async {
+    _doc['tts_pitch'] = v;
     await _flush();
   }
 

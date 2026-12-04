@@ -20,11 +20,12 @@ import 'package:flutter/services.dart';
 ///
 /// M10 朗读模式新增的 Flutter -> 原生方法：
 /// - 'setRate' {rate} -> bool（语速 0.5–2.0，setSpeechRate）
+/// - 'setPitch' {pitch} -> bool（音调 0.5–2.0，setPitch，M10b）
 /// - 'listVoices' -> List<{name, locale}>（引擎可用的英文声音）
 /// - 'setVoice' {name} -> bool（按声音名切换；找不到返回 false）
-/// - 'speak' 可带 {rate, voice}：开口前先在原生侧应用语速/声音
-///   （setLanguage 会把声音重置为该语言的默认声音，所以顺序是
-///   先语言后声音，每次开口都重应用一遍，无状态、最稳）。
+/// - 'speak' 可带 {rate, pitch, voice}：开口前先在原生侧应用语速/
+///   音调/声音（setLanguage 会把声音重置为该语言的默认声音，所以
+///   顺序是先语言后声音，每次开口都重应用一遍，无状态、最稳）。
 ///
 /// Android 的 TTS 没有真暂停：暂停 = stop，恢复 = 从当前段重读，本类不假装有暂停。
 /// 本机沙箱打不了 APK，这一层在本机只能用注入假通道单测协议，
@@ -86,15 +87,17 @@ class TtsService {
 
   /// 朗读一段文本。[id] 是这段的唯一标识，读完时经 onUtteranceDone 回传。
   /// 成功开口返回 true；引擎不可用抛 [TtsUnavailable]，界面给友好提示。
-  /// [rate] / [voiceName] 给了就在开口前应用（M10 朗读模式的语速/声音）；
-  /// 不给就沿用引擎当前设置（阅读页旧朗读、查词发音都不受影响）。
+  /// [rate] / [pitch] / [voiceName] 给了就在开口前应用（M10 朗读模式
+  /// 的语速/音调/声音）；不给就沿用引擎当前设置（阅读页旧朗读、
+  /// 查词发音都不受影响）。
   Future<bool> speak(String id, String text,
-      {double? rate, String? voiceName}) async {
+      {double? rate, double? pitch, String? voiceName}) async {
     try {
       final r = await _invoke('speak', {
         'id': id,
         'text': text,
         if (rate != null) 'rate': rate,
+        if (pitch != null) 'pitch': pitch,
         if (voiceName != null && voiceName.isNotEmpty) 'voice': voiceName,
       });
       return r == true;
@@ -117,6 +120,18 @@ class TtsService {
     }
   }
 
+  /// 设音调（0.5–2.0，M10b）。与 [setRate] 同口径：不可用静默 false。
+  Future<bool> setPitch(double pitch) async {
+    try {
+      final r = await _invoke('setPitch', {'pitch': pitch.clamp(0.5, 2.0)});
+      return r == true;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
   /// 枚举引擎可用的英文声音（M10）。没有/通道缺失返回空列表，
   /// 界面据此隐藏声音选择（不假装有多个声音可选）。
   Future<List<TtsVoice>> listVoices() async {
@@ -124,10 +139,13 @@ class TtsService {
       final r = await _invoke('listVoices');
       if (r is! List) return const [];
       final out = <TtsVoice>[];
+      final seenNames = <String>{};
       for (final item in r) {
         if (item is Map) {
           final name = '${item['name'] ?? ''}';
-          if (name.isNotEmpty) {
+          // 同名声音只留第一条：个别引擎会把同一 Voice 重复上报，
+          // 下拉里出现两个一模一样的选项只会让人困惑。
+          if (name.isNotEmpty && seenNames.add(name)) {
             out.add(TtsVoice(name: name, locale: '${item['locale'] ?? ''}'));
           }
         }

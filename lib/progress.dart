@@ -47,3 +47,35 @@ List<Article> filterArticlesByStatus(
   if (status == null) return List.of(articles);
   return articles.where((a) => statusOf(a) == status).toList();
 }
+
+/// 重进文章时应恢复到的滚动像素偏移（M10b，纯函数）；返回 null 表示
+/// 不恢复（从头开始）。规则：
+/// - 已读完（[finished]）→ null：读完重进通常是重读，从头开始；
+/// - 进度不在 2%–98% 之间 → null：刚开头没必要恢复，98% 以上约等于
+///   读完（与状态推导的「≥100 才算读完」留了缓冲，避免把人扔到
+///   只剩一两行的页尾）；
+/// - 内容还没布局出可滚空间（[maxExtent] <= 0）→ null；
+/// - 存过像素偏移（[savedOffset]）且与百分比推算的位置相差在容差内
+///   （6% 全程 + 48px，吸收字体加载/封面图迟到造成的排版微变）→ 用
+///   像素偏移（精确）；相差过大说明内容或来源变了（比如朗读模式把
+///   百分比推过了阅读页存的偏移）→ 改用百分比 × 全程（跟最新的
+///   百分比走）；
+/// - 没存过偏移 → 百分比 × 全程。
+double? restoreScrollOffset({
+  required int percent,
+  required int? savedOffset,
+  required double maxExtent,
+  required bool finished,
+}) {
+  if (finished) return null;
+  if (percent < 2 || percent > 98) return null;
+  if (maxExtent <= 0) return null;
+  final byPercent = percent / 100 * maxExtent;
+  if (savedOffset != null && savedOffset >= 0) {
+    final slack = maxExtent * 0.06 + 48;
+    if ((savedOffset - byPercent).abs() <= slack) {
+      return savedOffset.clamp(0, maxExtent.toInt()).toDouble();
+    }
+  }
+  return byPercent;
+}
