@@ -26,7 +26,7 @@ jobs:
           cache: true
 
       - name: Regenerate Android scaffold (wrapper jar, icons)
-        run: flutter create --platforms=android .
+        run: flutter create --platforms=android --project-name english_reading_app .
 
       - name: Restore custom MainActivity (TTS channel)
         run: git checkout -- android/app/src/main/kotlin || true
