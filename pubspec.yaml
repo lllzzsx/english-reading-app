@@ -1,7 +1,7 @@
 name: english_reading_app
 description: 考研英语一阅读 App（自用）— 每日 3 篇分级文章、点词查词、段落翻译、双收藏。
 publish_to: "none"
-version: 0.5.0+9
+version: 0.6.0+11
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
@@ -17,7 +17,20 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # 内置开源衬线字体（M6）：Lora / Literata 的拉丁子集静态 TTF，
+  # 每家 400/500/600/700 四档真实字重（非合成加粗），来源见 M6-report。
+  # 推送通道只收 UTF-8 文本、二进制 TTF 推不上去，故字体以 base64
+  # 纯文本存放在 assets/fonts_b64/，启动时由 lib/font_bootstrap.dart
+  # 解码后用 FontLoader 运行时注册（不再用 pubspec fonts: 段）。
   assets:
+    - assets/fonts_b64/lora_regular.b64
+    - assets/fonts_b64/lora_medium.b64
+    - assets/fonts_b64/lora_semibold.b64
+    - assets/fonts_b64/lora_bold.b64
+    - assets/fonts_b64/literata_regular.b64
+    - assets/fonts_b64/literata_medium.b64
+    - assets/fonts_b64/literata_semibold.b64
+    - assets/fonts_b64/literata_bold.b64
     - assets/articles.json
     - assets/dict_00.json
     - assets/dict_01.json
@@ -36,6 +49,19 @@ flutter:
     - assets/dict_14.json
     - assets/dict_15.json
     - assets/dict_16.json
+    - assets/dict_17.json
+    - assets/dict_18.json
+    - assets/dict_19.json
+    - assets/dict_20.json
+    - assets/dict_21.json
+    - assets/dict_22.json
+    - assets/dict_23.json
+    - assets/dict_24.json
+    - assets/dict_25.json
+    - assets/dict_26.json
+    - assets/dict_27.json
+    - assets/dict_28.json
+    - assets/dict_29.json
     - assets/lemma_index_a.json
     - assets/lemma_index_b.json
     - assets/lemma_index_c.json

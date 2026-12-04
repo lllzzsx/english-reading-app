@@ -54,8 +54,8 @@ class _PressScaleState extends State<_PressScale> {
 }
 
 /// 朗读引擎诊断卡（M5 阶段 C）：进设置页即查一次系统 TTS 的真实状态，
-/// 区分「没装引擎 / 英文语音数据缺失 / 就绪」，并给对应的解决指引，
-/// 不再只有一句笼统的「朗读不可用」。
+/// 区分「没装引擎 / 引擎在但 App 没绑上 / 英文语音数据缺失 / 就绪」，
+/// 并给对应的解决指引，不再只有一句笼统的「朗读不可用」。
 class _TtsDiagnosisCard extends StatefulWidget {
   const _TtsDiagnosisCard();
 
@@ -128,6 +128,13 @@ class _TtsDiagnosisCardState extends State<_TtsDiagnosisCard> {
                   '这台手机没装（或没启用）文字转语音引擎。去 系统设置 → '
                   '更多设置 → 语言与输入法 → 文字转语音（不同品牌位置略有差异），'
                   '装一个支持英文的引擎（如 Google 文字转语音、讯飞）后再回来点「重新检测」。',
+                  style: hintStyle,
+                )
+              else if (d.bindFailed)
+                Text(
+                  '引擎已经装上了，但 App 这次没能连上它。先点「重新检测」再试一次；'
+                  '还不行的话，去 系统设置 → 文字转语音，把首选引擎重新选一遍'
+                  '（选别的再选回来也行），然后彻底关掉 App 重开再检测。',
                   style: hintStyle,
                 )
               else if (d.englishMissingData) ...[
@@ -1171,14 +1178,21 @@ class _HomePageState extends State<HomePage> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                SegmentedButton<ReaderFontFamily>(
-                  segments: ReaderFontFamily.values
-                      .map((f) =>
-                          ButtonSegment(value: f, label: Text(f.label)))
-                      .toList(),
-                  selected: {widget.state.appearance.fontFamily},
-                  onSelectionChanged: (s) =>
-                      widget.state.setFontFamily(s.first),
+                // M6：字体增至五选且标签变长（暖衬线·Lora 等），
+                // SegmentedButton 一行塞不下，改用可换行的 ChoiceChip 组。
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final f in ReaderFontFamily.values)
+                      ChoiceChip(
+                        label: Text(f.label),
+                        selected: widget.state.appearance.fontFamily == f,
+                        onSelected: (sel) {
+                          if (sel) widget.state.setFontFamily(f);
+                        },
+                      ),
+                  ],
                 ),
                 const SizedBox(height: 12),
                 Row(

@@ -258,6 +258,23 @@ TranslationError describeChatException(String engineLabel, Object error) {
   );
 }
 
+/// 纯函数：拼「两个引擎都失败」的用户可见报错——每家各报各的错，
+/// 形如「两个引擎都没翻成：DeepSeek 401：…；智谱 网络请求失败：…」。
+/// [failures] 是 (引擎, 该引擎的失败说明) 列表，按尝试顺序（主在前）；
+/// 单条说明若没带引擎名前缀（少数兜底文案），这里补上「引擎名：」，
+/// 保证每一段都能对上号。
+String formatDualEngineFailure({
+  required String failVerb,
+  required List<(TranslationEngine, String)> failures,
+}) {
+  final parts = failures.map((f) {
+    final label = f.$1.label;
+    final msg = f.$2.trim();
+    return msg.startsWith(label) ? msg : '$label：$msg';
+  }).toList();
+  return '两个引擎都没$failVerb成：${parts.join('；')}';
+}
+
 /// 一次翻译的结果：译文 + 实际干活的引擎（界面标注、缓存记录用）。
 class TranslationOutcome {
   final String text;
@@ -339,7 +356,9 @@ class TranslationService {
       );
 
   /// 主备切换的共用骨架：只尝试填了 Key 的引擎，主在前备在后；
-  /// 主没 Key 就自然跳到备用；都失败时抛一条点名两家的中文说明。
+  /// 主没 Key 就自然跳到备用；都失败时抛一条点名两家、且每家各报
+  /// 各错的中文说明（M6：不再只报最后一家，主人能看出是两家都挂了
+  /// 还是各挂各的）。
   Future<TranslationOutcome> _runWithFailover({
     required TranslationEngine primary,
     required String deepseekKey,
@@ -362,7 +381,7 @@ class TranslationService {
         kind: TranslationErrorKind.noKey,
       );
     }
-    String? lastFailure;
+    final failures = <(TranslationEngine, String)>[];
     for (final engine in attempts) {
       try {
         final text = await op(_clientFor(engine), keys[engine]!);
@@ -370,16 +389,22 @@ class TranslationService {
       } catch (e) {
         // TranslationError 自带原话（状态码/服务端消息）直接用；
         // 其他异常（假客户端测试、通道异常）按类别翻成带引擎名的说明。
-        lastFailure = e is TranslationError
-            ? e.message
-            : describeChatException(engine.label, e).message;
+        failures.add((
+          engine,
+          e is TranslationError
+              ? e.message
+              : describeChatException(engine.label, e).message,
+        ));
       }
     }
-    if (attempts.length == 2) {
-      throw TranslationError(
-          '两个引擎都没$failVerb成（主引擎 ${primary.label}、备用 ${backup.label}）：$lastFailure');
+    if (failures.length == 2) {
+      throw TranslationError(formatDualEngineFailure(
+        failVerb: failVerb,
+        failures: failures,
+      ));
     }
-    throw TranslationError(lastFailure ?? '失败，请重试');
+    throw TranslationError(
+        failures.isEmpty ? '失败，请重试' : failures.first.$2);
   }
 }
 

@@ -1,4 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 联网权限（M6 补上，此前清单里一条 uses-permission 都没有）：
+         段落翻译/AI 补全要打 DeepSeek/智谱接口、封面图要拉图床、
+         查词发音要播有道在线音频、每日文章源要拉 JSON——没有
+         INTERNET 权限的话 release 包连 socket 都开不了，真机上全都
+         表现为「连不上服务器」。ACCESS_NETWORK_STATE 供连通性判断。 -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <application
         android:label="考研阅读"
         android:name="${applicationName}"
@@ -40,6 +47,13 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- 朗读诊断要靠 PackageManager 枚举已装的 TTS 引擎
+             （android.intent.action.TTS_SERVICE）。Android 11+ 的包可见性
+             规则下，不声明 <queries> 的话 queryIntentServices 会查不到
+             任何引擎（M5 真机误报「未检测到朗读引擎」的原因之一）。 -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE"/>
         </intent>
     </queries>
 </manifest>

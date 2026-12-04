@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 /// 协议：
 /// - Flutter -> 原生：'isAvailable' -> bool（引擎可用且英文语音就绪）
 ///                    'speak' {id, text} -> bool（是否成功开口）
+///                    'speakWord' {text, locale} -> bool（M6：单个词发音
+///                      兜底，locale = 'en-US' 美音 / 'en-GB' 英音）
 ///                    'stop' -> null
 ///                    'diagnose' -> Map（M5 阶段 C：引擎/英文语音诊断）
 ///                    'installVoiceData' -> bool（拉起系统语音数据安装页）
@@ -79,6 +81,24 @@ class TtsService {
     }
   }
 
+  /// 用系统 TTS 念一个单词（M6：查词发音的离线兜底）。
+  /// [american] = true 念美音（en-US），false 念英音（en-GB）；
+  /// 原生侧在所求口音没装语音数据时会退到另一种英语口音。
+  /// 引擎不可用/通道缺失返回 false，不抛错（调用方决定提示文案）。
+  Future<bool> speakWord(String word, {required bool american}) async {
+    try {
+      final r = await _invoke('speakWord', {
+        'text': word,
+        'locale': american ? 'en-US' : 'en-GB',
+      });
+      return r == true;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
   /// TTS 诊断（M5 阶段 C）：区分没引擎/缺英文语音/就绪，给设置页
   /// 显示真实状态与对应指引。通道缺失时返回全 false 的空诊断。
   Future<TtsDiagnosis> diagnose() async {
@@ -133,7 +153,8 @@ class TtsDiagnosis {
   /// 装了 TTS 引擎吗。
   final bool enginePresent;
 
-  /// 默认引擎包名（如 com.google.android.tts），没有则空串。
+  /// 默认引擎的可读名（原生侧能解析出应用标签时是标签，如
+  /// 「Google 语音识别和语音合成」，否则退回包名），没有则空串。
   final String engineName;
 
   /// 已装引擎个数。
@@ -148,6 +169,10 @@ class TtsDiagnosis {
   /// 引擎初始化成功且英文就绪（= isAvailable 的口径）。
   final bool ready;
 
+  /// 引擎明明装了，但 App 这次没能绑上它（绑定失败/超时）。
+  /// 与「没装引擎」是两回事，指引文案也不同，别混为一谈。
+  final bool bindFailed;
+
   const TtsDiagnosis({
     this.enginePresent = false,
     this.engineName = '',
@@ -155,6 +180,7 @@ class TtsDiagnosis {
     this.englishAvailable = false,
     this.englishMissingData = false,
     this.ready = false,
+    this.bindFailed = false,
   });
 
   factory TtsDiagnosis.fromMap(Map<dynamic, dynamic>? map) {
@@ -167,6 +193,7 @@ class TtsDiagnosis {
       englishAvailable: map['englishAvailable'] == true,
       englishMissingData: map['englishMissingData'] == true,
       ready: map['ready'] == true,
+      bindFailed: map['bindFailed'] == true,
     );
   }
 
@@ -175,6 +202,7 @@ class TtsDiagnosis {
     if (!enginePresent) return '未检测到朗读引擎';
     final name = engineName.isEmpty ? '系统朗读引擎' : engineName;
     if (englishAvailable) return '$name（英文可用）';
+    if (bindFailed) return '$name（引擎已装，但 App 暂时连不上它）';
     if (englishMissingData) return '$name（英文语音数据缺失）';
     return '$name（英文不可用）';
   }

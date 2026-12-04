@@ -442,7 +442,8 @@ class AppState extends ChangeNotifier {
     final outcome = await translationService.completeWord(
       word: entry.word,
       context: '音标：${entry.phonetic}\n词性：${entry.pos.join(' ')}\n'
-          '词典释义：${entry.translation}',
+          '词典释义：${entry.translation}'
+          '${entry.definition.isEmpty ? '' : '\n英文释义：${entry.definition}'}',
       primary: primaryEngine,
       deepseekKey: apiKey,
       zhipuKey: zhipuApiKey,

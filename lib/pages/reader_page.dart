@@ -452,12 +452,13 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                               _onLongPressWord(i, wordOrdinal),
                           onDragWord: (wordOrdinal) =>
                               _onDragWord(i, wordOrdinal),
+                          // M6：翻译按钮不再独占一行，改成段末最后一行
+                          // 行尾的小圆钮（WidgetSpan 挂在 span 树末尾）。
+                          endButton: _inlineTranslateButton(context, i),
                         ),
                       ),
-                      // 翻译按钮紧随段末（2dp），译文/按钮行与下一段
-                      // 之间只留 10dp（原 18），段落排版整体收紧（反馈 4）。
-                      const SizedBox(height: 2),
-                      _translateRow(context, i),
+                      // 译文区块/报错行只在有内容时出现，段间留 10dp。
+                      _translationBlock(context, i),
                       const SizedBox(height: 10),
                     ],
                     Center(
@@ -563,52 +564,77 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
     );
   }
 
-  /// 每段末尾的「翻译本段」行：按钮 + 译文区块（浅色底）或报错行。
-  /// 再点一次收起；已缓存的段点开不发请求、不扣费。
-  Widget _translateRow(BuildContext context, int para) {
+  /// 段末行内小圆钮（M6 替代原先独占一行的「翻译本段」按钮）：
+  /// 经 WidgetSpan 挂在段落最后一行的行尾，点它走与原来完全相同的
+  /// 翻译流程（有缓存展开/收起，没缓存双引擎翻译并缓存）。
+  /// 图标随状态变：翻译图标 / 收起箭头 / 转圈；无障碍标签保留
+  /// 「翻译本段 / 查看译文 / 收起译文 / 翻译中」文案。
+  Widget _inlineTranslateButton(BuildContext context, int para) {
+    final theme = Theme.of(context);
+    final loading = _loading.contains(para);
+    final shown = _shown.contains(para);
+    final hasCached =
+        widget.state.translationFor(widget.article.id, para) != null;
+    final label = loading
+        ? '翻译中'
+        : shown
+            ? '收起译文'
+            : hasCached
+                ? '查看译文'
+                : '翻译本段';
+    return Semantics(
+      button: true,
+      label: label,
+      child: Tooltip(
+        message: label,
+        child: Material(
+          color: theme.colorScheme.primaryContainer.withOpacity(0.7),
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: loading ? null : () => _onTranslate(para),
+            child: SizedBox(
+              width: 27,
+              height: 27,
+              child: loading
+                  ? Padding(
+                      padding: const EdgeInsets.all(7),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: theme.colorScheme.primary,
+                      ),
+                    )
+                  : Icon(
+                      shown ? Icons.expand_less : Icons.translate,
+                      size: 15,
+                      color: theme.colorScheme.onPrimaryContainer,
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// 译文区块（浅色底）或报错行：只在已展开且有缓存、或有报错时
+  /// 才占位渲染，其余时候是零高度。再点段末小圆钮收起；
+  /// 已缓存的段点开不发请求、不扣费。
+  Widget _translationBlock(BuildContext context, int para) {
     final theme = Theme.of(context);
     final article = widget.article;
-    final loading = _loading.contains(para);
     final shown = _shown.contains(para);
     final cached = widget.state.translationFor(article.id, para);
     final engineLabel =
         widget.state.translationEngineLabelFor(article.id, para);
     final error = _errors[para];
+    if (!(shown && cached != null) && error == null) {
+      return const SizedBox.shrink();
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton.icon(
-            onPressed: loading ? null : () => _onTranslate(para),
-            icon: loading
-                ? SizedBox(
-                    width: 14,
-                    height: 14,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: theme.colorScheme.primary,
-                    ),
-                  )
-                : Icon(
-                    shown ? Icons.expand_less : Icons.translate,
-                    size: 16,
-                  ),
-            label: Text(
-              loading
-                  ? '翻译中…'
-                  : shown
-                      ? '收起译文'
-                      : cached != null
-                          ? '查看译文'
-                          : '翻译本段',
-            ),
-            style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-          ),
-        ),
+        const SizedBox(height: 6),
         if (shown && cached != null)
           Container(
             width: double.infinity,
@@ -681,6 +707,10 @@ class _TappableParagraph extends StatefulWidget {
   final void Function(int wordOrdinal) onLongPressWord;
   final void Function(int wordOrdinal) onDragWord;
 
+  /// 段末行内小部件（M6：翻译小圆钮）。非空时经 WidgetSpan 挂到
+  /// span 树末尾，渲染在最后一行的行尾；null = 不挂（保持旧行为）。
+  final Widget? endButton;
+
   const _TappableParagraph({
     required this.text,
     required this.baseStyle,
@@ -693,6 +723,7 @@ class _TappableParagraph extends StatefulWidget {
     required this.onTap,
     required this.onLongPressWord,
     required this.onDragWord,
+    this.endButton,
   });
 
   @override
@@ -733,7 +764,8 @@ class _TappableParagraphState extends State<_TappableParagraph> {
 
     final tokens = tokenizeParagraph(widget.text);
     final ordinals = wordOrdinalsOf(tokens);
-    final spans = <TextSpan>[];
+    // 元素类型放宽到 InlineSpan：段末还要挂一个 WidgetSpan（翻译小圆钮）。
+    final spans = <InlineSpan>[];
     for (var i = 0; i < tokens.length; i++) {
       final tok = tokens[i];
       final ord = ordinals[i];
@@ -759,6 +791,19 @@ class _TappableParagraphState extends State<_TappableParagraph> {
         );
       }
       spans.add(TextSpan(text: tok, recognizer: rec, style: style));
+    }
+    // 段末小圆钮：WidgetSpan 不是单词 token，不参与点词/选句的词序号
+    // 体系；它自带 InkWell 手势，与整段的长按识别器在手势竞技场里
+    // 按时长天然互斥（点按立刻赢，长按才触发选句）。
+    final endButton = widget.endButton;
+    if (endButton != null) {
+      spans.add(WidgetSpan(
+        alignment: PlaceholderAlignment.middle,
+        child: Padding(
+          padding: const EdgeInsets.only(left: 6),
+          child: endButton,
+        ),
+      ));
     }
     return GestureDetector(
       behavior: HitTestBehavior.opaque,

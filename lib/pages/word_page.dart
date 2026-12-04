@@ -68,9 +68,15 @@ class _WordDetailPageState extends State<WordDetailPage> {
   }
 
   Future<void> _playVoice(bool american) async {
+    // 主路：有道在线发音（音质好，但要联网且偶尔抽风）。
     final ok = await _tts
         .playUrl(dictVoiceUrl(_entry.word, american: american));
-    if (!ok && mounted) {
+    if (ok) return;
+    // 兜底（M6）：在线发音没播出来就改用系统 TTS 直接念这个词
+    //（美音按钮念 en-US、英音按钮念 en-GB），主人装了 Google TTS
+    // 之后这条路离线也能出声；两条都哑了才弹提示。
+    final spoken = await _tts.speakWord(_entry.word, american: american);
+    if (!spoken && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('发音没播出来（检查网络，或这个词没有在线发音）')),
       );
@@ -158,31 +164,36 @@ class _WordDetailPageState extends State<WordDetailPage> {
                     label: const Text('英音'),
                   ),
                   const SizedBox(width: 10),
-                  Text(
-                    '发音来自有道词典（在线）',
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: theme.colorScheme.outline),
+                  Expanded(
+                    child: Text(
+                      '发音来自有道词典（在线），播不出时自动改用系统朗读',
+                      style: theme.textTheme.bodySmall
+                          ?.copyWith(color: theme.colorScheme.outline),
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 16),
+              // M6 去框：词性这类「关于词的说明」不再套边框 chip，
+              // 只留一行朴素文字；带框的 chip 只给真正的单词
+              // （词形/衍生词/形近词，都是能点进去的词本身）。
               if (entry.pos.isNotEmpty) ...[
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    for (final p in entry.pos)
-                      Chip(
-                        label: Text(p),
-                        visualDensity: VisualDensity.compact,
-                        materialTapTargetSize:
-                            MaterialTapTargetSize.shrinkWrap,
-                      ),
-                  ],
+                Text(
+                  entry.pos.join(' · '),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.outline,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
               ],
               Text(entry.translation, style: bodyStyle),
+              if (entry.definition.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                _sectionTitle(context, '英文释义'),
+                const SizedBox(height: 8),
+                Text(entry.definition, style: bodyStyle),
+              ],
               if (entry.forms.isNotEmpty) ...[
                 const SizedBox(height: 20),
                 _sectionTitle(context, '词形'),

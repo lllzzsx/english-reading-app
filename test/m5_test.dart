@@ -323,6 +323,57 @@ void main() {
       expect(unsupported.summary, contains('英文不可用'));
     });
 
+    test('bindFailed 解析与总结：引擎在但连不上，不同于没装引擎', () {
+      final d = TtsDiagnosis.fromMap({
+        'enginePresent': true,
+        'engineName': 'Google 语音识别和语音合成',
+        'engineCount': 2,
+        'englishAvailable': false,
+        'englishMissingData': false,
+        'ready': false,
+        'bindFailed': true,
+      });
+      expect(d.bindFailed, isTrue);
+      expect(d.summary, contains('连不上'));
+      expect(d.summary, isNot('未检测到朗读引擎'));
+      // 老原生没有 bindFailed 字段时默认 false，总结不变。
+      final legacy = TtsDiagnosis.fromMap({
+        'enginePresent': true,
+        'engineName': 'a.b.tts',
+      });
+      expect(legacy.bindFailed, isFalse);
+      expect(legacy.summary, contains('英文不可用'));
+      // 英文可用优先于 bindFailed 措辞（绑成功顺带查到英文就算好）。
+      final okButFlagged = TtsDiagnosis.fromMap({
+        'enginePresent': true,
+        'engineName': 'a.b.tts',
+        'englishAvailable': true,
+        'bindFailed': true,
+      });
+      expect(okButFlagged.summary, contains('英文可用'));
+    });
+
+    test('diagnose() 透传 bindFailed（注入通道）', () async {
+      final tts = TtsService(invokeOverride: (method, args) async {
+        if (method == 'diagnose') {
+          return {
+            'enginePresent': true,
+            'engineName': 'Google 语音识别和语音合成',
+            'engineCount': 2,
+            'englishAvailable': false,
+            'englishMissingData': false,
+            'ready': false,
+            'bindFailed': true,
+          };
+        }
+        return null;
+      });
+      final d = await tts.diagnose();
+      expect(d.enginePresent, isTrue);
+      expect(d.bindFailed, isTrue);
+      expect(d.ready, isFalse);
+    });
+
     test('diagnose()/installVoiceData()/playUrl 走注入通道', () async {
       final seen = <String>[];
       final tts = TtsService(invokeOverride: (method, args) async {

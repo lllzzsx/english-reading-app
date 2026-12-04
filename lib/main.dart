@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'appearance.dart';
+import 'font_bootstrap.dart';
 import 'pages/home_page.dart';
 import 'services.dart';
 import 'state.dart';
@@ -8,6 +9,10 @@ import 'store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // 内置字体（Lora / Literata）运行时注册：base64 资产解码后走
+  // FontLoader，必须赶在第一帧用到字体前完成；失败自动退回系统
+  // 字体、不阻塞启动（见 font_bootstrap.dart）。
+  await loadBundledFonts();
   final data = DataService();
   await data.load();
   // M3：先从本地存储恢复收藏/已读/设置/译文缓存，再启动界面。

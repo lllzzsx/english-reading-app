@@ -30,10 +30,16 @@ enum AppThemeId {
   bool get isDark => this == AppThemeId.night;
 }
 
-/// 阅读字体三选。fontFamily 为 null = 不指定，跟随系统默认字体。
+/// 阅读字体五选（M6 起内置两款开源衬线）。fontFamily 为 null = 不指定，
+/// 跟随系统默认字体；'Lora' / 'Literata' 是启动时由 font_bootstrap.dart
+/// 从 base64 资产（assets/fonts_b64/）解码后用 FontLoader 注册的内置
+/// 字体家族名（400/500/600/700 四档真实字重），
+/// 'Georgia' / 'Roboto' 是系统字体名（设备没有时自动退回平台默认）。
 enum ReaderFontFamily {
-  serif('serif', '衬线', 'Georgia'),
-  sans('sans', '无衬线', 'Roboto'),
+  serif('serif', '系统衬线', 'Georgia'),
+  sans('sans', '系统无衬线', 'Roboto'),
+  lora('lora', '暖衬线·Lora', 'Lora'),
+  literata('literata', '书卷·Literata', 'Literata'),
   system('system', '系统默认', null);
 
   final String id;

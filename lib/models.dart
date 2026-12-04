@@ -103,6 +103,11 @@ class DictEntry {
   final List<String> pos;
   final String translation;
 
+  /// 英文释义（ECDICT definition，M6 新增）：多义项以 \n 分行，
+  /// 每行自带词性前缀（如 "v. forsake, leave behind"）。
+  /// ECDICT 没给释义的词为 ''，界面不显示这一栏（不编造）。
+  final String definition;
+
   /// 词形: s 复数 / p 过去式 / d 过去分词 / i 现在分词 / third 三单 / r 比较级 / t 最高级
   final Map<String, String> forms;
 
@@ -117,6 +122,7 @@ class DictEntry {
     required this.phonetic,
     required this.pos,
     required this.translation,
+    this.definition = '',
     required this.forms,
     required this.derivatives,
     this.countability,
@@ -127,6 +133,7 @@ class DictEntry {
         phonetic: (j['ph'] as String?) ?? '',
         pos: ((j['pos'] as List?) ?? []).cast<String>(),
         translation: (j['tr'] as String?) ?? '',
+        definition: (j['def'] as String?) ?? '',
         forms: ((j['forms'] as Map?) ?? {}).map(
           (k, v) => MapEntry(k.toString(), v.toString()),
         ),
