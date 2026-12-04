@@ -97,6 +97,14 @@ const formRoleLabels = <String, String>{
   't': '最高级',
 };
 
+/// 一条例句（M8）：英文原句 + 可选中文翻译（数据没给翻译时为空串）。
+class DictExample {
+  final String text;
+  final String translation;
+
+  const DictExample({required this.text, this.translation = ''});
+}
+
 class DictEntry {
   final String word;
   final String phonetic;
@@ -124,6 +132,15 @@ class DictEntry {
   /// 绝不拿猜测冒充事实。
   final bool countabilityUncertain;
 
+  /// 例句（M8，资产键 ex）：数据由单独的管线产出后合并进词典资产，
+  /// 本版绝大多数词条为空——为空就不显示这一栏，绝不编造、也不拿
+  /// AI 补全冒充词典例句。每条可带中文翻译（见 [DictExample]）。
+  final List<DictExample> examples;
+
+  /// 词根词缀拆解（M8，资产键 root）：如「spect = 看（拉丁）」式的
+  /// 说明字符串；空 = 数据未覆盖，详情页不显示这一栏。
+  final String rootAffix;
+
   const DictEntry({
     required this.word,
     required this.phonetic,
@@ -134,6 +151,8 @@ class DictEntry {
     required this.derivatives,
     this.countability,
     this.countabilityUncertain = false,
+    this.examples = const [],
+    this.rootAffix = '',
   });
 
   /// 展示用可数性文案：无数据或存疑时为 null（调用方据此不展示这一栏）。
@@ -176,7 +195,28 @@ class DictEntry {
       derivatives: ((j['der'] as List?) ?? []).cast<String>(),
       countability: cnt.isEmpty ? null : cnt,
       countabilityUncertain: uncertain,
+      examples: _parseExamples(j['ex']),
+      rootAffix: (j['root'] as String?)?.trim() ?? '',
     );
+  }
+
+  /// ex 字段的宽容解析（M8）：列表里每条可以是纯字符串（只有英文句），
+  /// 也可以是对象 {'s': 英文句, 't': 中文翻译}（也认 en/zh 键名）；
+  /// 空句、认不出的形状直接跳过，老数据无 ex 键时返回空列表。
+  static List<DictExample> _parseExamples(Object? raw) {
+    if (raw is! List) return const [];
+    final out = <DictExample>[];
+    for (final item in raw) {
+      if (item is String) {
+        final s = item.trim();
+        if (s.isNotEmpty) out.add(DictExample(text: s));
+      } else if (item is Map) {
+        final s = (item['s'] ?? item['en'])?.toString().trim() ?? '';
+        final t = (item['t'] ?? item['zh'])?.toString().trim() ?? '';
+        if (s.isNotEmpty) out.add(DictExample(text: s, translation: t));
+      }
+    }
+    return out;
   }
 }
 

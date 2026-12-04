@@ -31,6 +31,69 @@ const translationSystemPrompt =
 typedef ChatPostOverride = Future<Map<String, dynamic>> Function(
     Uri url, Map<String, String> headers, String body);
 
+/// 一次 chat completions 请求的全部材料：URL、请求头、正文字节。
+///
+/// 正文必须先 jsonEncode 再 utf8.encode 成字节发送——绝不能把 String
+/// 直接交给 HttpClientRequest.write：dart:io 的 HttpClientRequest
+/// 默认编码是 latin1（HttpClientRequest.encoding 实测为 Latin1Codec），
+/// 正文里只要有非 latin1 字符就会在本地抛 ArgumentError
+/// （「Contains invalid characters」，且错误对象里挂着整段正文），
+/// 请求根本发不出去。三套系统提示词全是中文，所以翻译/分析/补全
+/// 在真机上无一例外全挂；而 M3 起的测试全走 postOverride 假客户端、
+/// 绕过了真实编码路径，测试全绿也没测出来（M8 定位并修复）。
+class ChatRequest {
+  final Uri url;
+  final Map<String, String> headers;
+  final List<int> bodyBytes;
+
+  const ChatRequest({
+    required this.url,
+    required this.headers,
+    required this.bodyBytes,
+  });
+
+  /// 正文字节解回字符串（假客户端/测试用，与线上发送的字节严格一致）。
+  String get body => utf8.decode(bodyBytes);
+}
+
+/// 纯函数：把 API Key 清成能安全进 HTTP 请求头的形式。
+/// 请求头的值只允许可打印 ASCII（dart:io 会校验，混进换行或
+/// 非 ASCII 字符直接抛 ArgumentError）；Key 本身就是 ASCII 令牌，
+/// 这里去掉首尾空白与任何非 ASCII/空白字符——多半是粘贴时混进的
+/// 全角字符、不可见字符或断行。
+String sanitizeApiKey(String key) =>
+    key.trim().replaceAll(RegExp(r'[^\x21-\x7E]'), '');
+
+/// 纯函数：拼一次 chat completions 请求（端点/模型/Key/提示词进，
+/// URL + 头 + UTF-8 正文字节出）。真实发送与假客户端共用这一条
+/// 构建路径，编码问题在单测里就能测到，不再等到真机才暴露。
+ChatRequest buildChatRequest({
+  required String endpoint,
+  required String model,
+  required String apiKey,
+  required String systemPrompt,
+  required String userText,
+  int maxTokens = 1000,
+}) {
+  final body = jsonEncode({
+    'model': model,
+    'temperature': 0.3,
+    'max_tokens': maxTokens,
+    'messages': [
+      {'role': 'system', 'content': systemPrompt},
+      {'role': 'user', 'content': userText},
+    ],
+  });
+  return ChatRequest(
+    url: Uri.parse(endpoint),
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Authorization': 'Bearer ${sanitizeApiKey(apiKey)}',
+    },
+    bodyBytes: utf8.encode(body),
+  );
+}
+
 /// OpenAI 兼容 chat completions 客户端基类。
 /// API Key 由调用方传入，绝不写死在代码里。
 abstract class OpenAiChatClient {
@@ -55,31 +118,27 @@ abstract class OpenAiChatClient {
     required String userText,
     int maxTokens = 1000,
   }) async {
-    final uri = Uri.parse(endpoint);
-    final headers = {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer $apiKey',
-    };
-    final body = jsonEncode({
-      'model': model,
-      'temperature': 0.3,
-      'max_tokens': maxTokens,
-      'messages': [
-        {'role': 'system', 'content': systemPrompt},
-        {'role': 'user', 'content': userText},
-      ],
-    });
+    final request = buildChatRequest(
+      endpoint: endpoint,
+      model: model,
+      apiKey: apiKey,
+      systemPrompt: systemPrompt,
+      userText: userText,
+      maxTokens: maxTokens,
+    );
 
     if (postOverride != null) {
-      final json = await postOverride!(uri, headers, body);
+      final json =
+          await postOverride!(request.url, request.headers, request.body);
       return parseChatCompletionResponse(json, engine.label);
     }
     final client = HttpClient();
     client.connectionTimeout = const Duration(seconds: 15);
     try {
-      final req = await client.postUrl(uri);
-      headers.forEach(req.headers.set);
-      req.write(body);
+      final req = await client.postUrl(request.url);
+      request.headers.forEach(req.headers.set);
+      // 正文只以 UTF-8 字节发送（见 ChatRequest 的说明）。
+      req.add(request.bodyBytes);
       final resp = await req.close().timeout(const Duration(seconds: 30));
       final text = await resp.transform(utf8.decoder).join();
       // 状态码与正文一起交给纯函数处理：非 200 时报错带引擎名 + 状态码
@@ -132,7 +191,8 @@ String parseChatCompletionResponse(
     Map<String, dynamic> json, String engineLabel) {
   final error = json['error'];
   if (error is Map) {
-    final msg = (error['message'] as String?) ?? '未知错误';
+    // 服务端原话也要截断：报错只给状态与摘录，绝不整段往界面上倒。
+    final msg = truncateErrorBody((error['message'] as String?) ?? '未知错误');
     throw TranslationError(
       '$engineLabel 返回错误：$msg',
       kind: TranslationErrorKind.server,
@@ -246,13 +306,16 @@ TranslationError describeChatException(String engineLabel, Object error) {
   }
   if (error is HttpException) {
     return TranslationError(
-      '$engineLabel 网络请求失败：${error.message}',
+      '$engineLabel 网络请求失败：${truncateErrorBody(error.message)}',
       kind: TranslationErrorKind.network,
       engineLabel: engineLabel,
     );
   }
+  // 兜底分支必须截断：有些异常的 toString 会把出问题的整段数据挂在
+  // 后面（如 ArgumentError 的 invalidValue 曾把整个请求 JSON 带出来），
+  // 原样拼进文案就会把请求正文整段倒给界面（M8 前真机上的实际表现）。
   return TranslationError(
-    '$engineLabel 请求失败：$error',
+    '$engineLabel 请求失败：${truncateErrorBody(error.toString())}',
     kind: TranslationErrorKind.other,
     engineLabel: engineLabel,
   );

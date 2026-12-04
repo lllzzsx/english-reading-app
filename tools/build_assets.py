@@ -257,6 +257,80 @@ def apply_countability(entries, table):
     return stats
 
 
+# ---------------------------------------------------------------------------
+# 例句 + 词根词缀（M9）：ECDICT 同样没有这份数据，来自 geminiNero 按简报 2
+# 产出、经 worddata/qa-report-2.md 全量校验（行数/词序 7,415 全对，仅 false /
+# true 两行被 Sheets 布尔化）+ 50 条抽查的数据集 worddata/merged.tsv。
+# 全新构建时若该文件在，按同一套口径合并（tools/extend_dict_examples.py
+# 对现网资产做同样的事，两边共用下面三个函数，不许各写一份）。
+#
+# ex 编码: [{"s": 英文例句, "t": 中文翻译}]（DictEntry._parseExamples 的对象形）；
+# 例句为空才不写 ex 键（本数据集 7,415 条全有例句）。
+# root 编码: 单个字符串——「词根词缀」与「构成拆分」两栏都有效时以「；」拼合，
+# 只有一栏有效时用那一栏，两栏都是 — / 空时不写 root 键（不编造）。
+EXAMPLES_TSV = ROOT / "worddata" / "merged.tsv"
+
+
+def compose_root(root_field, breakdown):
+    """把她的「词根词缀」与「构成拆分」两栏拼成 App 的 root 单字符串。"""
+    r = (root_field or "").strip()
+    b = (breakdown or "").strip()
+    if r == "—":
+        r = ""
+    if b == "—":
+        b = ""
+    if r and b:
+        return f"{r}；{b}"
+    return r or b
+
+
+def load_examples(path=EXAMPLES_TSV):
+    """读 worddata/merged.tsv -> {word: {"ex": [...], "root": str}}。
+
+    词序与基准词表的逐行核对在验收阶段（qa-report-2）已完成；这里只做
+    形状整理。唯一的数据修正：Sheets 把 false / true 两行布尔化成
+    FALSE / TRUE，还原为小写词目（qa-report-2 第 1 节有记录）。
+    """
+    table = {}
+    with open(path, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            w = (row.get("word") or "").strip()
+            if w in ("TRUE", "FALSE"):
+                w = w.lower()
+            if not w:
+                continue
+            en = (row.get("example_en") or "").strip()
+            zh = (row.get("example_zh") or "").strip()
+            item = {}
+            if en:
+                item["ex"] = [{"s": en, "t": zh}]
+            root = compose_root(row.get("root"), row.get("breakdown"))
+            if root:
+                item["root"] = root
+            if item:
+                table[w] = item
+    return table
+
+
+def apply_examples(entries, table):
+    """把例句/词根词缀合并进词条表（原地修改 entries，只加键不改老字段）。
+
+    返回 {"ex": 写了 ex 的词数, "root": 写了 root 的词数}。
+    """
+    stats = {"ex": 0, "root": 0}
+    for w, item in table.items():
+        entry = entries.get(w)
+        if entry is None:
+            continue
+        if "ex" in item:
+            entry["ex"] = item["ex"]
+            stats["ex"] += 1
+        if "root" in item:
+            entry["root"] = item["root"]
+            stats["root"] += 1
+    return stats
+
+
 BAND_OF_FILE = {"easy": "简单", "medium": "中等", "hard": "困难"}
 
 
@@ -305,6 +379,11 @@ def main():
         print(f"countability merged: {cstats['cnt']} entries "
               f"({cstats['uncertain']} uncertain), "
               f"plurals fixed: {len(cstats['plural_changed'])}")
+    # 例句 + 词根词缀（M9）：外部校验数据集在才合并，不在就不带 ex/root。
+    if EXAMPLES_TSV.exists():
+        estats = apply_examples(entries, load_examples())
+        print(f"examples merged: {estats['ex']} entries with ex, "
+              f"{estats['root']} with root")
     articles = [parse_article(p) for p in sorted(ART_DIR.glob("*.md"))
                 if p.name.split("-")[0] in BAND_OF_FILE]
     articles.sort(key=lambda a: a["score"])

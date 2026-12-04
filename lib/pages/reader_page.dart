@@ -564,7 +564,8 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
     );
   }
 
-  /// 段末行内小圆钮（M6 替代原先独占一行的「翻译本段」按钮）：
+  /// 段末行内翻译钮（M6 替代原先独占一行的「翻译本段」按钮；
+  /// M8 起去掉圆圈与底色，只留主题色图案，按压有水波纹反馈）：
   /// 经 WidgetSpan 挂在段落最后一行的行尾，点它走与原来完全相同的
   /// 翻译流程（有缓存展开/收起，没缓存双引擎翻译并缓存）。
   /// 图标随状态变：翻译图标 / 收起箭头 / 转圈；无障碍标签保留
@@ -588,7 +589,9 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
       child: Tooltip(
         message: label,
         child: Material(
-          color: theme.colorScheme.primaryContainer.withOpacity(0.7),
+          // M8：去掉圆圈底色与边框，只留图案本身——Material 只做
+          // 透明载体给 InkWell 提供按压水波纹，静止时完全无背景。
+          color: Colors.transparent,
           shape: const CircleBorder(),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -607,8 +610,8 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                     )
                   : Icon(
                       shown ? Icons.expand_less : Icons.translate,
-                      size: 15,
-                      color: theme.colorScheme.onPrimaryContainer,
+                      size: 16,
+                      color: theme.colorScheme.primary,
                     ),
             ),
           ),

@@ -41,6 +41,29 @@ int editDistance(String a, String b) {
 
 bool _hasCjk(String s) => s.contains(RegExp(r'[\u4e00-\u9fff]'));
 
+/// 纯函数：把 [text] 按与 [query] 的命中切成 (片段, 是否命中) 段，
+/// 供搜索候选把命中的子串高亮（M8）。大小写不敏感、全部命中都切；
+/// 查询为空或没命中时返回整段一段、命中标记为 false。
+/// 英文查询切单词本身、中文查询切译文，逻辑是同一套子串切分。
+List<(String, bool)> splitByMatch(String text, String query) {
+  final q = query.trim();
+  if (q.isEmpty || text.isEmpty) return [(text, false)];
+  final lower = text.toLowerCase();
+  final needle = q.toLowerCase();
+  final out = <(String, bool)>[];
+  var from = 0;
+  while (true) {
+    final at = lower.indexOf(needle, from);
+    if (at < 0) break;
+    if (at > from) out.add((text.substring(from, at), false));
+    out.add((text.substring(at, at + needle.length), true));
+    from = at + needle.length;
+  }
+  if (out.isEmpty) return [(text, false)];
+  if (from < text.length) out.add((text.substring(from), false));
+  return out;
+}
+
 /// 在 [entries] 里按查询搜词，返回至多 [limit] 条（顺序即推荐顺序）。
 /// 英文查询大小写不敏感、自动去首尾空白；含中文字符走中文反查。
 List<DictEntry> searchDict(

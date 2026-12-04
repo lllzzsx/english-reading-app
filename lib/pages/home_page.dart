@@ -237,6 +237,49 @@ class _DictSearchBarState extends State<_DictSearchBar> {
     }
   }
 
+  /// 候选词标题的富文本（M8）：单词 + 音标，命中的子串用主题色加粗
+  /// 高亮（英文查询切单词本身）。字形全走主题 textTheme，四套主题一致。
+  TextSpan _wordSpan(BuildContext context, DictEntry e) {
+    final theme = Theme.of(context);
+    final base = (theme.textTheme.bodyLarge ?? const TextStyle()).copyWith(
+      fontWeight: FontWeight.w600,
+      color: theme.colorScheme.onSurface,
+    );
+    final hit = base.copyWith(
+      color: theme.colorScheme.primary,
+      fontWeight: FontWeight.w800,
+    );
+    return TextSpan(children: [
+      for (final seg in splitByMatch(e.word, _query))
+        TextSpan(text: seg.$1, style: seg.$2 ? hit : base),
+      if (e.phonetic.isNotEmpty)
+        TextSpan(
+          text: '  /${e.phonetic}/',
+          style: theme.textTheme.bodySmall
+              ?.copyWith(color: theme.colorScheme.outline),
+        ),
+    ]);
+  }
+
+  /// 候选副标题（译文首行）：中文反查时把命中的中文片段同样高亮。
+  TextSpan _translationSpan(BuildContext context, DictEntry e) {
+    final theme = Theme.of(context);
+    final base = (theme.textTheme.bodyMedium ?? const TextStyle())
+        .copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final firstLine = e.translation.split('\n').first;
+    if (!_query.contains(RegExp(r'[\u4e00-\u9fff]'))) {
+      return TextSpan(text: firstLine, style: base);
+    }
+    final hit = base.copyWith(
+      color: theme.colorScheme.primary,
+      fontWeight: FontWeight.w700,
+    );
+    return TextSpan(children: [
+      for (final seg in splitByMatch(firstLine, _query))
+        TextSpan(text: seg.$1, style: seg.$2 ? hit : base),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -245,79 +288,113 @@ class _DictSearchBarState extends State<_DictSearchBar> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextField(
-          controller: _controller,
-          textInputAction: TextInputAction.search,
-          decoration: InputDecoration(
-            hintText: '查词：输入英文或中文（打错也能纠）',
-            prefixIcon: const Icon(Icons.search),
-            suffixIcon: _query.isEmpty
-                ? null
-                : IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () {
-                      _controller.clear();
-                      setState(() => _query = '');
-                    },
-                  ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            filled: true,
-            fillColor: theme.colorScheme.surface,
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        // M8 抛光：圆角加大、底色与柔和阴影交给外层容器，输入框本身
+        // 无边框；聚焦时阴影换成主题色描边感（边框由 focusedBorder 给）。
+        Container(
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surface,
+            borderRadius: BorderRadius.circular(18),
+            boxShadow: [
+              BoxShadow(
+                color: theme.shadowColor.withOpacity(0.10),
+                blurRadius: 14,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
-          onChanged: (v) => setState(() => _query = v),
-          onSubmitted: (_) => _submit(),
+          child: TextField(
+            controller: _controller,
+            textInputAction: TextInputAction.search,
+            style: theme.textTheme.bodyLarge,
+            decoration: InputDecoration(
+              hintText: '查词：输入英文或中文（打错也能纠）',
+              hintStyle: theme.textTheme.bodyMedium
+                  ?.copyWith(color: theme.colorScheme.outline),
+              prefixIcon: Icon(Icons.search,
+                  color: theme.colorScheme.onSurfaceVariant),
+              suffixIcon: _query.isEmpty
+                  ? null
+                  : IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () {
+                        _controller.clear();
+                        setState(() => _query = '');
+                      },
+                    ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(18),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(18),
+                borderSide: BorderSide(
+                  color: theme.colorScheme.outlineVariant.withOpacity(0.6),
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(18),
+                borderSide: BorderSide(
+                  color: theme.colorScheme.primary,
+                  width: 1.4,
+                ),
+              ),
+              filled: false,
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            ),
+            onChanged: (v) => setState(() => _query = v),
+            onSubmitted: (_) => _submit(),
+          ),
         ),
         if (showDropdown) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Card(
-            elevation: 0,
+            elevation: 4,
+            shadowColor: theme.shadowColor.withOpacity(0.35),
             margin: EdgeInsets.zero,
+            color: theme.colorScheme.surface,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-              side: BorderSide(color: theme.colorScheme.outlineVariant),
+              borderRadius: BorderRadius.circular(18),
             ),
+            clipBehavior: Clip.antiAlias,
             child: results.isEmpty
                 ? ListTile(
-                    dense: true,
                     leading: const Icon(Icons.search_off_outlined),
                     title: Text('「${_query.trim()}」未收录'),
                     subtitle: const Text('换个拼写试试，或输入中文意思反查'),
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 6),
                   )
                 : Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      for (final e in results)
-                        ListTile(
-                          dense: true,
-                          title: Row(
-                            children: [
-                              Text(
-                                e.word,
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w700),
-                              ),
-                              if (e.phonetic.isNotEmpty) ...[
-                                const SizedBox(width: 8),
-                                Text(
-                                  '/${e.phonetic}/',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                      color: theme.colorScheme.outline),
-                                ),
-                              ],
-                            ],
+                      for (var i = 0; i < results.length; i++) ...[
+                        if (i > 0)
+                          Divider(
+                            height: 1,
+                            indent: 16,
+                            endIndent: 16,
+                            color: theme.colorScheme.outlineVariant
+                                .withOpacity(0.5),
                           ),
-                          subtitle: Text(
-                            e.translation.split('\n').first,
+                        ListTile(
+                          title: RichText(
+                            text: _wordSpan(context, results[i]),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          trailing: const Icon(Icons.chevron_right, size: 18),
-                          onTap: () => _openEntry(e),
+                          subtitle: RichText(
+                            text: _translationSpan(context, results[i]),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          trailing: Icon(Icons.chevron_right,
+                              size: 18, color: theme.colorScheme.outline),
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 6),
+                          onTap: () => _openEntry(results[i]),
                         ),
+                      ],
                     ],
                   ),
           ),

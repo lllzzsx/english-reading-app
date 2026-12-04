@@ -15,10 +15,13 @@ import '../state.dart';
 ///   裁剪，加载中和失败都顶占位，不撑动布局、不弹错误。
 /// - 占位 = 来源色块 + 刊物首字母 + 刊物名，颜色由刊物名哈希稳定决定，
 ///   同一刊物永远同一色。
-/// - M5 阶段 C：单次下载尝试 8 秒超时，一次加载内部自动重试最多
-///   3 次（间隔递增）；每次加载的最终成败经 [CoverImageLoader.onResult]
+/// - M5 阶段 C：单次下载尝试 8 秒超时，一次加载内部自动重试
+///   （间隔递增）；每次加载的最终成败经 [CoverImageLoader.onResult]
 ///   上报，由 AppState 累计持久化，设置页「关于」可见——封面长期占位
 ///   时先看这个计数，再决定要不要上自托管/代理。
+/// - M8：加载轮次提到 4 次尝试；失败占位可点重试、重新进页面也会
+///   再拉一轮；同一 URL 的成败每个会话只上报一次（见 _loadCover），
+///   免得一个长期打不通的图源把累计失败数冲成噪声。
 
 const _palette = <Color>[
   Color(0xFF0F766E), // teal（与主题种子色同系）
@@ -103,6 +106,15 @@ Future<T?> fetchCoverWithRetry<T>(
   return null;
 }
 
+/// 纯函数：把数据里的封面 URL 收拾成能直接请求的形式——
+/// 去首尾空白；协议相对地址（//host/…）补成 https://。
+/// 其余原样返回（http: 是否放行由系统网络策略决定，这里不擅自改写）。
+String normalizeCoverUrl(String raw) {
+  final url = raw.trim();
+  if (url.startsWith('//')) return 'https:$url';
+  return url;
+}
+
 /// 封面加载诊断出口：每次「一轮加载」（含内部重试）结束回调一次，
 /// true=拿到字节，false=全失败走占位。AppState 在构造时挂上回调
 /// 累计并持久化；无 UI 依赖。
@@ -114,14 +126,30 @@ class CoverImageLoader {
 
 final _bytesCache = <String, Future<Uint8List>>{};
 
-/// 一轮封面加载：内部重试 3 次，最终成败上报一次。
+/// 本会话已上报过成败的 URL（M8）：同一 URL 无论重试多少轮、被多少个
+/// 组件展示，成败只计一次。否则一个长期打不通的图源（如设备网络
+/// 到不了的 CDN）每次进页面都 +1 失败，累计计数很快被单个坏源刷满，
+/// 设置页想看整体健康度时反而看不出来。
+final _outcomeReported = <String>{};
+
+/// 取某 URL 的加载 Future（全局缓存：同图只下一份；失败的条目由
+/// [_loadCover] 自己摘除，下次取用会重新拉一轮）。
+Future<Uint8List> _coverFutureFor(String rawUrl) {
+  final url = normalizeCoverUrl(rawUrl);
+  return _bytesCache.putIfAbsent(url, () => _loadCover(url));
+}
+
+/// 一轮封面加载：内部重试 4 次（间隔递增），最终成败按 URL 去重上报。
 Future<Uint8List> _loadCover(String url) async {
-  final bytes = await fetchCoverWithRetry(() => _download(url));
+  final bytes =
+      await fetchCoverWithRetry(() => _download(url), maxAttempts: 4);
   if (bytes == null) {
-    CoverImageLoader.onResult?.call(false);
+    // 失败不留在缓存里：下次展示（重新进页面 / 点占位）还有机会重试。
+    _bytesCache.remove(url);
+    if (_outcomeReported.add(url)) CoverImageLoader.onResult?.call(false);
     throw HttpException('封面图加载失败（已重试）', uri: Uri.parse(url));
   }
-  CoverImageLoader.onResult?.call(true);
+  if (_outcomeReported.add(url)) CoverImageLoader.onResult?.call(true);
   return bytes;
 }
 
@@ -153,7 +181,10 @@ Future<Uint8List> _download(String url) async {
 /// 按 URL 显示封面图（带全局下载缓存）。加载中显示占位；
 /// 加载失败默认显示占位，[hideOnError] 时改为整体不显示
 ///（阅读页横幅用：图挂了就不占地方）。
-class CoverImageView extends StatelessWidget {
+/// M8 改为有状态：加载 Future 在 initState 里取定（不再在 build 里
+/// 增删缓存）；失败后点占位可手动再拉一轮，组件重建（重新进页面）
+/// 也会重新取 Future——失败条目已被加载器摘出缓存，等于自动再试一轮。
+class CoverImageView extends StatefulWidget {
   final String url;
   final String source;
   final bool hideOnError;
@@ -166,15 +197,40 @@ class CoverImageView extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    if (url.isEmpty) {
-      return hideOnError
-          ? const SizedBox.shrink()
-          : CoverPlaceholder(source: source);
+  State<CoverImageView> createState() => _CoverImageViewState();
+}
+
+class _CoverImageViewState extends State<CoverImageView> {
+  Future<Uint8List>? _future;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.url.isNotEmpty) _future = _coverFutureFor(widget.url);
+  }
+
+  @override
+  void didUpdateWidget(CoverImageView old) {
+    super.didUpdateWidget(old);
+    if (old.url != widget.url) {
+      _future = widget.url.isEmpty ? null : _coverFutureFor(widget.url);
     }
-    final future = _bytesCache.putIfAbsent(url, () => _loadCover(url));
+  }
+
+  void _retry() {
+    if (widget.url.isEmpty) return;
+    setState(() => _future = _coverFutureFor(widget.url));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.url.isEmpty || _future == null) {
+      return widget.hideOnError
+          ? const SizedBox.shrink()
+          : CoverPlaceholder(source: widget.source);
+    }
     return FutureBuilder<Uint8List>(
-      future: future,
+      future: _future,
       builder: (context, snap) {
         if (snap.hasData) {
           return Image.memory(
@@ -184,13 +240,14 @@ class CoverImageView extends StatelessWidget {
           );
         }
         if (snap.hasError) {
-          // 失败的下载不留在缓存里，下次展示还有机会重试。
-          _bytesCache.remove(url);
-          return hideOnError
-              ? const SizedBox.shrink()
-              : CoverPlaceholder(source: source);
+          if (widget.hideOnError) return const SizedBox.shrink();
+          // 失败占位可点重试：再拉一轮，不靠自动死循环打不通的主机。
+          return GestureDetector(
+            onTap: _retry,
+            child: CoverPlaceholder(source: widget.source),
+          );
         }
-        return CoverPlaceholder(source: source);
+        return CoverPlaceholder(source: widget.source);
       },
     );
   }
@@ -228,12 +285,12 @@ class _ArticleCoverBannerState extends State<ArticleCoverBanner> {
       builder: (context, _) {
         final url = widget.state.coverFor(widget.article);
         if (url.isEmpty) return const SizedBox.shrink();
-        final future = _bytesCache.putIfAbsent(url, () => _loadCover(url));
+        final future = _coverFutureFor(url);
         return FutureBuilder<Uint8List>(
           future: future,
           builder: (context, snap) {
             if (!snap.hasData) {
-              if (snap.hasError) _bytesCache.remove(url);
+              // 失败条目已由加载器摘出缓存，状态下次通知重建时会再拉一轮。
               return const SizedBox.shrink();
             }
             return Padding(

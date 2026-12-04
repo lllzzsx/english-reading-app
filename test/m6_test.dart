@@ -139,10 +139,10 @@ void main() {
       expect(legacy.definition, '');
     });
 
-    test('分片资产：31 片、每片 < 84KB、key 不重叠、共 7415 词', () {
+    test('分片资产：59 片、每片 < 84KB、key 不重叠、共 7415 词', () {
       final merged = <String, dynamic>{};
       var totalKeys = 0;
-      for (var i = 0; i < 31; i++) {
+      for (var i = 0; i < 59; i++) {
         final path = 'assets/dict_${i.toString().padLeft(2, '0')}.json';
         final file = File(path);
         expect(file.existsSync(), isTrue, reason: '$path 应存在');
@@ -153,14 +153,14 @@ void main() {
         totalKeys += part.length;
         merged.addAll(part);
       }
-      // addAll 会吞掉重叠 key：总数对得上才证明 31 片两两不相交。
+      // addAll 会吞掉重叠 key：总数对得上才证明 59 片两两不相交。
       expect(merged.length, totalKeys);
       expect(merged.length, 7415);
     });
 
     test('分片资产：英文释义覆盖率与抽样内容', () {
       final merged = <String, dynamic>{};
-      for (var i = 0; i < 31; i++) {
+      for (var i = 0; i < 59; i++) {
         final path = 'assets/dict_${i.toString().padLeft(2, '0')}.json';
         merged.addAll(
             jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>);

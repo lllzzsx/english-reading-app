@@ -11,7 +11,9 @@ import '../tts.dart';
 /// 查词详情页（M5 阶段 D）：搜索/形近词/衍生词点进来都落到这一页。
 ///
 /// 内容分两块，来源分开标注：
-/// - 词典自带：音标、词性、释义、词形、衍生词（ECDICT 离线数据）；
+/// - 词典自带：音标、词性、中文释义、词形、衍生词（ECDICT 离线数据）；
+///   例句与词根词缀（M8）同为词典资产字段，数据覆盖到的词才显示；
+///   英文释义字段（def）自 M8 起不在本页展示（数据保留）；
 ///   可数性（M7）来自 geminiNero 标注、经 QA + 抽查校验的数据集，
 ///   仅名词有，标注存疑的词不展示；
 /// - AI 补全：衍生词/例句/词根词缀等词典没有的栏，按需向
@@ -211,11 +213,27 @@ class _WordDetailPageState extends State<WordDetailPage> {
                 const SizedBox(height: 8),
               ],
               Text(entry.translation, style: bodyStyle),
-              if (entry.definition.isNotEmpty) ...[
+              // 英文释义（M6 的 def 字段）自 M8 起不在本页展示——主人反馈
+              // 用不上；字段与数据保留在词条里（AI 补全的上下文还在用），
+              // 只是不再占版面，腾给下面的例句。
+              // 例句（M8）：词典资产 ex 字段，非空才显示；绝大多数词条
+              // 本版还没有例句数据，没有就不出现这一栏（不编造）。
+              if (entry.examples.isNotEmpty) ...[
                 const SizedBox(height: 20),
-                _sectionTitle(context, '英文释义'),
+                _sectionTitle(context, '例句'),
                 const SizedBox(height: 8),
-                Text(entry.definition, style: bodyStyle),
+                for (final ex in entry.examples) ...[
+                  Text(ex.text, style: bodyStyle),
+                  if (ex.translation.isNotEmpty)
+                    Text(
+                      ex.translation,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.outline,
+                        height: 1.5,
+                      ),
+                    ),
+                  const SizedBox(height: 8),
+                ],
               ],
               if (entry.forms.isNotEmpty) ...[
                 const SizedBox(height: 20),
@@ -251,6 +269,14 @@ class _WordDetailPageState extends State<WordDetailPage> {
                       ),
                   ],
                 ),
+              ],
+              // 词根词缀（M8）：词典资产 root 字段，非空才显示，
+              // 与例句一样是数据覆盖问题，没有就不编造。
+              if (entry.rootAffix.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                _sectionTitle(context, '词根词缀'),
+                const SizedBox(height: 8),
+                Text(entry.rootAffix, style: bodyStyle),
               ],
               if (similar.isNotEmpty) ...[
                 const SizedBox(height: 20),
