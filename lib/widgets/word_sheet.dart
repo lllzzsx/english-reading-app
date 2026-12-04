@@ -269,10 +269,10 @@ class _WordSheet extends StatelessWidget {
                       }).toList(),
                     ),
                   ],
-                  // 衍生词/词族（0.9.4）：合并离线词族推导，全部可点击直接叠出跳转
+                  // 衍生词/词族（0.9.5）：统一标注「单词 · 词性 · 释义」，整行可点击直接叠出跳转
                   Builder(
                     builder: (context) {
-                      final ders = dictService.derivativesFor(entry);
+                      final ders = dictService.derivativeItemsFor(entry);
                       if (ders.isEmpty) return const SizedBox.shrink();
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -284,16 +284,58 @@ class _WordSheet extends StatelessWidget {
                                 fontWeight: FontWeight.w700,
                               )),
                           const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: ders
-                                .map((d) => ActionChip(
-                                      label: Text(d),
-                                      onPressed: () => _openWord(context, d),
-                                    ))
-                                .toList(),
-                          ),
+                          for (final d in ders)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Material(
+                                    color: theme.colorScheme.primary
+                                        .withOpacity(0.10),
+                                    borderRadius: BorderRadius.circular(999),
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(999),
+                                      onTap: () => _openWord(context, d.word),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 11, vertical: 4.5),
+                                        child: Text(
+                                          d.word,
+                                          style: theme.textTheme.bodyMedium
+                                              ?.copyWith(
+                                            color: theme.colorScheme.primary,
+                                            fontWeight: FontWeight.w600,
+                                            fontFamily: state.appearance
+                                                .fontFamily.fontFamily,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  if (d.pos.isNotEmpty ||
+                                      d.gloss.isNotEmpty) ...[
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        [
+                                          if (d.pos.isNotEmpty) d.pos,
+                                          if (d.gloss.isNotEmpty) d.gloss,
+                                        ].join(' '),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style:
+                                            theme.textTheme.bodySmall?.copyWith(
+                                          color: theme
+                                              .colorScheme.onSurfaceVariant,
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
                         ],
                       );
                     },

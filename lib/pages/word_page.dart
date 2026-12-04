@@ -113,7 +113,7 @@ class _WordDetailPageState extends State<WordDetailPage> {
         color: theme.colorScheme.onSurface);
     final similar =
         similarWords(entry.word, widget.data.dict.keys);
-    final derivatives = widget.dictService.derivativesFor(entry);
+    final derivatives = widget.dictService.derivativeItemsFor(entry);
     return AnimatedBuilder(
       animation: widget.state,
       builder: (context, _) {
@@ -262,18 +262,7 @@ class _WordDetailPageState extends State<WordDetailPage> {
                 const SizedBox(height: 20),
                 _sectionTitle(context, '衍生词 / 同族词'),
                 const SizedBox(height: 8),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    for (final d in derivatives)
-                      ActionChip(
-                        label: Text(d),
-                        visualDensity: VisualDensity.compact,
-                        onPressed: () => _openWord(d),
-                      ),
-                  ],
-                ),
+                for (final d in derivatives) _derivativeRow(context, d),
               ],
               // 词根词缀（M8）：词典资产 root 字段，非空才显示，
               // 与例句一样是数据覆盖问题，没有就不编造。
@@ -326,6 +315,56 @@ class _WordDetailPageState extends State<WordDetailPage> {
         children: [
           for (final seg in segments)
             TextSpan(text: seg.$1, style: seg.$2 ? hitStyle : bodyStyle),
+        ],
+      ),
+    );
+  }
+
+  /// 衍生词行（0.9.6）：仅单词本体套可点击胶囊，右侧以朴素文字接「词性 释义」。
+  Widget _derivativeRow(BuildContext context, DerivativeItem item) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Material(
+            color: theme.colorScheme.primary.withOpacity(0.10),
+            borderRadius: BorderRadius.circular(999),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(999),
+              onTap: () => _openWord(item.word),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                child: Text(
+                  item.word,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.primary,
+                    fontWeight: FontWeight.w600,
+                    fontFamily: widget.state.appearance.fontFamily.fontFamily,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (item.pos.isNotEmpty || item.gloss.isNotEmpty) ...[
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                [
+                  if (item.pos.isNotEmpty) item.pos,
+                  if (item.gloss.isNotEmpty) item.gloss,
+                ].join(' '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  height: 1.4,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -398,21 +437,15 @@ class _WordDetailPageState extends State<WordDetailPage> {
               if (s.$1 == '衍生词') ...[
                 Builder(
                   builder: (context) {
-                    final aiWords = extractClickableWordsFromAi(
+                    final aiItems = extractClickableDerivativeItemsFromAi(
                         s.$2, _entry.word, widget.data.dict);
-                    if (aiWords.isEmpty) return const SizedBox.shrink();
+                    if (aiItems.isEmpty) return const SizedBox.shrink();
                     return Padding(
                       padding: const EdgeInsets.only(top: 8),
-                      child: Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
+                      child: Column(
                         children: [
-                          for (final w in aiWords)
-                            ActionChip(
-                              label: Text(w),
-                              visualDensity: VisualDensity.compact,
-                              onPressed: () => _openWord(w),
-                            ),
+                          for (final item in aiItems)
+                            _derivativeRow(context, item),
                         ],
                       ),
                     );

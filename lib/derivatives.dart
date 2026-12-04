@@ -893,3 +893,98 @@ List<(String, bool)> splitExampleByTarget(String sentence, DictEntry entry) {
   }
   return spans.isEmpty ? [(sentence, false)] : spans;
 }
+
+/// 带词性与精简释义的衍生词条目（0.9.5）：统一以「单词 · 词性 · 核心释义」格式展示。
+class DerivativeItem {
+  final String word;
+  final String pos;
+  final String gloss;
+
+  const DerivativeItem({
+    required this.word,
+    required this.pos,
+    required this.gloss,
+  });
+}
+
+String _normalizePos(String raw) {
+  final p = raw.trim().toLowerCase();
+  if (p == 'a.' || p == 'a') return 'adj.';
+  if (p.isEmpty) return '';
+  return p.endsWith('.') ? p : '$p.';
+}
+
+/// 从词条的 translation 与 pos 字段提取统一格式的「词性 + 核心中文释义」。
+DerivativeItem buildDerivativeItem(DictEntry entry) {
+  final lines = entry.translation
+      .split('\n')
+      .map((l) => l.trim())
+      .where((l) => l.isNotEmpty)
+      .toList();
+  // 优先选不带 [计]/[医] 领域标签的首行释义
+  String picked = '';
+  for (final l in lines) {
+    if (!l.startsWith('[')) {
+      picked = l;
+      break;
+    }
+  }
+  if (picked.isEmpty && lines.isNotEmpty) {
+    picked = lines.first.replaceFirst(RegExp(r'^\[[^\]]+\]\s*'), '');
+  }
+
+  String pos = '';
+  String gloss = picked;
+
+  final posMatch = RegExp(
+    r'^(adj|adv|prep|conj|pron|interj|num|art|aux|vt|vi|v|n|a)\.\s*(.*)$',
+    caseSensitive: false,
+  ).firstMatch(picked);
+  if (posMatch != null) {
+    pos = _normalizePos(posMatch.group(1)!);
+    gloss = posMatch.group(2)!.trim();
+  } else if (entry.pos.isNotEmpty) {
+    pos = _normalizePos(entry.pos.first);
+  }
+
+  // 截取前 3 个核心义项，去掉冗余空白，保持列表整齐克制
+  final parts = gloss
+      .split(RegExp(r'[,，;；]'))
+      .map((s) => s.trim())
+      .where((s) => s.isNotEmpty)
+      .take(3)
+      .toList();
+  final concise = parts.isNotEmpty ? parts.join('，') : gloss;
+
+  return DerivativeItem(word: entry.word, pos: pos, gloss: concise);
+}
+
+/// 返回带词性与精简释义的离线同族衍生词列表。
+List<DerivativeItem> resolveDerivativeItems(
+  DictEntry entry,
+  Map<String, DictEntry> dict, {
+  int maxCount = 14,
+}) {
+  final words = resolveDerivatives(entry, dict, maxCount: maxCount);
+  final out = <DerivativeItem>[];
+  for (final w in words) {
+    final e = dict[w];
+    if (e != null) out.add(buildDerivativeItem(e));
+  }
+  return out;
+}
+
+/// 从 AI 补全的「衍生词」文本提取可跳转条目，并附上词典的词性与核心释义。
+List<DerivativeItem> extractClickableDerivativeItemsFromAi(
+  String aiText,
+  String currentWord,
+  Map<String, DictEntry> dict,
+) {
+  final words = extractClickableWordsFromAi(aiText, currentWord, dict);
+  final out = <DerivativeItem>[];
+  for (final w in words) {
+    final e = dict[w];
+    if (e != null) out.add(buildDerivativeItem(e));
+  }
+  return out;
+}

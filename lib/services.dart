@@ -142,6 +142,10 @@ class DictionaryService {
   List<String> derivativesFor(DictEntry entry) =>
       resolveDerivatives(entry, data.dict);
 
+  /// 离线同族衍生词（附规范化词性与精简核心释义，用于结构化列表展示）。
+  List<DerivativeItem> derivativeItemsFor(DictEntry entry) =>
+      resolveDerivativeItems(entry, data.dict);
+
   LookupResult lookup(String surfaceRaw) {
     final surface =
         surfaceRaw.toLowerCase().replaceAll(RegExp(r"^[^a-z']+|[^a-z']+$"), '');
