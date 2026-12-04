@@ -269,26 +269,35 @@ class _WordSheet extends StatelessWidget {
                       }).toList(),
                     ),
                   ],
-                  // 衍生词/词族：可点击，叠出该词弹窗
-                  if (entry.derivatives.isNotEmpty) ...[
-                    const SizedBox(height: 14),
-                    Text('衍生词',
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: theme.colorScheme.primary,
-                          fontWeight: FontWeight.w700,
-                        )),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: entry.derivatives
-                          .map((d) => ActionChip(
-                                label: Text(d),
-                                onPressed: () => _openWord(context, d),
-                              ))
-                          .toList(),
-                    ),
-                  ],
+                  // 衍生词/词族（0.9.4）：合并离线词族推导，全部可点击直接叠出跳转
+                  Builder(
+                    builder: (context) {
+                      final ders = dictService.derivativesFor(entry);
+                      if (ders.isEmpty) return const SizedBox.shrink();
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 14),
+                          Text('衍生词 / 同族词',
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                color: theme.colorScheme.primary,
+                                fontWeight: FontWeight.w700,
+                              )),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: ders
+                                .map((d) => ActionChip(
+                                      label: Text(d),
+                                      onPressed: () => _openWord(context, d),
+                                    ))
+                                .toList(),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
                 ],
               ],
             ),

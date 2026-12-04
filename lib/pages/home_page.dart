@@ -329,9 +329,9 @@ class _DictSearchBarState extends State<_DictSearchBar> {
             textInputAction: TextInputAction.search,
             style: theme.textTheme.bodyLarge,
             decoration: InputDecoration(
-              // M10：原先的长中文提示字已删，hint 置空，只留搜索图标。
-              prefixIcon: Icon(Icons.search,
-                  color: theme.colorScheme.onSurfaceVariant),
+              // 保持 hintText 为空（M10 极简搜索框约定，且与 m10_test 断言一致）。
+              prefixIcon: Icon(Icons.search_rounded,
+                  color: theme.colorScheme.primary.withOpacity(0.85)),
               suffixIcon: _query.isEmpty
                   ? null
                   : IconButton(
@@ -619,58 +619,179 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  // ---------- 今日 ----------
+  /// 按当前时段返回 Claude 风格文艺问候（标题 + 副题），随日期微轮换不单调。
+  (String, String) _literaryGreeting(DateTime now) {
+    final daySeed = now.year * 366 + now.month * 31 + now.day;
+    final h = now.hour;
+    final List<(String, String)> pool;
+    if (h < 5) {
+      pool = const [
+        ('月光下的独白', '夜色沉静，字句比星光更清醒'),
+        ('万籁俱寂，宜读长句', '在无人打扰的深夜里翻一页远方'),
+        ('星河欲转，灯火犹温', '趁夜深人静，收拢今日所见'),
+      ];
+    } else if (h < 9) {
+      pool = const [
+        ('晨雾未散，先读一页世界', '早安，趁喧嚣尚未醒来'),
+        ('朝露微凉，纸页生香', '用一段好英文开启今天'),
+        ('晨光初透，与世界对谈', '早安，从容拆解今日外刊'),
+      ];
+    } else if (h < 12) {
+      pool = const [
+        ('日光正好，字里行间见真章', '上午清朗，最适合沉心精读'),
+        ('微风拂页，今日宜精读', '在明净日光里慢慢读透一篇'),
+        ('晴光入案，翻开今日外刊', '一词一句，皆是伏笔'),
+      ];
+    } else if (h < 15) {
+      pool = const [
+        ('午后微澜，翻几页远方', '片刻清闲，和世界安静对谈'),
+        ('日影渐斜，读一段好文章', '午后时光，不妨慢下来读'),
+        ('浮生半日，纸上听风', '把喧闹留在窗外，先看这一篇'),
+      ];
+    } else if (h < 18) {
+      pool = const [
+        ('斜阳入窗，字句生辉', '茶尚微温，再读一篇外刊'),
+        ('暮光之前，收拢今日所见', '把散落的生词串成自己的星图'),
+        ('余晖漫过书页', '下午的余温，适合读一篇有分量的文章'),
+      ];
+    } else if (h < 21) {
+      pool = const [
+        ('暮色四合，读一点远方', '华灯初上，慢读几行英文'),
+        ('晚风正好，翻开今日所选', '褪去白日匆忙，静心读完这一篇'),
+        ('黄昏落笔，与世界轻声交谈', '每一段长难句都有它的节奏'),
+      ];
+    } else {
+      pool = const [
+        ('灯火可亲，在月色里读完今晚', '睡前片刻，让文字陪你沉静下来'),
+        ('月光下的对话', '夜风微凉，在字句里寻一点光'),
+        ('夜阑人静，一页好文', '不急不赶，读到哪里算哪里'),
+      ];
+    }
+    return pool[daySeed % pool.length];
+  }
+
+  static const _weekdays = ['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日'];
+
+  // ---------- 今日（Claude 风格迎宾首屏 + 下滑文章流） ----------
   Widget _todayTab(BuildContext context) {
     final theme = Theme.of(context);
     final now = DateTime.now();
     final arts = widget.data.articles;
     final st = widget.state;
-    final sourceLine = st.feedSource == 'remote'
-        ? '数据：每日源 ${st.feedLoadedDate} · 下拉可刷新'
-        : '数据：内置样例 · 下拉可刷新';
+    final (greeting, subline) = _literaryGreeting(now);
+    final screenH = MediaQuery.of(context).size.height;
+    final heroHeight = (screenH * 0.64).clamp(360.0, 540.0);
+    final weekday = _weekdays[(now.weekday - 1).clamp(0, 6)];
     return RefreshIndicator(
       onRefresh: () => st.checkDailyFeed(widget.data, force: true),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
+        padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
         children: [
-          Text('今日阅读',
-              style: theme.textTheme.headlineMedium
-                  ?.copyWith(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 4),
-          Text(
-            '${now.year} 年 ${now.month} 月 ${now.day} 日 · 今日 ${arts.length} 篇',
-            style: theme.textTheme.bodyMedium
-                ?.copyWith(color: theme.colorScheme.outline),
-          ),
-          const SizedBox(height: 2),
-          Row(
-            children: [
-              if (st.feedChecking)
-                const Padding(
-                  padding: EdgeInsets.only(right: 6),
-                  child: SizedBox(
-                    width: 12,
-                    height: 12,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+          // Claude 风格首屏迎宾区：占大半屏，居中展示时段文艺问候 + 搜索框，
+          // 往下滑自然滚出今日文章列表，同时保留最顶端的下拉刷新。
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: heroHeight),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const SizedBox(height: 8),
+                Column(
+                  children: [
+                    Icon(
+                      Icons.auto_awesome_rounded,
+                      size: 26,
+                      color: theme.colorScheme.primary,
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      '${now.month} 月 ${now.day} 日 · $weekday',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.outline,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      greeting,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontFamily:
+                            widget.state.appearance.fontFamily.fontFamily,
+                        height: 1.3,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      subline,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        height: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 26),
+                    _DictSearchBar(
+                      data: widget.data,
+                      dictService: widget.dictService,
+                      state: widget.state,
+                    ),
+                    if (st.feedChecking || st.feedMessage.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (st.feedChecking)
+                            const Padding(
+                              padding: EdgeInsets.only(right: 6),
+                              child: SizedBox(
+                                width: 12,
+                                height: 12,
+                                child:
+                                    CircularProgressIndicator(strokeWidth: 2),
+                              ),
+                            ),
+                          Flexible(
+                            child: Text(
+                              st.feedMessage.isNotEmpty
+                                  ? st.feedMessage
+                                  : '正在同步今日文章…',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.outline,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 24, bottom: 10),
+                  child: Column(
+                    children: [
+                      Text(
+                        '下滑阅读今日 ${arts.length} 篇',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: theme.colorScheme.outline,
+                          letterSpacing: 0.6,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        size: 20,
+                        color: theme.colorScheme.outline.withOpacity(0.75),
+                      ),
+                    ],
                   ),
                 ),
-              Expanded(
-                child: Text(
-                  st.feedMessage.isNotEmpty ? st.feedMessage : sourceLine,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.colorScheme.outline),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-          const SizedBox(height: 14),
-          _DictSearchBar(
-            data: widget.data,
-            dictService: widget.dictService,
-            state: widget.state,
-          ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 6),
           for (var i = 0; i < arts.length; i++) ...[
             _articleCard(context, arts[i], i),
             const SizedBox(height: 14),

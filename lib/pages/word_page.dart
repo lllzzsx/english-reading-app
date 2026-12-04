@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../appearance.dart';
+import '../derivatives.dart';
 import '../dict_search.dart';
 import '../models.dart';
 import '../services.dart';
@@ -112,6 +113,7 @@ class _WordDetailPageState extends State<WordDetailPage> {
         color: theme.colorScheme.onSurface);
     final similar =
         similarWords(entry.word, widget.data.dict.keys);
+    final derivatives = widget.dictService.derivativesFor(entry);
     return AnimatedBuilder(
       animation: widget.state,
       builder: (context, _) {
@@ -223,16 +225,19 @@ class _WordDetailPageState extends State<WordDetailPage> {
                 _sectionTitle(context, '例句'),
                 const SizedBox(height: 8),
                 for (final ex in entry.examples) ...[
-                  Text(ex.text, style: bodyStyle),
+                  _highlightedExample(context, ex.text, bodyStyle),
                   if (ex.translation.isNotEmpty)
-                    Text(
-                      ex.translation,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.outline,
-                        height: 1.5,
+                    Padding(
+                      padding: const EdgeInsets.only(top: 3),
+                      child: Text(
+                        ex.translation,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.outline,
+                          height: 1.5,
+                        ),
                       ),
                     ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
                 ],
               ],
               if (entry.forms.isNotEmpty) ...[
@@ -253,15 +258,15 @@ class _WordDetailPageState extends State<WordDetailPage> {
                   ],
                 ),
               ],
-              if (entry.derivatives.isNotEmpty) ...[
+              if (derivatives.isNotEmpty) ...[
                 const SizedBox(height: 20),
-                _sectionTitle(context, '衍生词（词典）'),
+                _sectionTitle(context, '衍生词 / 同族词'),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
                   children: [
-                    for (final d in entry.derivatives)
+                    for (final d in derivatives)
                       ActionChip(
                         label: Text(d),
                         visualDensity: VisualDensity.compact,
@@ -303,6 +308,26 @@ class _WordDetailPageState extends State<WordDetailPage> {
           ),
         );
       },
+    );
+  }
+
+  /// 例句中对目标词及其词形变化做陶土色加粗高亮标注（0.9.4）。
+  Widget _highlightedExample(
+      BuildContext context, String text, TextStyle bodyStyle) {
+    final theme = Theme.of(context);
+    final segments = splitExampleByTarget(text, _entry);
+    final hitStyle = bodyStyle.copyWith(
+      color: theme.colorScheme.primary,
+      fontWeight: FontWeight.w700,
+      backgroundColor: theme.colorScheme.primary.withOpacity(0.12),
+    );
+    return RichText(
+      text: TextSpan(
+        children: [
+          for (final seg in segments)
+            TextSpan(text: seg.$1, style: seg.$2 ? hitStyle : bodyStyle),
+        ],
+      ),
     );
   }
 
@@ -365,9 +390,36 @@ class _WordDetailPageState extends State<WordDetailPage> {
                 style: theme.textTheme.bodyMedium
                     ?.copyWith(fontWeight: FontWeight.w700),
               ),
-              const SizedBox(height: 2),
-              Text(s.$2, style: bodyStyle),
-              const SizedBox(height: 10),
+              const SizedBox(height: 4),
+              if (s.$1 == '例句')
+                _highlightedExample(context, s.$2, bodyStyle)
+              else
+                Text(s.$2, style: bodyStyle),
+              if (s.$1 == '衍生词') ...[
+                Builder(
+                  builder: (context) {
+                    final aiWords = extractClickableWordsFromAi(
+                        s.$2, _entry.word, widget.data.dict);
+                    if (aiWords.isEmpty) return const SizedBox.shrink();
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          for (final w in aiWords)
+                            ActionChip(
+                              label: Text(w),
+                              visualDensity: VisualDensity.compact,
+                              onPressed: () => _openWord(w),
+                            ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ],
+              const SizedBox(height: 12),
             ]
           else
             Text(cached.raw, style: bodyStyle),

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart' show rootBundle;
 
+import 'derivatives.dart';
 import 'models.dart';
 
 /// 数据层：从 assets 加载文章与词典，全部离线可用。
@@ -136,6 +137,10 @@ class DataService {
 class DictionaryService {
   final DataService data;
   DictionaryService(this.data);
+
+  /// 离线同族衍生词（合并词典自带 der + 词族表 + 双向构词法，全部保证词典内可跳转）。
+  List<String> derivativesFor(DictEntry entry) =>
+      resolveDerivatives(entry, data.dict);
 
   LookupResult lookup(String surfaceRaw) {
     final surface =

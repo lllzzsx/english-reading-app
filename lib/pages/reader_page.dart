@@ -642,7 +642,13 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
-                                    '${Uri.tryParse(article.url)?.host.replaceFirst('www.', '') ?? '原文链接'} ↗',
+                                    () {
+                                      final h = Uri.tryParse(article.url)
+                                              ?.host
+                                              .replaceFirst('www.', '') ??
+                                          '';
+                                      return '${h.isNotEmpty ? h : '原文链接'} ↗';
+                                    }(),
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       color: theme.colorScheme.primary,
                                       fontWeight: FontWeight.w500,
