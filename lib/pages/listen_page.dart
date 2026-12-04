@@ -30,6 +30,12 @@ import '../tts.dart';
 ///   听到结尾视同读完（markRead）。
 /// - 本页不提供点词弹窗/选句：朗读时以听为先，正文只保留双击跳转
 ///   一种手势，避免与高亮跟随打架（取舍见 M10 报告）。
+///
+/// M10b 布局修正（真机反馈「界面错乱/语速改不了」）：
+/// - 标题移出滚动区，作固定区块完整显示（见 _titleHeader）；
+/// - 控制栏改三行：段控+进度 / 语速|音调并排 / 声音独占一行
+///   （见 _controlBar 内的事故说明）；
+/// - 新增音调（pitch）调节，与语速同链路（状态→通道→引擎）。
 class ListenPage extends StatefulWidget {
   final Article article;
   final AppState state;
@@ -72,6 +78,11 @@ class _ListenPageState extends State<ListenPage> {
   List<TtsVoice> _voices = [];
   double? _dragValue;
 
+  /// 声音列表重试的计时器与等待者（见 _loadVoices）：dispose 时
+  /// 一并掐掉/放行，不给页面留悬挂的计时器。
+  Timer? _voiceRetryTimer;
+  Completer<void>? _voiceRetryWaiter;
+
   @override
   void initState() {
     super.initState();
@@ -82,6 +93,9 @@ class _ListenPageState extends State<ListenPage> {
 
   @override
   void dispose() {
+    _voiceRetryTimer?.cancel();
+    final waiter = _voiceRetryWaiter;
+    if (waiter != null && !waiter.isCompleted) waiter.complete();
     _tts.stop();
     // 朗读进度同步回阅读进度并落盘（徽标靠这次通知刷新）。
     widget.state.recordProgress(widget.article, _progressFraction);
@@ -91,7 +105,23 @@ class _ListenPageState extends State<ListenPage> {
   }
 
   Future<void> _loadVoices() async {
-    final voices = await _tts.listVoices();
+    var voices = await _tts.listVoices();
+    if (voices.isEmpty && mounted) {
+      // 引擎可能还在绑定/初始化（init 回调没回来时原生侧只能报空表）：
+      // 稍等再问一次，别把「暂时没有」当成「真的没有」——否则声音
+      // 选择会被这一趟空表永久藏起来。只重试一次；页面先关掉时
+      // dispose 会掐掉计时器并放行这里，不留尾巴。
+      final waiter = Completer<void>();
+      _voiceRetryWaiter = waiter;
+      _voiceRetryTimer = Timer(const Duration(milliseconds: 800), () {
+        if (!waiter.isCompleted) waiter.complete();
+      });
+      await waiter.future;
+      _voiceRetryTimer = null;
+      _voiceRetryWaiter = null;
+      if (!mounted) return;
+      voices = await _tts.listVoices();
+    }
     if (!mounted) return;
     setState(() => _voices = voices);
   }
@@ -155,6 +185,7 @@ class _ListenPageState extends State<ListenPage> {
         id,
         text,
         rate: widget.state.ttsRate,
+        pitch: widget.state.ttsPitch,
         voiceName: widget.state.ttsVoiceName,
       );
       if (!ok && mounted) {
@@ -315,42 +346,78 @@ class _ListenPageState extends State<ListenPage> {
       ),
       body: Column(
         children: [
+          // 标题独立成固定区块（M10b）：M10 时标题是正文 ListView 的
+          // 第一个孩子，朗读自动滚动跟随时标题被卷到顶栏下面、首行
+          // 被裁（真机反馈「界面错乱」之一）。标题不进滚动区，就
+          // 永远完整可见，也不会被段落定位滚动顶走。
+          _titleHeader(context),
           Expanded(
             child: ListView(
               controller: _scroll,
-              padding: const EdgeInsets.fromLTRB(22, 12, 22, 24),
+              padding: const EdgeInsets.fromLTRB(22, 10, 22, 24),
               children: [
-                Text(
-                  article.title,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    height: 1.35,
-                    fontFamily: 'Georgia',
-                  ),
-                ),
-                const SizedBox(height: 14),
                 for (var i = 0; i < article.paragraphs.length; i++) ...[
-                  Container(
-                    decoration: _paraDecoration(theme, i),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 6, vertical: 4),
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onDoubleTapDown: (d) =>
-                          _onDoubleTapWord(i, d.localPosition),
-                      child: RichText(
-                        key: _paraKeys[i],
-                        text: TextSpan(
-                            children: _spansFor(theme, baseStyle, i)),
+                  AnimatedOpacity(
+                    duration: const Duration(milliseconds: 220),
+                    opacity: (!_playing || i == _para) ? 1.0 : 0.48,
+                    child: Container(
+                      decoration: _paraDecoration(theme, i),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 6),
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onDoubleTapDown: (d) =>
+                            _onDoubleTapWord(i, d.localPosition),
+                        child: RichText(
+                          key: _paraKeys[i],
+                          text: TextSpan(
+                              children: _spansFor(theme, baseStyle, i)),
+                        ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
                 ],
               ],
             ),
           ),
           _controlBar(context, fraction),
+        ],
+      ),
+    );
+  }
+
+  /// 固定标题区：标题 + 来源小字 + 一条分隔线。不随正文滚动，
+  /// 不给标题设强制行高（真机主题字体的自然行高大于 1.35 时，
+  /// 强制行高会让首行字形溢出布局盒、被滚动视口裁掉——这正是
+  /// M10 标题在真机上「半行被吃」的另一半成因）。
+  Widget _titleHeader(BuildContext context) {
+    final theme = Theme.of(context);
+    final article = widget.article;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(22, 12, 22, 10),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: theme.colorScheme.outlineVariant),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            article.title,
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+              fontFamily: widget.state.appearance.fontFamily.fontFamily,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '${article.source} · ${article.wordCount} 词',
+            style: theme.textTheme.bodySmall
+                ?.copyWith(color: theme.colorScheme.outline),
+          ),
         ],
       ),
     );
@@ -429,6 +496,7 @@ class _ListenPageState extends State<ListenPage> {
                   ),
                   Expanded(
                     child: Slider(
+                      key: const ValueKey('listen-progress-slider'),
                       value: fraction.clamp(0.0, 1.0),
                       onChangeStart: (v) =>
                           setState(() => _dragValue = v),
@@ -463,68 +531,93 @@ class _ListenPageState extends State<ListenPage> {
                   ),
                 ],
               ),
+              // 第二行：语速 | 音调 并排（M10b）。
+              // M10 的教训：语速滑条曾与声音下拉同处一行，下拉按最长
+              // 声音名的固有宽度占位（Google 声音名动辄 25+ 字符），
+              // 把 Expanded 的语速滑条挤到 0 宽——真机上滑块圆点压在
+              // 「语速」二字上、根本拖不动（本机 widget 测试实测：
+              // 该行溢出 307px、语速滑条宽 0）。现在语速/音调各占
+              // 半行、声音独占第三行，谁也饿不死谁。
               Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  const Icon(Icons.speed, size: 19),
-                  const SizedBox(width: 6),
-                  Text('语速', style: theme.textTheme.bodyMedium),
                   Expanded(
-                    child: Slider(
+                    child: _ratePitchGroup(
+                      context,
+                      icon: Icons.speed,
+                      label: '语速',
+                      sliderKey: const ValueKey('listen-rate-slider'),
                       value: st.ttsRate,
-                      min: 0.5,
-                      max: 2.0,
-                      divisions: 6,
-                      label: '${st.ttsRate.toStringAsFixed(2)}x',
+                      valueText: '${st.ttsRate.toStringAsFixed(2)}x',
                       onChanged: (v) {
                         st.setTtsRate(v);
-                        // 正在播的这句立刻跟上新语速（多数引擎即时生效）。
+                        // 正在播的这句立刻跟上新语速（多数引擎即时
+                        // 生效）；下一段开口时还会随 speak 参数重应用。
                         _tts.setRate(v);
                         setState(() {});
                       },
                     ),
                   ),
-                  SizedBox(
-                    width: 44,
-                    child: Text(
-                      '${st.ttsRate.toStringAsFixed(2)}x',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ),
-                  // 声音选择：引擎只有 0/1 个英文声音时不显示（没得选）。
-                  if (_voices.length > 1) ...[
-                    const SizedBox(width: 4),
-                    const Icon(Icons.record_voice_over_outlined, size: 19),
-                    const SizedBox(width: 6),
-                    DropdownButton<String>(
-                      value: _voices.any((v) => v.name == st.ttsVoiceName)
-                          ? st.ttsVoiceName
-                          : '',
-                      underline: const SizedBox.shrink(),
-                      items: [
-                        const DropdownMenuItem(
-                            value: '', child: Text('默认声音')),
-                        for (final v in _voices)
-                          DropdownMenuItem(
-                            value: v.name,
-                            child: Text(
-                              v.locale.isEmpty
-                                  ? v.name
-                                  : '${v.name}（${v.locale}）',
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                      ],
-                      onChanged: (name) {
-                        if (name == null) return;
-                        st.setTtsVoiceName(name);
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: _ratePitchGroup(
+                      context,
+                      icon: Icons.graphic_eq,
+                      label: '音调',
+                      sliderKey: const ValueKey('listen-pitch-slider'),
+                      value: st.ttsPitch,
+                      valueText: st.ttsPitch.toStringAsFixed(2),
+                      onChanged: (v) {
+                        st.setTtsPitch(v);
+                        _tts.setPitch(v);
                         setState(() {});
-                        // 正在播：从当前词处用新声音重读，立刻能听出区别。
-                        if (_playing) _speakFrom(_para, _resumeChar);
                       },
                     ),
-                  ],
+                  ),
                 ],
               ),
+              // 第三行：声音选择（引擎只有 0/1 个英文声音时不显示）。
+              // 下拉放进 Expanded 并开 isExpanded：宽度由剩余空间
+              // 决定、长名字省略号截断，不再反过来挤压其他控件。
+              if (_voices.length > 1)
+                Row(
+                  children: [
+                    const Icon(Icons.record_voice_over_outlined, size: 19),
+                    const SizedBox(width: 6),
+                    Text('声音', style: theme.textTheme.bodyMedium),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: DropdownButton<String>(
+                        isExpanded: true,
+                        value: _voices.any((v) => v.name == st.ttsVoiceName)
+                            ? st.ttsVoiceName
+                            : '',
+                        underline: const SizedBox.shrink(),
+                        items: [
+                          const DropdownMenuItem(
+                              value: '', child: Text('默认声音')),
+                          for (final v in _voices)
+                            DropdownMenuItem(
+                              value: v.name,
+                              child: Text(
+                                v.locale.isEmpty
+                                    ? v.name
+                                    : '${v.name}（${v.locale}）',
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                        ],
+                        onChanged: (name) {
+                          if (name == null) return;
+                          st.setTtsVoiceName(name);
+                          setState(() {});
+                          // 正在播：从当前词处用新声音重读，立刻能听出区别。
+                          if (_playing) _speakFrom(_para, _resumeChar);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
               if (!_hasRange && _playing)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
@@ -538,6 +631,47 @@ class _ListenPageState extends State<ListenPage> {
           ),
         ),
       ),
+    );
+  }
+
+  /// 语速/音调共用的小控件组：图标 + 标签 + 滑条 + 数值。
+  /// 滑条在 Expanded 里，父级给多少宽就用多少（半行约 150dp 起，
+  /// 足够拖动）；数值定宽右对齐，两组对齐好看。
+  Widget _ratePitchGroup(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required Key sliderKey,
+    required double value,
+    required String valueText,
+    required ValueChanged<double> onChanged,
+  }) {
+    final theme = Theme.of(context);
+    return Row(
+      children: [
+        Icon(icon, size: 19),
+        const SizedBox(width: 6),
+        Text(label, style: theme.textTheme.bodyMedium),
+        Expanded(
+          child: Slider(
+            key: sliderKey,
+            value: value,
+            min: 0.5,
+            max: 2.0,
+            divisions: 6,
+            label: valueText,
+            onChanged: onChanged,
+          ),
+        ),
+        SizedBox(
+          width: 40,
+          child: Text(
+            valueText,
+            style: theme.textTheme.bodySmall,
+            textAlign: TextAlign.right,
+          ),
+        ),
+      ],
     );
   }
 }

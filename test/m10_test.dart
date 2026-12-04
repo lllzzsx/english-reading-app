@@ -341,7 +341,9 @@ void main() {
       final before = tester.widget<TextField>(fieldFinder);
       expect(before.focusNode!.hasFocus, isTrue);
 
-      // 点今日卡片进文章。
+      // 点今日卡片进文章（0.9.3 卡片变高，先滚到可见再点）。
+      await tester.ensureVisible(find.text('Climate Talks Reach a Deal').first);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Climate Talks Reach a Deal').first);
       await tester.pumpAndSettle();
       expect(find.byType(ReaderPage), findsOneWidget);

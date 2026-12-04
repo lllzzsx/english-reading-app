@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import '../appearance.dart';
 import '../feed.dart';
 import '../models.dart';
+import '../progress.dart';
 import '../sentence.dart';
 import '../services.dart';
 import '../state.dart';
@@ -27,6 +28,9 @@ const int kTitlePara = -2;
 /// 阅读页：按段排版，每个单词可点。
 /// 点击反馈：被点词立刻高亮（底色+加粗+主色），弹窗自底部滑入；
 /// 字体/主题在设置页统一调（M5 阶段 B）；滑到底自动记为已读。
+/// 位置恢复（M10b）：退出时记下滚动像素位置，重进同一篇自动滑回
+/// 上次读到的地方（进度 2%–98% 且未读完时；从收藏跳回带 initialPara
+/// 的不恢复，显式定位优先）。
 ///
 /// 选句（M3d，M10 调整分工）：长按段落——按住拖动 = 进选句模式
 /// （长按命中的词为锚点，拖动或进入后点按其他词扩/缩范围，词级）；
@@ -99,6 +103,17 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
   final Stopwatch _readWatch = Stopwatch();
   Timer? _flushTimer;
 
+  // ---- 阅读位置恢复（M10b）：退出再进来自动滑回上次位置 ----
+  final ScrollController _scrollController = ScrollController();
+
+  /// 顶部细阅读进度条（0.0–1.0）：独立 ValueNotifier 驱动，滚动不触发整页重建。
+  final ValueNotifier<double> _scrollProgress = ValueNotifier<double>(0.0);
+
+  /// 恢复跳转进行中：这期间的滚动通知是程序自己 jumpTo 引发的，
+  /// 不能当作用户阅读去记进度/标读完（否则一进页面就把进度
+  /// 「恢复」成已存值之外的假动作，还可能误标读完）。
+  bool _restoring = false;
+
   @override
   void initState() {
     super.initState();
@@ -110,7 +125,51 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
     if (p != null && p >= 0 && p < _paraKeys.length) {
       // 首帧渲染完再滚动到目标段（列表这时才有布局信息）。
       WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToPara(p));
+    } else if (p == null) {
+      // 普通进入（不是从收藏跳回）：有存过的进度就滑回上次位置。
+      // 显式定位（initialPara）优先于恢复，两者不叠加。
+      WidgetsBinding.instance.addPostFrameCallback((_) => _restorePosition());
     }
+  }
+
+  /// 按存好的进度/像素偏移恢复滚动位置（口径见 progress.dart 的
+  /// restoreScrollOffset）。首帧后列表才有 maxScrollExtent，所以
+  /// 放在 post-frame 里算；恢复期间置 [_restoring] 拦掉自发通知。
+  ///
+  /// 重试：ListView 的 maxScrollExtent 在首帧只是按已建孩子估算的，
+  /// 目标比估算值大时 jumpTo 会被钳住；跳完下一帧若发现没到位且
+  /// 可滚范围又长出来了，就再跳一次（最多 3 次），守卫全程不撤。
+  void _restorePosition([int attempt = 0]) {
+    if (!mounted || !_scrollController.hasClients) return;
+    final st = widget.state;
+    final article = widget.article;
+    final target = restoreScrollOffset(
+      percent: st.progressFor(article),
+      savedOffset: st.scrollOffsetFor(article),
+      maxExtent: _scrollController.position.maxScrollExtent,
+      finished: st.statusFor(article) == ReadingStatus.finished,
+    );
+    if (target == null || target <= 0) {
+      _restoring = false;
+      return;
+    }
+    _restoring = true;
+    _scrollController.jumpTo(target);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final pos = _scrollController.position;
+      final stillShort = (pos.pixels - target).abs() > 1 &&
+          target <= pos.maxScrollExtent + 1;
+      if (stillShort && attempt < 2) {
+        _restorePosition(attempt + 1);
+      } else {
+        // jumpTo 的通知在调用内同步派发完；再过一帧才撤守卫，
+        // 兜住个别情况下迟到的滚动通知。
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _restoring = false;
+        });
+      }
+    });
   }
 
   @override
@@ -121,6 +180,14 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
     _flushReadingTime(silent: true);
     _flushTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
+    // 退出前把最终滚动位置记下（M10b）：下次进来恢复到这里。
+    // 只记内存，落盘与进度表同走 persistProgress。
+    if (_scrollController.hasClients) {
+      widget.state.recordScrollOffset(
+          widget.article, _scrollController.offset.round());
+    }
+    _scrollController.dispose();
+    _scrollProgress.dispose();
     // 阅读进度落盘（滚动中只记内存，退出时统一存 + 通知刷新徽标）。
     unawaited(widget.state.persistProgress());
     super.dispose();
@@ -429,15 +496,16 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                 style: theme.textTheme.titleMedium
                     ?.copyWith(fontWeight: FontWeight.w600)),
             actions: [
-              // M10：朗读改为进专门的朗读模式页（词级高亮/滑条/语速/
-              // 声音都在那边），阅读页这里只留入口。
+              IconButton(
+                icon: const Icon(Icons.text_fields_rounded),
+                tooltip: '外观与字号',
+                onPressed: () => _showAppearanceSheet(context),
+              ),
               IconButton(
                 icon: const Icon(Icons.play_circle_outline),
                 tooltip: '朗读模式',
                 onPressed: _openListenMode,
               ),
-              // M5 阶段 B：右上角的字号（Tt）与深色开关已撤——字体只在
-              // 设置页调、深色并入主题（选墨夜），这里只留朗读与收藏。
               AnimatedScale(
                 scale: fav ? 1.15 : 1.0,
                 duration: const Duration(milliseconds: 180),
@@ -450,27 +518,49 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                 ),
               ),
             ],
+            bottom: PreferredSize(
+              preferredSize: const Size.fromHeight(2.5),
+              child: ValueListenableBuilder<double>(
+                valueListenable: _scrollProgress,
+                builder: (context, progress, _) => LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 2.5,
+                  backgroundColor:
+                      theme.colorScheme.outlineVariant.withOpacity(0.25),
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    theme.colorScheme.primary.withOpacity(0.75),
+                  ),
+                ),
+              ),
+            ),
           ),
           body: Stack(
             children: [
               NotificationListener<ScrollNotification>(
                 onNotification: (n) {
+                  // 恢复跳转引发的通知不算阅读（见 _restorePosition）。
+                  if (_restoring) return false;
                   // 阅读进度（M10）：滚动比例记历史最大值（只涨不跌，
                   // 只改内存）；滑到底沿用原判定标读完；滚动停下时落盘。
                   final m = n.metrics;
                   final ratio = m.maxScrollExtent <= 0
                       ? 1.0
                       : (m.pixels / m.maxScrollExtent).clamp(0.0, 1.0);
+                  _scrollProgress.value = ratio;
                   widget.state.recordProgress(article, ratio);
                   if (m.pixels >= m.maxScrollExtent - 40) {
                     widget.state.markRead(article.id);
                   }
                   if (n is ScrollEndNotification) {
+                    // 停下时把像素位置也记下（M10b 恢复用），
+                    // 与进度一同落盘。
+                    widget.state.recordScrollOffset(article, m.pixels.round());
                     unawaited(widget.state.persistProgress());
                   }
                   return false;
                 },
                 child: ListView(
+                  controller: _scrollController,
                   padding: EdgeInsets.fromLTRB(22, 8, 22, _picking ? 130 : 48),
                   children: [
                     // 顶部封面横幅：有封面（数据自带或懒补拉）且图加载
@@ -485,7 +575,8 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                           (theme.textTheme.headlineSmall ?? baseStyle).copyWith(
                         fontWeight: FontWeight.w700,
                         height: 1.35,
-                        fontFamily: 'Georgia',
+                        fontFamily:
+                            widget.state.appearance.fontFamily.fontFamily,
                         color: theme.colorScheme.onSurface,
                       ),
                       selectedWord:
@@ -507,17 +598,61 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                           _onDragWord(kTitlePara, wordOrdinal),
                       // 标题不给 onStaticLongPress：松手直接进选句。
                     ),
-                    const SizedBox(height: 10),
-                    Text(
-                      '${article.source} · ${article.band} · 难度分 ${article.score.toStringAsFixed(1)} · ${article.wordCount} 词 · 约 ${article.minutes} 分钟',
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(color: theme.colorScheme.outline),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '原文：${article.url}',
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(color: theme.colorScheme.outline),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 9, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primary.withOpacity(0.11),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            '${article.band} · ${article.score.toStringAsFixed(1)} 分',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          '${article.wordCount} 词 · 约 ${article.minutes} 分钟',
+                          style: theme.textTheme.bodySmall
+                              ?.copyWith(color: theme.colorScheme.outline),
+                        ),
+                        if (article.url.trim().isNotEmpty)
+                          InkWell(
+                            borderRadius: BorderRadius.circular(999),
+                            onTap: () async {
+                              await Clipboard.setData(
+                                  ClipboardData(text: article.url));
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('已复制原文链接')),
+                              );
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 6, vertical: 2),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    '${Uri.tryParse(article.url)?.host.replaceFirst('www.', '') ?? '原文链接'} ↗',
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: theme.colorScheme.primary,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                     const Divider(height: 28),
                     for (var i = 0; i < article.paragraphs.length; i++) ...[
@@ -548,9 +683,9 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                               _showParaMenu(i, wordOrdinal),
                         ),
                       ),
-                      // 译文区块/报错行只在有内容时出现，段间留 10dp。
+                      // 译文区块/报错行只在有内容时出现，段间留 14dp 增强呼吸感。
                       _translationBlock(context, i),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 14),
                     ],
                     Center(
                       child: Text('— 全文完 —',
@@ -571,6 +706,126 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
           ),
         );
       },
+    );
+  }
+
+  /// 阅读页快捷外观面板（Aa）：不离开文章即可切主题、调字号、换字体。
+  void _showAppearanceSheet(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      barrierColor: Colors.black26,
+      showDragHandle: true,
+      builder: (sheetCtx) => AnimatedBuilder(
+        animation: widget.state,
+        builder: (ctx, _) {
+          final theme = Theme.of(ctx);
+          final ap = widget.state.appearance;
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('主题配色',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: theme.colorScheme.outline,
+                        fontWeight: FontWeight.w700,
+                      )),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: AppThemeId.values.map((t) {
+                      final pal = paletteFor(t);
+                      final selected = ap.theme == t;
+                      return Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(12),
+                            onTap: () => widget.state.setTheme(t),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              decoration: BoxDecoration(
+                                color: pal.background,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: selected
+                                      ? theme.colorScheme.primary
+                                      : theme.colorScheme.outlineVariant,
+                                  width: selected ? 2 : 1,
+                                ),
+                              ),
+                              child: Column(
+                                children: [
+                                  Container(
+                                    width: 14,
+                                    height: 14,
+                                    decoration: BoxDecoration(
+                                      color: pal.seed,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 5),
+                                  Text(
+                                    t.label,
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: pal.brightness == Brightness.dark
+                                          ? Colors.white
+                                          : Colors.black87,
+                                      fontWeight: selected
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Text('字号',
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: theme.colorScheme.outline,
+                            fontWeight: FontWeight.w700,
+                          )),
+                      const SizedBox(width: 8),
+                      Text('${ap.fontSize.toStringAsFixed(1)} pt',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.primary,
+                            fontWeight: FontWeight.w600,
+                          )),
+                    ],
+                  ),
+                  Slider(
+                    value: ap.fontSize,
+                    min: kMinReaderFontSize,
+                    max: kMaxReaderFontSize,
+                    divisions: 18,
+                    onChanged: (v) => widget.state.setFontSize(v),
+                  ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: ReaderFontFamily.values.map((f) {
+                      return ChoiceChip(
+                        label: Text(f.label),
+                        selected: ap.fontFamily == f,
+                        onSelected: (_) => widget.state.setFontFamily(f),
+                      );
+                    }).toList(),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -623,7 +878,7 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodySmall?.copyWith(
-                fontFamily: 'Georgia',
+                fontFamily: widget.state.appearance.fontFamily.fontFamily,
                 height: 1.45,
               ),
             ),
@@ -680,10 +935,21 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
         if (shown && cached != null)
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+            padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
             decoration: BoxDecoration(
-              color: theme.colorScheme.primaryContainer.withOpacity(0.35),
-              borderRadius: BorderRadius.circular(12),
+              color: theme.colorScheme.surfaceContainerHighest.withOpacity(0.45),
+              borderRadius: const BorderRadius.only(
+                topRight: Radius.circular(12),
+                bottomRight: Radius.circular(12),
+                topLeft: Radius.circular(4),
+                bottomLeft: Radius.circular(4),
+              ),
+              border: Border(
+                left: BorderSide(
+                  color: theme.colorScheme.primary.withOpacity(0.75),
+                  width: 3,
+                ),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

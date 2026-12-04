@@ -710,22 +710,47 @@ class _HomePageState extends State<HomePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 封面横幅：有封面显示图（数据自带或懒补拉），
-                // 没有/图挂了显示来源占位色块，不开天窗。
+                // 封面横幅：有封面显示图（数据自带或懒补拉），左下角叠加半透明来源胶囊，
+                // 把来源从底下的元信息行解放出来，避免长来源名把字数/时长挤成省略号。
                 ClipRRect(
                   borderRadius:
                       const BorderRadius.vertical(top: Radius.circular(20)),
                   child: SizedBox(
-                    height: 148,
+                    height: 152,
                     width: double.infinity,
-                    child: ArticleCoverSlot(
-                      article: a,
-                      state: widget.state,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ArticleCoverSlot(
+                          article: a,
+                          state: widget.state,
+                        ),
+                        Positioned(
+                          left: 12,
+                          bottom: 10,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withOpacity(0.56),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              a.source,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0.2,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 14, 12, 16),
+                  padding: const EdgeInsets.fromLTRB(18, 12, 12, 16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -753,7 +778,7 @@ class _HomePageState extends State<HomePage> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              '${a.source} · ${a.wordCount} 词 · 约 ${a.minutes} 分钟',
+                              '${a.wordCount} 词 · 约 ${a.minutes} 分钟',
                               style: theme.textTheme.bodySmall
                                   ?.copyWith(color: theme.colorScheme.outline),
                               overflow: TextOverflow.ellipsis,
@@ -779,8 +804,9 @@ class _HomePageState extends State<HomePage> {
                         a.title,
                         style: theme.textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.w700,
-                          height: 1.3,
-                          fontFamily: 'Georgia',
+                          height: 1.32,
+                          fontFamily:
+                              widget.state.appearance.fontFamily.fontFamily,
                           color: read ? theme.colorScheme.outline : null,
                         ),
                       ),

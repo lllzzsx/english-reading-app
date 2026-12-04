@@ -4,6 +4,7 @@ import '../models.dart';
 import '../services.dart';
 import '../state.dart';
 import '../store.dart';
+import '../tts.dart';
 
 /// 点词弹窗（底部滑入）。
 ///
@@ -25,6 +26,7 @@ Future<void> showWordSheet(
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    barrierColor: Colors.black26,
     backgroundColor: Colors.transparent,
     builder: (ctx) => _WordSheet(
       result: result,
@@ -103,19 +105,40 @@ class _WordSheet extends StatelessWidget {
                             result.surface,
                             style: theme.textTheme.headlineSmall?.copyWith(
                               fontWeight: FontWeight.w700,
-                              fontFamily: 'Georgia',
+                              fontFamily: state.appearance.fontFamily.fontFamily,
                             ),
                           ),
-                          if (entry != null && entry.phonetic.isNotEmpty)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 4),
-                              child: Text(
-                                '/${entry.phonetic}/',
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: theme.colorScheme.primary,
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (entry != null && entry.phonetic.isNotEmpty)
+                                  Text(
+                                    '/${entry.phonetic}/',
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: theme.colorScheme.primary,
+                                    ),
+                                  ),
+                                const SizedBox(width: 6),
+                                InkWell(
+                                  borderRadius: BorderRadius.circular(999),
+                                  onTap: () => TtsService().speakWord(
+                                    result.surface,
+                                    american: true,
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(4),
+                                    child: Icon(
+                                      Icons.volume_up_outlined,
+                                      size: 19,
+                                      color: theme.colorScheme.primary,
+                                    ),
+                                  ),
                                 ),
-                              ),
+                              ],
                             ),
+                          ),
                         ],
                       ),
                     ),
@@ -172,7 +195,8 @@ class _WordSheet extends StatelessWidget {
                                     style:
                                         theme.textTheme.titleMedium?.copyWith(
                                       fontWeight: FontWeight.w600,
-                                      fontFamily: 'Georgia',
+                                      fontFamily:
+                                          state.appearance.fontFamily.fontFamily,
                                     ),
                                   ),
                                 ),

@@ -95,34 +95,36 @@ class AppPalette {
 AppPalette paletteFor(AppThemeId theme) {
   switch (theme) {
     case AppThemeId.paper:
-      // 现米色纸书：暖纸底 + 近白卡面，就是 M2-M4 一直用的那套。
+      // Claude 标志暖陶纸书：暖石膏米底 (#F4F3EE) + 柔白卡面 (#FAF9F5) + 陶土赤橙主色 (#C96442)。
       return const AppPalette(
         brightness: Brightness.light,
-        background: Color(0xFFFAF6EF),
-        surface: Color(0xFFFFFDF8),
-        seed: Color(0xFF0F766E),
+        background: Color(0xFFF4F3EE),
+        surface: Color(0xFFFAF9F5),
+        seed: Color(0xFFC96442),
       );
     case AppThemeId.white:
+      // Claude 极简浅白：微暖白底 (#FAF9F6) + 纯白卡面 (#FFFFFF) + 深陶红点缀 (#B85A3A)。
       return const AppPalette(
         brightness: Brightness.light,
-        background: Color(0xFFFFFFFF),
+        background: Color(0xFFFAF9F6),
         surface: Color(0xFFFFFFFF),
-        seed: Color(0xFF0F766E),
+        seed: Color(0xFFB85A3A),
       );
     case AppThemeId.porcelain:
-      // 青瓷：淡青灰底 + 雾白卡面 + 青绿主色。
+      // 鼠尾草灰绿（自然低饱和，与 Claude 泥土系审美一致）。
       return const AppPalette(
         brightness: Brightness.light,
-        background: Color(0xFFE9F1EC),
-        surface: Color(0xFFF7FAF7),
-        seed: Color(0xFF3E7C6B),
+        background: Color(0xFFEFF2EE),
+        surface: Color(0xFFFAFCFA),
+        seed: Color(0xFF4A6B5D),
       );
     case AppThemeId.night:
+      // Claude 标志暖炭深色：无蓝光暖炭底 (#21201E) + 暖深灰卡面 (#2B2A27) + 暖珊瑚陶土 (#D97757)。
       return const AppPalette(
         brightness: Brightness.dark,
-        background: Color(0xFF121417),
-        surface: Color(0xFF1B1E24),
-        seed: Color(0xFF0F766E),
+        background: Color(0xFF21201E),
+        surface: Color(0xFF2B2A27),
+        seed: Color(0xFFD97757),
       );
   }
 }

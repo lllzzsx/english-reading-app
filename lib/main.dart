@@ -43,22 +43,59 @@ class _ReadingAppState extends State<ReadingApp> {
   /// 按当前主题四要素（明暗/背景/卡片/主色）拼整套 ThemeData（M5 阶段 B）。
   ThemeData _themeFor(AppPalette palette) {
     final dark = palette.brightness == Brightness.dark;
-    final scheme = ColorScheme.fromSeed(
+    final baseScheme = ColorScheme.fromSeed(
       seedColor: palette.seed,
       brightness: palette.brightness,
-    ).copyWith(surface: palette.surface);
+    );
+    // 锁定 Claude 风格的暖中性文字、极细暖灰边框与纯正陶土主色，
+    // 避免 Material 3 自动推导把主色漂灰或给深色模式混入冷蓝调。
+    final scheme = baseScheme.copyWith(
+      primary: palette.seed,
+      surface: palette.surface,
+      onSurface: dark ? const Color(0xFFECEAE4) : const Color(0xFF1F1E1D),
+      onSurfaceVariant:
+          dark ? const Color(0xFFA8A49B) : const Color(0xFF5E5B54),
+      outline: dark ? const Color(0xFF8C887E) : const Color(0xFF7B776E),
+      outlineVariant:
+          dark ? const Color(0xFF3C3A35) : const Color(0xFFE4E1D8),
+      surfaceContainerHighest:
+          dark ? const Color(0xFF33322E) : const Color(0xFFECEAE2),
+    );
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: palette.background,
       appBarTheme: AppBarTheme(
         backgroundColor: palette.background,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
       ),
+      dividerTheme: DividerThemeData(
+        color: scheme.outlineVariant.withOpacity(dark ? 0.45 : 0.65),
+        thickness: 0.8,
+      ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: dark ? palette.surface : Colors.white,
-        indicatorColor: scheme.primaryContainer,
+        backgroundColor: palette.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        height: 68,
+        indicatorColor: scheme.primary.withOpacity(dark ? 0.24 : 0.12),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            color: selected ? scheme.primary : scheme.onSurfaceVariant,
+            size: 23,
+          );
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: 11.5,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: selected ? scheme.primary : scheme.onSurfaceVariant,
+          );
+        }),
       ),
     );
   }
