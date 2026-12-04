@@ -71,7 +71,8 @@ String buildFavoritesMarkdown({
     for (final s in favSentences) {
       b.writeln('> ${s.text}');
       b.writeln();
-      b.writeln('- 出处：《${s.articleTitle}》第 ${s.para + 1} 段');
+      b.writeln(
+          '- 出处：《${s.articleTitle}》${s.para < 0 ? '标题' : '第 ${s.para + 1} 段'}');
       if (s.date.isNotEmpty) b.writeln('- 收藏日期：${s.date}');
       b.writeln();
     }

@@ -83,11 +83,58 @@ class MainActivity : FlutterActivity() {
                         if (!langOk(tts?.setLanguage(Locale.US))) {
                             tts?.setLanguage(Locale.UK)
                         }
+                        // M10：朗读模式可带语速/声音名。顺序必须是
+                        // 先语言后声音——setLanguage 会把声音重置成
+                        // 该语言的默认声音，先设的声音会被冲掉。
+                        // 每次开口都重应用，无状态、换段不丢设置。
+                        val rate = call.argument<Double>("rate")
+                        if (rate != null) {
+                            tts?.setSpeechRate(rate.toFloat().coerceIn(0.5f, 2.0f))
+                        }
+                        val voiceName = call.argument<String>("voice")
+                        if (!voiceName.isNullOrEmpty()) {
+                            applyVoiceByName(voiceName)
+                        }
                         val params = Bundle()
                         params.putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, id)
                         val rc = tts?.speak(text, TextToSpeech.QUEUE_FLUSH, params, id)
                         result.success(rc == TextToSpeech.SUCCESS)
                     }
+                }
+                "setRate" -> {
+                    // M10：只设语速（朗读模式滑杆实时调速时用；
+                    // speak 带 rate 参数时也会应用，两条路一致）。
+                    val rate = call.argument<Double>("rate") ?: 1.0
+                    ensureSpeakEngine()
+                    val rc = tts?.setSpeechRate(rate.toFloat().coerceIn(0.5f, 2.0f))
+                    result.success(rc == TextToSpeech.SUCCESS)
+                }
+                "setVoice" -> {
+                    val name = call.argument<String>("name") ?: ""
+                    ensureSpeakEngine()
+                    result.success(name.isNotEmpty() && applyVoiceByName(name))
+                }
+                "listVoices" -> {
+                    // M10：枚举当前引擎的英文声音（en-* 的 Voice）。
+                    // 引擎没就绪/没有任何英文声音时返回空列表，
+                    // Dart 侧据此隐藏声音选择，不假装可换。
+                    ensureSpeakEngine()
+                    val out = mutableListOf<Map<String, String>>()
+                    if (ttsReady) {
+                        try {
+                            val voices = tts?.voices ?: emptySet()
+                            for (v in voices) {
+                                val tag = v.locale.toLanguageTag()
+                                if (tag.startsWith("en")) {
+                                    out.add(mapOf("name" to v.name, "locale" to tag))
+                                }
+                            }
+                        } catch (e: Exception) {
+                            // 个别引擎的 voices 枚举会抛错：当没有处理。
+                        }
+                    }
+                    out.sortBy { it["name"] }
+                    result.success(out)
                 }
                 "stop" -> {
                     tts?.stop()
@@ -231,6 +278,20 @@ class MainActivity : FlutterActivity() {
                     ttsReady = ok
                     inst.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                         override fun onStart(utteranceId: String?) {}
+
+                        // M10：词级进度。引擎合成到哪个字符范围就回调
+                        // 一次，转发给 Dart 做 karaoke 高亮。注意：不是
+                        // 所有引擎/声音都发范围事件（某些第三方引擎
+                        // 永远不发），Dart 侧等不到就降级为段落级进度，
+                        // 这里只管如实转发。
+                        override fun onRangeStart(
+                            utteranceId: String?,
+                            start: Int,
+                            end: Int,
+                            frame: Int
+                        ) {
+                            notifyRange(utteranceId, start, end)
+                        }
 
                         override fun onDone(utteranceId: String?) {
                             notifyDone(utteranceId)
@@ -385,6 +446,27 @@ class MainActivity : FlutterActivity() {
     private fun notifyDone(utteranceId: String?) {
         runOnUiThread {
             channel?.invokeMethod("onUtteranceDone", mapOf("id" to (utteranceId ?: "")))
+        }
+    }
+
+    private fun notifyRange(utteranceId: String?, start: Int, end: Int) {
+        runOnUiThread {
+            channel?.invokeMethod(
+                "onRangeStart",
+                mapOf("id" to (utteranceId ?: ""), "start" to start, "end" to end)
+            )
+        }
+    }
+
+    /// 按声音名在当前引擎里找 Voice 并设上（M10）。找到并设置成功
+    /// 返回 true；引擎没就绪/没这个声音/枚举抛错都返回 false。
+    private fun applyVoiceByName(name: String): Boolean {
+        val engine = tts ?: return false
+        return try {
+            val voice = engine.voices?.firstOrNull { it.name == name } ?: return false
+            engine.setVoice(voice) == TextToSpeech.SUCCESS
+        } catch (e: Exception) {
+            false
         }
     }
 

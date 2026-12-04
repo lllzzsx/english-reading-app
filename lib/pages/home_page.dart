@@ -6,6 +6,7 @@ import '../dict_search.dart';
 import '../export.dart';
 import '../feed.dart';
 import '../models.dart';
+import '../progress.dart';
 import '../sentence.dart';
 import '../services.dart';
 import '../state.dart';
@@ -192,11 +193,26 @@ class _DictSearchBar extends StatefulWidget {
 
 class _DictSearchBarState extends State<_DictSearchBar> {
   final _controller = TextEditingController();
+  final _focusNode = FocusNode();
   String _query = '';
+  bool _focused = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // 候选下拉只在聚焦时出现：进文章再返回后焦点已清（见
+    // _HomePageState._openArticle），下拉不会连同键盘一起自己冒出来。
+    _focusNode.addListener(() {
+      if (_focused != _focusNode.hasFocus) {
+        setState(() => _focused = _focusNode.hasFocus);
+      }
+    });
+  }
 
   @override
   void dispose() {
     _controller.dispose();
+    _focusNode.dispose();
     super.dispose();
   }
 
@@ -213,6 +229,9 @@ class _DictSearchBarState extends State<_DictSearchBar> {
   }
 
   void _openEntry(DictEntry entry) {
+    // 离开前主动收键盘清焦点（M10 焦点残留 bug）：不然从详情页
+    // 返回时焦点还在搜索框，输入法会自动弹起。搜索文本保留。
+    _focusNode.unfocus();
     final r = widget.dictService.lookup(entry.word);
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -284,7 +303,9 @@ class _DictSearchBarState extends State<_DictSearchBar> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final results = _results;
-    final showDropdown = _query.trim().isNotEmpty;
+    // 下拉只在「聚焦中且有输入」时出现：返回今日页焦点已清，
+    // 就算搜索文本还在，下拉也不会自己展开（M10）。
+    final showDropdown = _focused && _query.trim().isNotEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -304,12 +325,11 @@ class _DictSearchBarState extends State<_DictSearchBar> {
           ),
           child: TextField(
             controller: _controller,
+            focusNode: _focusNode,
             textInputAction: TextInputAction.search,
             style: theme.textTheme.bodyLarge,
             decoration: InputDecoration(
-              hintText: '查词：输入英文或中文（打错也能纠）',
-              hintStyle: theme.textTheme.bodyMedium
-                  ?.copyWith(color: theme.colorScheme.outline),
+              // M10：原先的长中文提示字已删，hint 置空，只留搜索图标。
               prefixIcon: Icon(Icons.search,
                   color: theme.colorScheme.onSurfaceVariant),
               suffixIcon: _query.isEmpty
@@ -404,6 +424,41 @@ class _DictSearchBarState extends State<_DictSearchBar> {
   }
 }
 
+/// 阅读状态徽标（M10）：读完 = 主色「✓ 读完」；读中 = 「读中 N%」；
+/// 未读不显示（返回 null，列表保持干净）。今日卡片与文章库行共用，
+/// 颜色全走 colorScheme，四套主题都成立。
+Widget? readStatusBadge(BuildContext context, AppState state, Article a) {
+  final theme = Theme.of(context);
+  final status = state.statusFor(a);
+  if (status == ReadingStatus.unread) return null;
+  final finished = status == ReadingStatus.finished;
+  final color =
+      finished ? theme.colorScheme.primary : theme.colorScheme.secondary;
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+    decoration: BoxDecoration(
+      color: color.withOpacity(0.14),
+      borderRadius: BorderRadius.circular(999),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (finished) ...[
+          Icon(Icons.check, size: 12, color: color),
+          const SizedBox(width: 2),
+        ],
+        Text(
+          finished ? '读完' : '读中 ${state.progressFor(a)}%',
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: color,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 Color bandColor(String band) {
   switch (band) {
     case '简单':
@@ -441,6 +496,10 @@ class _HomePageState extends State<HomePage> {
 
   /// 文章库搜索词（按标题/来源过滤）。
   String _libraryQuery = '';
+
+  /// 文章库状态筛选（M10）：null = 全部；只在本次会话内有效，
+  /// 不持久化（每次进 App 回到「全部」，免得上次的筛选让人以为文章丢了）。
+  ReadingStatus? _libraryStatus;
   final TextEditingController _librarySearchController =
       TextEditingController();
   late final TextEditingController _apiKeyController;
@@ -470,6 +529,10 @@ class _HomePageState extends State<HomePage> {
 
   void _openArticle(Article a,
       {int? para, int? highlightStartWord, int? highlightEndWord}) {
+    // M10 焦点残留 bug：进文章前把焦点从搜索框摘掉并收键盘，
+    // 否则返回今日页时焦点恢复、输入法自动弹起。所有进阅读页的
+    // 路径（今日卡片/文章库/收藏/出处跳转）都收敛到这里，一处修全。
+    FocusManager.instance.primaryFocus?.unfocus();
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => ReaderPage(
         article: a,
@@ -619,9 +682,10 @@ class _HomePageState extends State<HomePage> {
 
   Widget _articleCard(BuildContext context, Article a, int index) {
     final theme = Theme.of(context);
-    final read = widget.state.readArticles.contains(a.id);
+    final read = widget.state.statusFor(a) == ReadingStatus.finished;
     final fav = widget.state.favArticles.contains(a.id);
     final color = bandColor(a.band);
+    final statusBadge = readStatusBadge(context, widget.state, a);
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: Duration(milliseconds: 300 + index * 130),
@@ -682,6 +746,10 @@ class _HomePageState extends State<HomePage> {
                               ),
                             ),
                           ),
+                          if (statusBadge != null) ...[
+                            const SizedBox(width: 8),
+                            statusBadge,
+                          ],
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -691,9 +759,6 @@ class _HomePageState extends State<HomePage> {
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          if (read)
-                            Icon(Icons.check_circle,
-                                size: 18, color: theme.colorScheme.primary),
                           AnimatedScale(
                             scale: fav ? 1.15 : 1.0,
                             duration: const Duration(milliseconds: 180),
@@ -752,8 +817,12 @@ class _HomePageState extends State<HomePage> {
     final inLibraryOrder = [...widget.state.library];
     final seenIds = inLibraryOrder.map((a) => a.id).toSet();
     inLibraryOrder.addAll(all.where((a) => !seenIds.contains(a.id)));
-    // 搜索：按标题/来源过滤（纯函数 filterArticlesByQuery），再分组。
-    final filtered = filterArticlesByQuery(inLibraryOrder, _libraryQuery);
+    // 搜索 + 状态筛选可叠加（都是纯函数，先后无所谓），再按日期分组。
+    final filtered = filterArticlesByStatus(
+      filterArticlesByQuery(inLibraryOrder, _libraryQuery),
+      _libraryStatus,
+      widget.state.statusFor,
+    );
     final groups = groupArticlesByDate(filtered);
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
@@ -763,7 +832,7 @@ class _HomePageState extends State<HomePage> {
                 ?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: 4),
         Text(
-          '共 ${inLibraryOrder.length} 篇 · 按日期倒序，读过的有对勾',
+          '共 ${inLibraryOrder.length} 篇 · 按日期倒序',
           style: theme.textTheme.bodyMedium
               ?.copyWith(color: theme.colorScheme.outline),
         ),
@@ -773,7 +842,7 @@ class _HomePageState extends State<HomePage> {
           onChanged: (v) => setState(() => _libraryQuery = v),
           decoration: InputDecoration(
             prefixIcon: const Icon(Icons.search, size: 20),
-            hintText: '搜标题或来源（如 Guardian）',
+            hintText: '搜标题或来源',
             isDense: true,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -789,12 +858,36 @@ class _HomePageState extends State<HomePage> {
                   ),
           ),
         ),
-        if (_libraryQuery.trim().isNotEmpty && filtered.isEmpty)
+        const SizedBox(height: 10),
+        // 状态筛选（M10）：全部/未读/读中/读完，与上面的搜索叠加生效。
+        Wrap(
+          spacing: 8,
+          children: [
+            ChoiceChip(
+              label: const Text('全部'),
+              selected: _libraryStatus == null,
+              onSelected: (sel) {
+                if (sel) setState(() => _libraryStatus = null);
+              },
+            ),
+            for (final s in ReadingStatus.values)
+              ChoiceChip(
+                label: Text(s.label),
+                selected: _libraryStatus == s,
+                onSelected: (sel) {
+                  if (sel) setState(() => _libraryStatus = s);
+                },
+              ),
+          ],
+        ),
+        if (filtered.isEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 36),
             child: Center(
               child: Text(
-                '没找到匹配「${_libraryQuery.trim()}」的文章',
+                _libraryQuery.trim().isNotEmpty
+                    ? '没找到匹配「${_libraryQuery.trim()}」的文章'
+                    : '这个状态下还没有文章',
                 style: theme.textTheme.bodyMedium
                     ?.copyWith(color: theme.colorScheme.outline),
               ),
@@ -832,8 +925,9 @@ class _HomePageState extends State<HomePage> {
 
   Widget _libraryRow(BuildContext context, Article a) {
     final theme = Theme.of(context);
-    final read = widget.state.readArticles.contains(a.id);
+    final read = widget.state.statusFor(a) == ReadingStatus.finished;
     final color = bandColor(a.band);
+    final statusBadge = readStatusBadge(context, widget.state, a);
     return _PressScale(
       child: Material(
         color: theme.colorScheme.surface,
@@ -889,9 +983,7 @@ class _HomePageState extends State<HomePage> {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        if (read)
-                          Icon(Icons.check_circle,
-                              size: 16, color: theme.colorScheme.primary),
+                        if (statusBadge != null) statusBadge,
                       ],
                     ),
                     const SizedBox(height: 6),
@@ -1022,7 +1114,7 @@ class _HomePageState extends State<HomePage> {
               ),
               const SizedBox(height: 8),
               Text(
-                '出自《${fav.articleTitle}》 · 第 ${fav.para + 1} 段 · ${fav.date}',
+                '出自《${fav.articleTitle}》 · ${fav.para == kTitlePara ? '标题' : '第 ${fav.para + 1} 段'} · ${fav.date}',
                 style: theme.textTheme.bodySmall
                     ?.copyWith(color: theme.colorScheme.outline),
               ),

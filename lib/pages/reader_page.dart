@@ -13,18 +13,26 @@ import '../services.dart';
 import '../state.dart';
 import '../store.dart';
 import '../translation.dart';
-import '../tts.dart';
 import '../widgets/analysis_sheet.dart';
 import '../widgets/cover_image.dart';
 import '../widgets/word_sheet.dart';
+import 'listen_page.dart';
+
+/// 标题的「段落」标识（M10）：标题接入点词/选句后需要一个不与正文
+/// 段号（0 起）冲突的 para 值。正文翻译缓存键是 (文章, para)，
+/// 标题不翻译、永不进翻译缓存；句子收藏用它定位标题句，
+/// 跳回时 initialPara == kTitlePara 表示定位标题（见 ReaderPage）。
+const int kTitlePara = -2;
 
 /// 阅读页：按段排版，每个单词可点。
 /// 点击反馈：被点词立刻高亮（底色+加粗+主色），弹窗自底部滑入；
 /// 字体/主题在设置页统一调（M5 阶段 B）；滑到底自动记为已读。
 ///
-/// 选句（M3d）：长按段落任意位置进入选句模式——长按命中的词为锚点，
-/// 按住拖动或松手后再点按其他词都能扩/缩范围（词级），选中词是
-/// 另一种高亮色；底部悬浮操作条提供收藏/复制/分析/取消。
+/// 选句（M3d，M10 调整分工）：长按段落——按住拖动 = 进选句模式
+/// （长按命中的词为锚点，拖动或进入后点按其他词扩/缩范围，词级）；
+/// 长按不拖动松手 = 段落菜单（翻译本段/收起译文/重新翻译/选句）。
+/// 选中词是另一种高亮色；底部悬浮操作条提供收藏/复制/分析/取消。
+/// 标题（M10）同款接入点词与选句，只是没有段落翻译，长按松手直接进选句。
 /// 手势区分：点按走单词 token 上的 TapGestureRecognizer（抬手即触发），
 /// 长按走包住整段的 LongPressGestureRecognizer（按满时长才赢下手势竞技场，
 /// 此时点按识别器被否决）——两套识别器在 Flutter 手势竞技场里天然互斥，
@@ -67,11 +75,15 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
   int _pickAnchor = -1;
   WordRange? _pickRange;
 
-  bool get _picking => _pickPara >= 0 && _pickRange != null;
+  bool get _picking => _pickPara != -1 && _pickRange != null;
 
-  String get _pickText => _picking
-      ? extractSentenceText(widget.article.paragraphs[_pickPara], _pickRange!)
-      : '';
+  /// 段号 → 文本：标题是 kTitlePara，正文是 0 起的段号。
+  String _textOfPara(int para) => para == kTitlePara
+      ? widget.article.title
+      : widget.article.paragraphs[para];
+
+  String get _pickText =>
+      _picking ? extractSentenceText(_textOfPara(_pickPara), _pickRange!) : '';
 
   bool get _pickFaved =>
       _picking &&
@@ -82,12 +94,6 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
     widget.article.paragraphs.length,
     (_) => GlobalKey(),
   );
-
-  // ---- 朗读（TTS）：逐段推进，暂停 = 停下、恢复 = 从当前段重读 ----
-  final TtsService _tts = TtsService();
-  int _ttsPara = -1; // 正在读/暂停停留的段；-1 = 没在读
-  bool _ttsPlaying = false;
-  bool? _ttsAvailable;
 
   // ---- 阅读计时：只计前台可见时间，每 10 秒落账 ----
   final Stopwatch _readWatch = Stopwatch();
@@ -100,7 +106,6 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
     _readWatch.start();
     _flushTimer =
         Timer.periodic(const Duration(seconds: 10), (_) => _flushReadingTime());
-    _tts.onUtteranceDone = _onUtteranceDone;
     final p = widget.initialPara;
     if (p != null && p >= 0 && p < _paraKeys.length) {
       // 首帧渲染完再滚动到目标段（列表这时才有布局信息）。
@@ -110,10 +115,14 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
 
   @override
   void dispose() {
-    _flushReadingTime();
+    // 时长结清走静默记账：dispose 发生在组件树锁定/卸载阶段，
+    // 此刻 notifyListeners 会撞框架断言；徽标与统计靠下面
+    // persistProgress 的异步通知在卸载完成后统一刷新。
+    _flushReadingTime(silent: true);
     _flushTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
-    _tts.stop();
+    // 阅读进度落盘（滚动中只记内存，退出时统一存 + 通知刷新徽标）。
+    unawaited(widget.state.persistProgress());
     super.dispose();
   }
 
@@ -128,11 +137,11 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
     }
   }
 
-  void _flushReadingTime() {
+  void _flushReadingTime({bool silent = false}) {
     if (!_readWatch.isRunning) return;
     final secs = _readWatch.elapsed.inSeconds;
     if (secs > 0) {
-      widget.state.addReadingSeconds(secs);
+      widget.state.addReadingSeconds(secs, notify: !silent);
       _readWatch.reset();
     }
   }
@@ -177,7 +186,8 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
       origin: WordOrigin(
         articleId: widget.article.id,
         articleTitle: widget.article.title,
-        para: para,
+        // 标题里点的词没有段号（para=null），生词本出处只显示文章名。
+        para: para == kTitlePara ? null : para,
       ),
     ).whenComplete(() {
       if (mounted) {
@@ -243,90 +253,45 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
         state: widget.state, sentence: _pickText);
   }
 
-  // ---------- 朗读 ----------
+  // ---------- 朗读模式（M10：独立页面，阅读页只留入口） ----------
 
-  Future<void> _toggleTts() async {
-    if (_ttsPlaying) {
-      await _tts.stop();
-      setState(() => _ttsPlaying = false);
-      return;
-    }
-    // M5 阶段 C：只有查到 true 才缓存；false 不缓存——用户在系统设置里
-    // 补装完英文语音回来再点朗读，要能重新查到，别一次 false 判死刑。
-    if (_ttsAvailable != true) {
-      _ttsAvailable = await _tts.isAvailable();
-    }
-    if (_ttsAvailable != true) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(TtsUnavailable().message)),
-      );
-      return;
-    }
-    final start = _ttsPara >= 0 ? _ttsPara : 0;
-    setState(() {
-      _ttsPlaying = true;
-      _ttsPara = start;
-    });
-    _scrollToPara(start);
-    await _speakPara(start);
+  void _openListenMode() {
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => ListenPage(article: widget.article, state: widget.state),
+    ));
   }
 
-  Future<void> _speakPara(int para) async {
-    try {
-      final ok =
-          await _tts.speak('para-$para', widget.article.paragraphs[para]);
-      if (!ok && mounted) {
-        setState(() {
-          _ttsPlaying = false;
-          _ttsPara = -1;
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(TtsUnavailable().message)),
-        );
-      }
-    } on TtsUnavailable catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _ttsPlaying = false;
-        _ttsPara = -1;
-      });
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.message)));
-    }
-  }
+  // ---------- 段落翻译（M10：入口改为长按段落菜单） ----------
+  //
+  // 交互分工（与选句模式的界限，长按手势在 _TappableParagraph 里分流）：
+  // - 长按后拖动 → 选句模式（词级选择 + 底部浮动条：收藏/复制/分析）；
+  // - 长按不拖动、松手 → 本段菜单（底部弹出层）：翻译本段/查看译文、
+  //   收起译文、重新翻译，外加一个「选句」入口（点了以长按的词为锚
+  //   进选句模式，原先的「松手后再点词扩选」流程多一次点按、能力不丢）；
+  // - 标题长按没有翻译动作，松手直接进选句（菜单对它只有选句一项，
+  //   弹出来纯属多余）。
 
-  /// 一段读完：推进下一段；读到最后一段就收尾。
-  void _onUtteranceDone(String id) {
-    if (!mounted || !_ttsPlaying) return;
-    final done = int.tryParse(id.replaceFirst('para-', '')) ?? -1;
-    if (done != _ttsPara) return;
-    final next = done + 1;
-    if (next >= widget.article.paragraphs.length) {
-      setState(() {
-        _ttsPlaying = false;
-        _ttsPara = -1;
-      });
-      return;
-    }
-    setState(() => _ttsPara = next);
-    _scrollToPara(next);
-    _speakPara(next);
-  }
-
-  /// 「翻译本段」：有缓存直接展开/收起；没缓存就走双引擎翻译
-  ///（主引擎失败自动切备用）并缓存。两个 Key 都没填时不发请求，
-  /// 直接提示去「我的」里填。
-  Future<void> _onTranslate(int para) async {
-    final article = widget.article;
+  /// 菜单主动作：已展开 → 收起；有缓存 → 展开；没缓存 → 翻译并展开。
+  Future<void> _translateAction(int para) async {
     if (_shown.contains(para)) {
       setState(() => _shown.remove(para));
       return;
     }
-    if (widget.state.translationFor(article.id, para) != null) {
+    if (widget.state.translationFor(widget.article.id, para) != null) {
       setState(() => _shown.add(para));
       return;
     }
+    await _fetchTranslation(para, force: false);
+  }
+
+  /// 「重新翻译」：跳过缓存强制重翻，成功后覆盖并展开；
+  /// 失败时旧译文与展开状态都原样保留（state 层只在成功后写入）。
+  Future<void> _retranslateAction(int para) async {
+    await _fetchTranslation(para, force: true);
+  }
+
+  Future<void> _fetchTranslation(int para, {required bool force}) async {
+    final article = widget.article;
     if (!widget.state.hasAnyTranslationKey) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('请先在「我的」里填写 DeepSeek 或智谱的 API Key')),
@@ -338,8 +303,9 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
       _errors.remove(para);
     });
     try {
-      await widget.state
-          .translateParagraph(article.id, para, article.paragraphs[para]);
+      await widget.state.translateParagraph(
+          article.id, para, article.paragraphs[para],
+          force: force);
       if (!mounted) return;
       setState(() => _shown.add(para));
     } on TranslationError catch (e) {
@@ -351,6 +317,96 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
     } finally {
       if (mounted) setState(() => _loading.remove(para));
     }
+  }
+
+  /// 长按段落（未拖动）松手 → 段落菜单。[anchorWord] 是长按命中的词，
+  /// 菜单里「选句」以它为锚点进选句模式。
+  void _showParaMenu(int para, int anchorWord) {
+    final theme = Theme.of(context);
+    final shown = _shown.contains(para);
+    final hasCached =
+        widget.state.translationFor(widget.article.id, para) != null;
+    final loading = _loading.contains(para);
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetCtx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 4),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  '第 ${para + 1} 段',
+                  style: theme.textTheme.titleSmall
+                      ?.copyWith(color: theme.colorScheme.outline),
+                ),
+              ),
+            ),
+            if (loading)
+              const ListTile(
+                leading: Icon(Icons.hourglass_top_outlined),
+                title: Text('正在翻译…'),
+                enabled: false,
+              )
+            else if (shown) ...[
+              ListTile(
+                leading: const Icon(Icons.expand_less),
+                title: const Text('收起译文'),
+                onTap: () {
+                  Navigator.of(sheetCtx).pop();
+                  _translateAction(para);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.refresh_outlined),
+                title: const Text('重新翻译'),
+                onTap: () {
+                  Navigator.of(sheetCtx).pop();
+                  _retranslateAction(para);
+                },
+              ),
+            ] else if (hasCached) ...[
+              ListTile(
+                leading: const Icon(Icons.translate),
+                title: const Text('查看译文'),
+                onTap: () {
+                  Navigator.of(sheetCtx).pop();
+                  _translateAction(para);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.refresh_outlined),
+                title: const Text('重新翻译'),
+                onTap: () {
+                  Navigator.of(sheetCtx).pop();
+                  _retranslateAction(para);
+                },
+              ),
+            ] else
+              ListTile(
+                leading: const Icon(Icons.translate),
+                title: const Text('翻译本段'),
+                onTap: () {
+                  Navigator.of(sheetCtx).pop();
+                  _translateAction(para);
+                },
+              ),
+            ListTile(
+              leading: const Icon(Icons.format_quote_outlined),
+              title: const Text('选句'),
+              subtitle: const Text('收藏 / 复制 / 分析这段里的句子'),
+              onTap: () {
+                Navigator.of(sheetCtx).pop();
+                _onLongPressWord(para, anchorWord);
+              },
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -373,12 +429,12 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                 style: theme.textTheme.titleMedium
                     ?.copyWith(fontWeight: FontWeight.w600)),
             actions: [
+              // M10：朗读改为进专门的朗读模式页（词级高亮/滑条/语速/
+              // 声音都在那边），阅读页这里只留入口。
               IconButton(
-                icon: Icon(_ttsPlaying
-                    ? Icons.pause_circle_filled
-                    : Icons.play_circle_outline),
-                tooltip: _ttsPlaying ? '暂停朗读' : '朗读全文',
-                onPressed: _toggleTts,
+                icon: const Icon(Icons.play_circle_outline),
+                tooltip: '朗读模式',
+                onPressed: _openListenMode,
               ),
               // M5 阶段 B：右上角的字号（Tt）与深色开关已撤——字体只在
               // 设置页调、深色并入主题（选墨夜），这里只留朗读与收藏。
@@ -399,8 +455,18 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
             children: [
               NotificationListener<ScrollNotification>(
                 onNotification: (n) {
-                  if (n.metrics.pixels >= n.metrics.maxScrollExtent - 40) {
+                  // 阅读进度（M10）：滚动比例记历史最大值（只涨不跌，
+                  // 只改内存）；滑到底沿用原判定标读完；滚动停下时落盘。
+                  final m = n.metrics;
+                  final ratio = m.maxScrollExtent <= 0
+                      ? 1.0
+                      : (m.pixels / m.maxScrollExtent).clamp(0.0, 1.0);
+                  widget.state.recordProgress(article, ratio);
+                  if (m.pixels >= m.maxScrollExtent - 40) {
                     widget.state.markRead(article.id);
+                  }
+                  if (n is ScrollEndNotification) {
+                    unawaited(widget.state.persistProgress());
                   }
                   return false;
                 },
@@ -410,13 +476,36 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                     // 顶部封面横幅：有封面（数据自带或懒补拉）且图加载
                     // 成功才显示，没有就不占位（组件内部塌陷）。
                     ArticleCoverBanner(article: article, state: widget.state),
-                    Text(
-                      article.title,
-                      style: theme.textTheme.headlineSmall?.copyWith(
+                    // 标题（M10）：与正文同款的可点段落——点词弹窗、
+                    // 长按选句（收藏/复制/分析）；标题没有段落翻译，
+                    // 长按松手直接进选句，不弹段落菜单。
+                    _TappableParagraph(
+                      text: article.title,
+                      baseStyle:
+                          (theme.textTheme.headlineSmall ?? baseStyle).copyWith(
                         fontWeight: FontWeight.w700,
                         height: 1.35,
                         fontFamily: 'Georgia',
+                        color: theme.colorScheme.onSurface,
                       ),
+                      selectedWord:
+                          _selPara == kTitlePara ? _selWord : -1,
+                      pickRange:
+                          _picking && _pickPara == kTitlePara
+                              ? _pickRange
+                              : null,
+                      jumpRange: _titleJumpRange(),
+                      highlightBg:
+                          theme.colorScheme.primary.withOpacity(0.22),
+                      highlightFg: theme.colorScheme.primary,
+                      pickBg: theme.colorScheme.tertiary.withOpacity(0.38),
+                      onTap: (wordOrdinal, word) =>
+                          _onWordTap(kTitlePara, wordOrdinal, word),
+                      onLongPressWord: (wordOrdinal) =>
+                          _onLongPressWord(kTitlePara, wordOrdinal),
+                      onDragWord: (wordOrdinal) =>
+                          _onDragWord(kTitlePara, wordOrdinal),
+                      // 标题不给 onStaticLongPress：松手直接进选句。
                     ),
                     const SizedBox(height: 10),
                     Text(
@@ -452,9 +541,11 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                               _onLongPressWord(i, wordOrdinal),
                           onDragWord: (wordOrdinal) =>
                               _onDragWord(i, wordOrdinal),
-                          // M6：翻译按钮不再独占一行，改成段末最后一行
-                          // 行尾的小圆钮（WidgetSpan 挂在 span 树末尾）。
-                          endButton: _inlineTranslateButton(context, i),
+                          // M10：段尾翻译小钮已撤。长按本段不拖动、
+                          // 松手 → 段落菜单（翻译本段/收起译文/重新
+                          // 翻译/选句），见 _showParaMenu。
+                          onStaticLongPress: (wordOrdinal) =>
+                              _showParaMenu(i, wordOrdinal),
                         ),
                       ),
                       // 译文区块/报错行只在有内容时出现，段间留 10dp。
@@ -483,14 +574,8 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
     );
   }
 
-  /// 段落底纹：朗读中的段 > 跳回定位段 > 无。
+  /// 段落底纹：跳回定位段 > 无（页内朗读已随 M10 移到朗读模式页）。
   BoxDecoration? _paraDecoration(ThemeData theme, int i) {
-    if (i == _ttsPara) {
-      return BoxDecoration(
-        color: theme.colorScheme.secondaryContainer.withOpacity(0.55),
-        borderRadius: BorderRadius.circular(10),
-      );
-    }
     if (i == widget.initialPara) {
       return BoxDecoration(
         color: theme.colorScheme.primaryContainer.withOpacity(0.30),
@@ -503,6 +588,16 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
   /// 跳回高亮范围（只作用于 initialPara 那一段）。
   WordRange? _jumpRangeFor(int i) {
     if (i != widget.initialPara) return null;
+    final s = widget.highlightStartWord;
+    final e = widget.highlightEndWord;
+    if (s == null || e == null) return null;
+    return WordRange(s, e);
+  }
+
+  /// 标题句跳回高亮：句子收藏里的标题句（para == kTitlePara）点开时，
+  /// initialPara 就是 kTitlePara，标题在页首无需滚动，直接高亮该范围。
+  WordRange? _titleJumpRange() {
+    if (widget.initialPara != kTitlePara) return null;
     final s = widget.highlightStartWord;
     final e = widget.highlightEndWord;
     if (s == null || e == null) return null;
@@ -564,65 +659,9 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
     );
   }
 
-  /// 段末行内翻译钮（M6 替代原先独占一行的「翻译本段」按钮；
-  /// M8 起去掉圆圈与底色，只留主题色图案，按压有水波纹反馈）：
-  /// 经 WidgetSpan 挂在段落最后一行的行尾，点它走与原来完全相同的
-  /// 翻译流程（有缓存展开/收起，没缓存双引擎翻译并缓存）。
-  /// 图标随状态变：翻译图标 / 收起箭头 / 转圈；无障碍标签保留
-  /// 「翻译本段 / 查看译文 / 收起译文 / 翻译中」文案。
-  Widget _inlineTranslateButton(BuildContext context, int para) {
-    final theme = Theme.of(context);
-    final loading = _loading.contains(para);
-    final shown = _shown.contains(para);
-    final hasCached =
-        widget.state.translationFor(widget.article.id, para) != null;
-    final label = loading
-        ? '翻译中'
-        : shown
-            ? '收起译文'
-            : hasCached
-                ? '查看译文'
-                : '翻译本段';
-    return Semantics(
-      button: true,
-      label: label,
-      child: Tooltip(
-        message: label,
-        child: Material(
-          // M8：去掉圆圈底色与边框，只留图案本身——Material 只做
-          // 透明载体给 InkWell 提供按压水波纹，静止时完全无背景。
-          color: Colors.transparent,
-          shape: const CircleBorder(),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: loading ? null : () => _onTranslate(para),
-            child: SizedBox(
-              width: 27,
-              height: 27,
-              child: loading
-                  ? Padding(
-                      padding: const EdgeInsets.all(7),
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: theme.colorScheme.primary,
-                      ),
-                    )
-                  : Icon(
-                      shown ? Icons.expand_less : Icons.translate,
-                      size: 16,
-                      color: theme.colorScheme.primary,
-                    ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   /// 译文区块（浅色底）或报错行：只在已展开且有缓存、或有报错时
-  /// 才占位渲染，其余时候是零高度。再点段末小圆钮收起；
-  /// 已缓存的段点开不发请求、不扣费。
+  /// 才占位渲染，其余时候是零高度。展开/收起走段落菜单
+  ///（长按本段松手弹出，见 _showParaMenu）；已缓存的段点开不发请求。
   Widget _translationBlock(BuildContext context, int para) {
     final theme = Theme.of(context);
     final article = widget.article;
@@ -686,9 +725,17 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
   }
 }
 
-/// 单段正文：把段落切成 token，单词 token 挂点按手势；
+/// 单段正文（标题也用它）：把段落切成 token，单词 token 挂点按手势；
 /// 长按手势挂在包住整段的 GestureDetector 上（命中位置经
 /// RenderParagraph 命中测试换算成单词序号），与点按在手势竞技场互斥。
+///
+/// 长按分流（M10，本类内部判定，父级只收结论）：
+/// - 长按开始只记锚点词，不立刻进选句——否则「不拖动松手」也会先闪
+///   一下选句浮动条；
+/// - 按住拖到别的词上 → 判定为选句：此时才回调 [onLongPressWord]
+///   以锚点进选句模式，后续移动走 [onDragWord] 扩/缩选区；
+/// - 没拖动就松手 → 给了 [onStaticLongPress] 的（正文段落）回调它
+///   弹段落菜单；没给的（标题）直接以锚点词进选句。
 /// 手势识别器由本组件自有自管：重建时只释放自己上一帧的，dispose 时全释放。
 class _TappableParagraph extends StatefulWidget {
   final String text;
@@ -710,9 +757,9 @@ class _TappableParagraph extends StatefulWidget {
   final void Function(int wordOrdinal) onLongPressWord;
   final void Function(int wordOrdinal) onDragWord;
 
-  /// 段末行内小部件（M6：翻译小圆钮）。非空时经 WidgetSpan 挂到
-  /// span 树末尾，渲染在最后一行的行尾；null = 不挂（保持旧行为）。
-  final Widget? endButton;
+  /// 长按未拖动松手时的回调（正文段落弹段落菜单用）；null = 松手
+  /// 直接进选句（标题用）。
+  final void Function(int wordOrdinal)? onStaticLongPress;
 
   const _TappableParagraph({
     required this.text,
@@ -726,7 +773,7 @@ class _TappableParagraph extends StatefulWidget {
     required this.onTap,
     required this.onLongPressWord,
     required this.onDragWord,
-    this.endButton,
+    this.onStaticLongPress,
   });
 
   @override
@@ -736,6 +783,11 @@ class _TappableParagraph extends StatefulWidget {
 class _TappableParagraphState extends State<_TappableParagraph> {
   final List<TapGestureRecognizer> _recognizers = [];
   final GlobalKey _richKey = GlobalKey();
+
+  /// 本次长按的状态：锚点词、是否已拖动、是否已把选句交给父级。
+  int _lpAnchor = -1;
+  bool _lpDragged = false;
+  bool _lpCommitted = false;
 
   @override
   void dispose() {
@@ -757,6 +809,12 @@ class _TappableParagraphState extends State<_TappableParagraph> {
     return wordOrdinalAtCharOffset(tokens, pos.offset);
   }
 
+  void _resetLongPress() {
+    _lpAnchor = -1;
+    _lpDragged = false;
+    _lpCommitted = false;
+  }
+
   @override
   Widget build(BuildContext context) {
     // 本段重建：先释放本段上一帧的识别器再重建（不影响其他段落）
@@ -767,8 +825,7 @@ class _TappableParagraphState extends State<_TappableParagraph> {
 
     final tokens = tokenizeParagraph(widget.text);
     final ordinals = wordOrdinalsOf(tokens);
-    // 元素类型放宽到 InlineSpan：段末还要挂一个 WidgetSpan（翻译小圆钮）。
-    final spans = <InlineSpan>[];
+    final spans = <TextSpan>[];
     for (var i = 0; i < tokens.length; i++) {
       final tok = tokens[i];
       final ord = ordinals[i];
@@ -795,29 +852,38 @@ class _TappableParagraphState extends State<_TappableParagraph> {
       }
       spans.add(TextSpan(text: tok, recognizer: rec, style: style));
     }
-    // 段末小圆钮：WidgetSpan 不是单词 token，不参与点词/选句的词序号
-    // 体系；它自带 InkWell 手势，与整段的长按识别器在手势竞技场里
-    // 按时长天然互斥（点按立刻赢，长按才触发选句）。
-    final endButton = widget.endButton;
-    if (endButton != null) {
-      spans.add(WidgetSpan(
-        alignment: PlaceholderAlignment.middle,
-        child: Padding(
-          padding: const EdgeInsets.only(left: 6),
-          child: endButton,
-        ),
-      ));
-    }
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onLongPressStart: (d) {
-        final w = _wordAt(d.localPosition);
-        if (w >= 0) widget.onLongPressWord(w);
+        // 只记锚点：拖不拖、弹菜单还是进选句，等松手/移动再定。
+        _lpAnchor = _wordAt(d.localPosition);
+        _lpDragged = false;
+        _lpCommitted = false;
       },
       onLongPressMoveUpdate: (d) {
         final w = _wordAt(d.localPosition);
-        if (w >= 0) widget.onDragWord(w);
+        if (w < 0 || _lpAnchor < 0) return;
+        if (w != _lpAnchor) _lpDragged = true;
+        if (_lpDragged && !_lpCommitted) {
+          _lpCommitted = true;
+          widget.onLongPressWord(_lpAnchor);
+        }
+        if (_lpCommitted) widget.onDragWord(w);
       },
+      onLongPressEnd: (_) {
+        final anchor = _lpAnchor;
+        final committed = _lpCommitted;
+        _resetLongPress();
+        if (anchor < 0 || committed) return;
+        // 没拖动就松手：正文段落弹菜单，标题直接进选句。
+        final menu = widget.onStaticLongPress;
+        if (menu != null) {
+          menu(anchor);
+        } else {
+          widget.onLongPressWord(anchor);
+        }
+      },
+      onLongPressCancel: _resetLongPress,
       child: RichText(
         key: _richKey,
         text: TextSpan(children: spans),

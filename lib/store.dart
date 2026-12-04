@@ -151,7 +151,10 @@ List<SentenceFav> decodeSentenceFavs(String raw) {
 class WordOrigin {
   final String articleId;
   final String articleTitle;
-  final int para;
+
+  /// 出处段落序号；标题里点的词没有段落（M10 标题可取词），为 null，
+  /// 生词本出处行只显示文章名、不显示段号。
+  final int? para;
   const WordOrigin({
     required this.articleId,
     required this.articleTitle,
@@ -204,6 +207,24 @@ List<Article> decodeLibrary(String raw) {
 /// 纯函数：译文缓存键。
 String translationKey(String articleId, int para) => '$articleId#$para';
 
+/// 纯函数：阅读进度表 <-> JSON 对象（M10）。键 = 文章 dedupeKey
+/// （原文链接或 id，见 progress.dart），值 = 进度百分比 0–100。
+/// 坏值（非数字、越界）夹紧或跳过，老数据无此表时按空表处理。
+Map<String, int> decodeReadProgress(Object? raw) {
+  if (raw is! Map) return {};
+  final out = <String, int>{};
+  for (final e in raw.entries) {
+    final v = e.value;
+    if (v is num) {
+      out[e.key.toString()] = v.toInt().clamp(0, 100);
+    }
+  }
+  return out;
+}
+
+Map<String, int> encodeReadProgress(Map<String, int> progress) =>
+    Map.of(progress);
+
 /// 纯函数：译文缓存瘦身——超过上限时按时间戳丢最旧的，保留 [max] 条。
 Map<String, Map<String, dynamic>> pruneTranslationCache(
   Map<String, Map<String, dynamic>> cache, [
@@ -231,6 +252,10 @@ class AppStore {
   Map<String, dynamic> _doc;
 
   AppStore._(this.file, this._doc);
+
+  /// 测试用：直接用内存文档 + 任意文件路径构造（不读盘）。
+  factory AppStore.forTest(File file, [Map<String, dynamic>? doc]) =>
+      AppStore._(file, doc ?? {});
 
   /// 启动时读盘；文件不存在或损坏时从空状态开始（坏文件不炸 App）。
   static Future<AppStore> load() async {
@@ -324,6 +349,35 @@ class AppStore {
   List<String> get readArticles => _stringList('read_articles');
   Future<void> saveReadArticles(List<String> v) =>
       _saveStringList('read_articles', v);
+
+  /// 阅读进度表（M10）：dedupeKey -> 进度百分比（历史最大值，只涨不跌）。
+  /// 与已读集合分开存：已读是「滑到底」的终局标记，进度是过程量；
+  /// 每日合并文章库时两者都不参与合并、不会被新数据冲掉。
+  Map<String, int> loadReadProgress() => decodeReadProgress(_doc['read_progress']);
+
+  Future<void> saveReadProgress(Map<String, int> progress) async {
+    _doc['read_progress'] = encodeReadProgress(progress);
+    await _flush();
+  }
+
+  /// 朗读设置（M10）：语速（0.5–2.0，默认 1.0）与选定的声音名
+  /// （空 = 用引擎默认声音）。只存朗读模式用，查词发音不跟随。
+  double get ttsRate {
+    final v = _doc['tts_rate'];
+    if (v is num) return v.toDouble().clamp(0.5, 2.0);
+    return 1.0;
+  }
+
+  Future<void> saveTtsRate(double v) async {
+    _doc['tts_rate'] = v;
+    await _flush();
+  }
+
+  String get ttsVoiceName => _doc['tts_voice'] as String? ?? '';
+  Future<void> saveTtsVoiceName(String v) async {
+    _doc['tts_voice'] = v;
+    await _flush();
+  }
 
   /// 封面加载诊断计数（M5 阶段 C）：成功/失败各累计多少轮加载。
   Map<String, int> get coverStats {

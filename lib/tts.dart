@@ -14,6 +14,17 @@ import 'package:flutter/services.dart';
 ///                    'playUrl' {url} -> bool（M5 阶段 D：播在线发音音频）
 ///                    'stopAudio' -> null（停 playUrl 的播放）
 /// - 原生 -> Flutter：'onUtteranceDone' {id}（一段读完，界面据此推进下一段）
+///                    'onRangeStart' {id, start, end}（M10：朗读进行到
+///                      [start, end) 字符范围，词级高亮用；引擎不发
+///                      范围事件时永远等不到，界面降级为段落级进度）
+///
+/// M10 朗读模式新增的 Flutter -> 原生方法：
+/// - 'setRate' {rate} -> bool（语速 0.5–2.0，setSpeechRate）
+/// - 'listVoices' -> List<{name, locale}>（引擎可用的英文声音）
+/// - 'setVoice' {name} -> bool（按声音名切换；找不到返回 false）
+/// - 'speak' 可带 {rate, voice}：开口前先在原生侧应用语速/声音
+///   （setLanguage 会把声音重置为该语言的默认声音，所以顺序是
+///   先语言后声音，每次开口都重应用一遍，无状态、最稳）。
 ///
 /// Android 的 TTS 没有真暂停：暂停 = stop，恢复 = 从当前段重读，本类不假装有暂停。
 /// 本机沙箱打不了 APK，这一层在本机只能用注入假通道单测协议，
@@ -29,13 +40,26 @@ class TtsService {
   /// 一段朗读结束的回调（界面层设置，用来逐段推进）。
   void Function(String utteranceId)? onUtteranceDone;
 
+  /// 朗读词级进度回调（M10）：(utterance id, 字符起始, 字符结束)，
+  /// 偏移相对本次朗读的文本。引擎/系统不发范围事件时不会被调用，
+  /// 界面据此降级（见 listen_page.dart）。
+  void Function(String utteranceId, int start, int end)? onRangeStart;
+
   TtsService({MethodChannel? channel, this.invokeOverride})
       : _channel = channel ?? const MethodChannel(channelName) {
     if (invokeOverride == null) {
       _channel.setMethodCallHandler((call) async {
+        final args = call.arguments;
         if (call.method == 'onUtteranceDone') {
-          final args = call.arguments;
           if (args is Map) onUtteranceDone?.call('${args['id'] ?? ''}');
+        } else if (call.method == 'onRangeStart') {
+          if (args is Map) {
+            onRangeStart?.call(
+              '${args['id'] ?? ''}',
+              (args['start'] as num?)?.toInt() ?? 0,
+              (args['end'] as num?)?.toInt() ?? 0,
+            );
+          }
         }
         return null;
       });
@@ -62,14 +86,69 @@ class TtsService {
 
   /// 朗读一段文本。[id] 是这段的唯一标识，读完时经 onUtteranceDone 回传。
   /// 成功开口返回 true；引擎不可用抛 [TtsUnavailable]，界面给友好提示。
-  Future<bool> speak(String id, String text) async {
+  /// [rate] / [voiceName] 给了就在开口前应用（M10 朗读模式的语速/声音）；
+  /// 不给就沿用引擎当前设置（阅读页旧朗读、查词发音都不受影响）。
+  Future<bool> speak(String id, String text,
+      {double? rate, String? voiceName}) async {
     try {
-      final r = await _invoke('speak', {'id': id, 'text': text});
+      final r = await _invoke('speak', {
+        'id': id,
+        'text': text,
+        if (rate != null) 'rate': rate,
+        if (voiceName != null && voiceName.isNotEmpty) 'voice': voiceName,
+      });
       return r == true;
     } on MissingPluginException {
       throw TtsUnavailable();
     } on PlatformException catch (e) {
       throw TtsUnavailable(e.message);
+    }
+  }
+
+  /// 设语速（0.5–2.0）。引擎/通道不可用时静默失败返回 false。
+  Future<bool> setRate(double rate) async {
+    try {
+      final r = await _invoke('setRate', {'rate': rate.clamp(0.5, 2.0)});
+      return r == true;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  /// 枚举引擎可用的英文声音（M10）。没有/通道缺失返回空列表，
+  /// 界面据此隐藏声音选择（不假装有多个声音可选）。
+  Future<List<TtsVoice>> listVoices() async {
+    try {
+      final r = await _invoke('listVoices');
+      if (r is! List) return const [];
+      final out = <TtsVoice>[];
+      for (final item in r) {
+        if (item is Map) {
+          final name = '${item['name'] ?? ''}';
+          if (name.isNotEmpty) {
+            out.add(TtsVoice(name: name, locale: '${item['locale'] ?? ''}'));
+          }
+        }
+      }
+      return out;
+    } on MissingPluginException {
+      return const [];
+    } on PlatformException {
+      return const [];
+    }
+  }
+
+  /// 按声音名切换声音；引擎里没这个声音返回 false。
+  Future<bool> setVoice(String name) async {
+    try {
+      final r = await _invoke('setVoice', {'name': name});
+      return r == true;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
     }
   }
 
@@ -145,6 +224,25 @@ class TtsService {
       // 同 stop()：停不下来不打扰用户。
     }
   }
+}
+
+/// 一个可选的 TTS 声音（M10）：原生侧 Voice 的名字 + 语言标签
+/// （如 en-US / en-GB）。名字在引擎内唯一，切换时按名找。
+class TtsVoice {
+  final String name;
+  final String locale;
+
+  const TtsVoice({required this.name, this.locale = ''});
+
+  @override
+  bool operator ==(Object other) =>
+      other is TtsVoice && other.name == name && other.locale == locale;
+
+  @override
+  int get hashCode => Object.hash(name, locale);
+
+  @override
+  String toString() => 'TtsVoice($name, $locale)';
 }
 
 /// TTS 诊断快照（原生 diagnose 的 Dart 侧结构）。字段全容忍读：

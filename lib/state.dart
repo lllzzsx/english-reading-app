@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'appearance.dart';
 import 'feed.dart';
 import 'models.dart';
+import 'progress.dart';
 import 'review.dart';
 import 'sentence.dart';
 import 'services.dart';
@@ -107,6 +108,16 @@ class AppState extends ChangeNotifier {
 
   final Set<String> favArticles = {}; // 存文章 id
   final Set<String> readArticles = {};
+
+  /// 阅读进度表（M10）：key = 文章 dedupeKey（链接或 id），
+  /// value = 历史最高进度百分比 0–100（只涨不跌，口径见 progress.dart）。
+  /// 与文章库分开存：每日合并新文章只动 library，这张表原样保留，
+  /// 同一 URL 的文章换 id 供稿也丢不了进度。
+  final Map<String, int> readProgress = {};
+
+  /// 朗读设置（M10）：语速 0.5–2.0 与选定的声音名（空 = 引擎默认）。
+  double ttsRate = 1.0;
+  String ttsVoiceName = '';
 
   /// 句子收藏（独立模块，与文章收藏/生词本分开存、分开展示）。
   final List<SentenceFav> favSentences = [];
@@ -239,6 +250,9 @@ class AppState extends ChangeNotifier {
     }
     favArticles.addAll(store.articleFavs);
     readArticles.addAll(store.readArticles);
+    readProgress.addAll(store.loadReadProgress());
+    ttsRate = store.ttsRate;
+    ttsVoiceName = store.ttsVoiceName;
     translations.addAll(store.loadTranslations());
     library = store.loadLibrary();
     coverCache.addAll(store.loadCoverCache());
@@ -345,6 +359,48 @@ class AppState extends ChangeNotifier {
       unawaited(store.saveReadArticles(readArticles.toList()));
       notifyListeners();
     }
+  }
+
+  // ---------- 阅读进度（M10） ----------
+
+  /// 某篇文章的历史最高进度百分比（0 = 没读过）。
+  int progressFor(Article a) => readProgress[a.dedupeKey] ?? 0;
+
+  /// 某篇文章的阅读状态（推导规则见 progress.dart）。
+  ReadingStatus statusFor(Article a) => readingStatusFor(
+        markedRead: readArticles.contains(a.id),
+        progressPercent: progressFor(a),
+      );
+
+  /// 记一次进度（[ratio] = 当前滚动/朗读比例 0.0–1.0）：只涨不跌。
+  /// 滚动/朗读过程中高频调用，只改内存不落盘不通知（徽标在页面
+  /// 切回来时靠 [persistProgress] 的通知统一刷新）；返回是否有变化。
+  bool recordProgress(Article a, double ratio) {
+    final pct = progressPercentFromRatio(ratio);
+    final key = a.dedupeKey;
+    if (pct <= (readProgress[key] ?? 0)) return false;
+    readProgress[key] = pct;
+    return true;
+  }
+
+  /// 把进度表落盘并通知一次（阅读页退出/滚动停止/朗读暂停时调用）。
+  Future<void> persistProgress() async {
+    await store.saveReadProgress(readProgress);
+    notifyListeners();
+  }
+
+  // ---------- 朗读设置（M10） ----------
+
+  Future<void> setTtsRate(double rate) async {
+    ttsRate = rate.clamp(0.5, 2.0);
+    await store.saveTtsRate(ttsRate);
+    notifyListeners();
+  }
+
+  Future<void> setTtsVoiceName(String name) async {
+    ttsVoiceName = name;
+    await store.saveTtsVoiceName(name);
+    notifyListeners();
   }
 
   // ---------- 句子收藏 ----------
@@ -483,14 +539,17 @@ class AppState extends ChangeNotifier {
   // ---------- 阅读统计 ----------
 
   /// 往今天账上记 [seconds] 秒阅读时长（阅读页计时器调用）。
-  void addReadingSeconds(int seconds) {
+  /// [notify] = false 时只记账不通知：页面 dispose 里结清时长时用——
+  /// 那一刻组件树正处于锁定/卸载阶段，通知会撞框架断言；订阅方靠
+  /// 同一 dispose 里 persistProgress 的异步通知统一刷新即可。
+  void addReadingSeconds(int seconds, {bool notify = true}) {
     if (seconds <= 0) return;
     final updated = stats.addReadingSeconds(readingLog, _today(), seconds);
     readingLog
       ..clear()
       ..addAll(updated);
     unawaited(store.saveReadingLog(readingLog));
-    notifyListeners();
+    if (notify) notifyListeners();
   }
 
   int get todayReadingMinutes =>
@@ -521,11 +580,14 @@ class AppState extends ChangeNotifier {
   /// 切备用引擎）；成功后写入缓存并持久化，缓存里同时记下实际用的引擎。
   /// 缓存键不带引擎维度：同一段只存一份译文，谁翻的记在值里——
   /// 两家译文质量差异不大，不值得为换引擎再花一次钱重翻。
+  /// [force] = true 时跳过缓存强制重翻并覆盖（M10 段落菜单「重新翻译」）；
+  /// 重翻失败时旧缓存原样保留（下面的写入只在成功后发生）。
   /// 两个 Key 都没填时服务层抛 TranslationError，由界面提示去设置页。
   Future<String> translateParagraph(
-      String articleId, int para, String text) async {
+      String articleId, int para, String text,
+      {bool force = false}) async {
     final cached = translationFor(articleId, para);
-    if (cached != null) return cached;
+    if (cached != null && !force) return cached;
     final outcome = await translationService.translate(
       paragraph: text,
       primary: primaryEngine,
