@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'appearance.dart';
 import 'pages/home_page.dart';
 import 'services.dart';
 import 'state.dart';
@@ -34,27 +35,24 @@ class ReadingApp extends StatefulWidget {
 class _ReadingAppState extends State<ReadingApp> {
   late final DictionaryService dictService = DictionaryService(widget.data);
 
-  ThemeData _theme(Brightness brightness) {
-    final dark = brightness == Brightness.dark;
+  /// 按当前主题四要素（明暗/背景/卡片/主色）拼整套 ThemeData（M5 阶段 B）。
+  ThemeData _themeFor(AppPalette palette) {
+    final dark = palette.brightness == Brightness.dark;
     final scheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF0F766E),
-      brightness: brightness,
-    ).copyWith(
-      surface: dark ? const Color(0xFF1B1E24) : const Color(0xFFFFFDF8),
-    );
+      seedColor: palette.seed,
+      brightness: palette.brightness,
+    ).copyWith(surface: palette.surface);
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor:
-          dark ? const Color(0xFF121417) : const Color(0xFFFAF6EF),
+      scaffoldBackgroundColor: palette.background,
       appBarTheme: AppBarTheme(
-        backgroundColor:
-            dark ? const Color(0xFF121417) : const Color(0xFFFAF6EF),
+        backgroundColor: palette.background,
         elevation: 0,
         scrolledUnderElevation: 0,
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: dark ? const Color(0xFF1B1E24) : Colors.white,
+        backgroundColor: dark ? palette.surface : Colors.white,
         indicatorColor: scheme.primaryContainer,
       ),
     );
@@ -64,18 +62,24 @@ class _ReadingAppState extends State<ReadingApp> {
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: widget.state,
-      builder: (context, _) => MaterialApp(
-        title: '考研阅读',
-        debugShowCheckedModeBanner: false,
-        theme: _theme(Brightness.light),
-        darkTheme: _theme(Brightness.dark),
-        themeMode: widget.state.darkMode ? ThemeMode.dark : ThemeMode.light,
-        home: HomePage(
-          data: widget.data,
-          dictService: dictService,
-          state: widget.state,
-        ),
-      ),
+      builder: (context, _) {
+        final palette = paletteFor(widget.state.appearance.theme);
+        final theme = _themeFor(palette);
+        return MaterialApp(
+          title: '考研阅读',
+          debugShowCheckedModeBanner: false,
+          theme: theme,
+          darkTheme: theme,
+          themeMode: palette.brightness == Brightness.dark
+              ? ThemeMode.dark
+              : ThemeMode.light,
+          home: HomePage(
+            data: widget.data,
+            dictService: dictService,
+            state: widget.state,
+          ),
+        );
+      },
     );
   }
 }

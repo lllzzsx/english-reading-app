@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'sentence.dart';
+import 'word_ai.dart';
 
 /// 翻译引擎。两个引擎都是 OpenAI 兼容的 chat completions 接口，
 /// 差别只在端点、模型和报错时报谁的名字。
@@ -68,24 +70,28 @@ abstract class OpenAiChatClient {
       ],
     });
 
-    final Map<String, dynamic> json;
     if (postOverride != null) {
-      json = await postOverride!(uri, headers, body);
-    } else {
-      final client = HttpClient();
-      client.connectionTimeout = const Duration(seconds: 15);
-      try {
-        final req = await client.postUrl(uri);
-        headers.forEach(req.headers.set);
-        req.write(body);
-        final resp = await req.close().timeout(const Duration(seconds: 30));
-        final text = await resp.transform(utf8.decoder).join();
-        json = jsonDecode(text) as Map<String, dynamic>;
-      } finally {
-        client.close();
-      }
+      final json = await postOverride!(uri, headers, body);
+      return parseChatCompletionResponse(json, engine.label);
     }
-    return parseChatCompletionResponse(json, engine.label);
+    final client = HttpClient();
+    client.connectionTimeout = const Duration(seconds: 15);
+    try {
+      final req = await client.postUrl(uri);
+      headers.forEach(req.headers.set);
+      req.write(body);
+      final resp = await req.close().timeout(const Duration(seconds: 30));
+      final text = await resp.transform(utf8.decoder).join();
+      // 状态码与正文一起交给纯函数处理：非 200 时报错带引擎名 + 状态码
+      // + 正文原话（M5 阶段 A：报错透明，不再只显示「网络请求失败」）。
+      return handleChatHttpResponse(engine.label, resp.statusCode, text);
+    } catch (e) {
+      if (e is TranslationError) rethrow;
+      // 超时 / 连不上 / 其他传输层异常 → 按类别翻成带引擎名的中文说明。
+      throw describeChatException(engine.label, e);
+    } finally {
+      client.close();
+    }
   }
 }
 
@@ -127,7 +133,11 @@ String parseChatCompletionResponse(
   final error = json['error'];
   if (error is Map) {
     final msg = (error['message'] as String?) ?? '未知错误';
-    throw TranslationError('$engineLabel 返回错误：$msg');
+    throw TranslationError(
+      '$engineLabel 返回错误：$msg',
+      kind: TranslationErrorKind.server,
+      engineLabel: engineLabel,
+    );
   }
   final choices = json['choices'];
   if (choices is List && choices.isNotEmpty) {
@@ -146,6 +156,107 @@ String parseChatCompletionResponse(
 /// 兼容旧入口（M3 测试在用）：等价于以 DeepSeek 之名解析。
 String parseDeepSeekResponse(Map<String, dynamic> json) =>
     parseChatCompletionResponse(json, TranslationEngine.deepseek.label);
+
+/// 纯函数：把响应正文压成一行并截到 [max] 字（报错展示用）。
+/// 换行/连续空白压成单个空格，超长截断并加省略号。
+String truncateErrorBody(String body, [int max = 120]) {
+  final oneLine = body.trim().replaceAll(RegExp(r'\s+'), ' ');
+  if (oneLine.length <= max) return oneLine;
+  return '${oneLine.substring(0, max)}…';
+}
+
+/// 纯函数：试着从响应正文里挖出 API 自己的 error.message；
+/// 正文不是那种 JSON 时返回 null（调用方退回用正文原文摘录）。
+String? extractApiErrorMessage(String body) {
+  try {
+    final decoded = jsonDecode(body);
+    if (decoded is Map) {
+      final error = decoded['error'];
+      if (error is Map) {
+        final msg = error['message'];
+        if (msg is String && msg.trim().isNotEmpty) return msg.trim();
+      }
+      final msg = decoded['message'];
+      if (msg is String && msg.trim().isNotEmpty) return msg.trim();
+    }
+  } catch (_) {
+    // 不是 JSON 就没得挖。
+  }
+  return null;
+}
+
+/// 纯函数：拼一条服务端报错——「引擎名 状态码：原话」。
+/// 原话优先用 API 的 error.message，挖不到就用正文前 120 字。
+/// 结构化字段（引擎/状态码/正文摘录）同时挂在错误对象上，界面与测试可取。
+TranslationError serverErrorFor(
+    String engineLabel, int statusCode, String body) {
+  final excerpt = truncateErrorBody(extractApiErrorMessage(body) ?? body);
+  return TranslationError(
+    '$engineLabel $statusCode：$excerpt',
+    kind: TranslationErrorKind.server,
+    engineLabel: engineLabel,
+    statusCode: statusCode,
+    bodyExcerpt: truncateErrorBody(body),
+  );
+}
+
+/// 纯函数：处理一次真实 HTTP 响应——200 就按 chat completions 解析取译文；
+/// 非 200 抛带状态码与正文原话的服务端错误；200 但正文不是合法 JSON 时
+/// 抛「返回内容无法解析」（带正文摘录，方便对着原话排查）。
+String handleChatHttpResponse(
+    String engineLabel, int statusCode, String bodyText) {
+  if (statusCode != 200) {
+    throw serverErrorFor(engineLabel, statusCode, bodyText);
+  }
+  final Map<String, dynamic> json;
+  try {
+    final decoded = jsonDecode(bodyText);
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('not a JSON object');
+    }
+    json = decoded;
+  } on FormatException {
+    throw TranslationError(
+      '$engineLabel 返回内容无法解析：${truncateErrorBody(bodyText)}',
+      kind: TranslationErrorKind.other,
+      engineLabel: engineLabel,
+      statusCode: statusCode,
+      bodyExcerpt: truncateErrorBody(bodyText),
+    );
+  }
+  return parseChatCompletionResponse(json, engineLabel);
+}
+
+/// 纯函数：把传输层异常按类别翻成带引擎名的中文说明——
+/// 超时、连不上（Socket/握手）、其他三类分开，不再一律「网络请求失败」。
+TranslationError describeChatException(String engineLabel, Object error) {
+  if (error is TimeoutException) {
+    return TranslationError(
+      '$engineLabel 请求超时，请稍后重试',
+      kind: TranslationErrorKind.timeout,
+      engineLabel: engineLabel,
+    );
+  }
+  if (error is SocketException || error is HandshakeException) {
+    return TranslationError(
+      '$engineLabel 网络请求失败：连不上服务器，请检查网络',
+      kind: TranslationErrorKind.network,
+      engineLabel: engineLabel,
+    );
+  }
+  if (error is HttpException) {
+    return TranslationError(
+      '$engineLabel 网络请求失败：${error.message}',
+      kind: TranslationErrorKind.network,
+      engineLabel: engineLabel,
+    );
+  }
+  return TranslationError(
+    '$engineLabel 请求失败：$error',
+    kind: TranslationErrorKind.other,
+    engineLabel: engineLabel,
+  );
+}
 
 /// 一次翻译的结果：译文 + 实际干活的引擎（界面标注、缓存记录用）。
 class TranslationOutcome {
@@ -204,6 +315,29 @@ class TranslationService {
         failVerb: '分析',
       );
 
+  /// AI 单词补全（M5 阶段 D）：与翻译/句子分析同一套主备切换，
+  /// 换补全提示词；用户文本带上词条已知的音标与释义，帮模型对准词义。
+  /// 返回模型原文（四段标题格式），拆块在 word_ai.dart 的纯函数里做。
+  Future<TranslationOutcome> completeWord({
+    required String word,
+    required String context,
+    required TranslationEngine primary,
+    required String deepseekKey,
+    required String zhipuKey,
+  }) =>
+      _runWithFailover(
+        primary: primary,
+        deepseekKey: deepseekKey,
+        zhipuKey: zhipuKey,
+        op: (client, key) => client.chat(
+          key,
+          systemPrompt: wordCompletionSystemPrompt,
+          userText: context.isEmpty ? word : '$word\n$context',
+          maxTokens: 1200,
+        ),
+        failVerb: '补全',
+      );
+
   /// 主备切换的共用骨架：只尝试填了 Key 的引擎，主在前备在后；
   /// 主没 Key 就自然跳到备用；都失败时抛一条点名两家的中文说明。
   Future<TranslationOutcome> _runWithFailover({
@@ -223,7 +357,10 @@ class TranslationService {
     final attempts =
         [primary, backup].where((e) => (keys[e] ?? '').isNotEmpty).toList();
     if (attempts.isEmpty) {
-      throw TranslationError('请先在「我的」里填写 DeepSeek 或智谱的 API Key');
+      throw TranslationError(
+        '请先在「我的」里填写 DeepSeek 或智谱的 API Key',
+        kind: TranslationErrorKind.noKey,
+      );
     }
     String? lastFailure;
     for (final engine in attempts) {
@@ -231,8 +368,11 @@ class TranslationService {
         final text = await op(_clientFor(engine), keys[engine]!);
         return TranslationOutcome(text: text, engine: engine);
       } catch (e) {
-        lastFailure =
-            e is TranslationError ? e.message : '${engine.label} 网络请求失败';
+        // TranslationError 自带原话（状态码/服务端消息）直接用；
+        // 其他异常（假客户端测试、通道异常）按类别翻成带引擎名的说明。
+        lastFailure = e is TranslationError
+            ? e.message
+            : describeChatException(engine.label, e).message;
       }
     }
     if (attempts.length == 2) {
@@ -243,9 +383,33 @@ class TranslationService {
   }
 }
 
+/// 翻译/分析失败的类别（M5 阶段 A：四类分开文案，界面不再一律
+/// 显示「网络请求失败」）：没填 Key / 网络连不上 / 超时 / 服务端报错 / 其他。
+enum TranslationErrorKind { noKey, network, timeout, server, other }
+
 class TranslationError implements Exception {
+  /// 直接展示给主人看的完整中文说明（服务端错误带「引擎 状态码：原话」）。
   final String message;
-  TranslationError(this.message);
+
+  final TranslationErrorKind kind;
+
+  /// 报错的引擎展示名（DeepSeek / 智谱）；与具体引擎无关时为 null。
+  final String? engineLabel;
+
+  /// HTTP 状态码（仅服务端错误有）。
+  final int? statusCode;
+
+  /// 响应正文摘录（压成一行、截 120 字；仅服务端/解析错误有）。
+  final String? bodyExcerpt;
+
+  TranslationError(
+    this.message, {
+    this.kind = TranslationErrorKind.other,
+    this.engineLabel,
+    this.statusCode,
+    this.bodyExcerpt,
+  });
+
   @override
   String toString() => message;
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../appearance.dart';
+import '../dict_search.dart';
 import '../export.dart';
 import '../feed.dart';
 import '../models.dart';
@@ -9,11 +11,314 @@ import '../services.dart';
 import '../state.dart';
 import '../store.dart';
 import '../translation.dart';
+import '../tts.dart';
 import '../widgets/analysis_sheet.dart';
 import '../widgets/cover_image.dart';
 import '../widgets/word_sheet.dart';
 import 'reader_page.dart';
 import 'review_page.dart';
+import 'word_page.dart';
+
+/// 按压缩放反馈（M5 阶段 B）：手指按下时整卡轻微缩到 0.98，抬起回弹。
+/// 用 Listener 只听指针按下/抬起，不拦截手势，卡内的 InkWell 水波纹
+/// 与点击照常工作。
+class _PressScale extends StatefulWidget {
+  final Widget child;
+  const _PressScale({required this.child});
+
+  @override
+  State<_PressScale> createState() => _PressScaleState();
+}
+
+class _PressScaleState extends State<_PressScale> {
+  bool _down = false;
+
+  void _set(bool v) {
+    if (_down != v) setState(() => _down = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Listener(
+      onPointerDown: (_) => _set(true),
+      onPointerUp: (_) => _set(false),
+      onPointerCancel: (_) => _set(false),
+      child: AnimatedScale(
+        scale: _down ? 0.98 : 1.0,
+        duration: const Duration(milliseconds: 120),
+        curve: Curves.easeOut,
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+/// 朗读引擎诊断卡（M5 阶段 C）：进设置页即查一次系统 TTS 的真实状态，
+/// 区分「没装引擎 / 英文语音数据缺失 / 就绪」，并给对应的解决指引，
+/// 不再只有一句笼统的「朗读不可用」。
+class _TtsDiagnosisCard extends StatefulWidget {
+  const _TtsDiagnosisCard();
+
+  @override
+  State<_TtsDiagnosisCard> createState() => _TtsDiagnosisCardState();
+}
+
+class _TtsDiagnosisCardState extends State<_TtsDiagnosisCard> {
+  final TtsService _tts = TtsService();
+  TtsDiagnosis? _diagnosis;
+  bool _checking = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _check();
+  }
+
+  Future<void> _check() async {
+    setState(() => _checking = true);
+    final d = await _tts.diagnose();
+    if (!mounted) return;
+    setState(() {
+      _diagnosis = d;
+      _checking = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final d = _diagnosis;
+    final hintStyle = theme.textTheme.bodySmall
+        ?.copyWith(color: theme.colorScheme.outline, height: 1.5);
+    return Card(
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.record_voice_over_outlined),
+                const SizedBox(width: 8),
+                Text('朗读引擎',
+                    style: theme.textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w700)),
+                const Spacer(),
+                TextButton(
+                  onPressed: _checking ? null : _check,
+                  child: const Text('重新检测'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            if (_checking || d == null)
+              Text('检测中…', style: hintStyle)
+            else ...[
+              Text('朗读引擎：${d.summary}', style: theme.textTheme.bodyMedium),
+              const SizedBox(height: 6),
+              if (d.ready)
+                Text('一切就绪，阅读页点右上角的朗读按钮就能听。', style: hintStyle)
+              else if (!d.enginePresent)
+                Text(
+                  '这台手机没装（或没启用）文字转语音引擎。去 系统设置 → '
+                  '更多设置 → 语言与输入法 → 文字转语音（不同品牌位置略有差异），'
+                  '装一个支持英文的引擎（如 Google 文字转语音、讯飞）后再回来点「重新检测」。',
+                  style: hintStyle,
+                )
+              else if (d.englishMissingData) ...[
+                Text(
+                  '引擎装了，但英文语音数据还没下完。点下面按钮去装，'
+                  '装完回来点「重新检测」。',
+                  style: hintStyle,
+                ),
+                const SizedBox(height: 8),
+                FilledButton.tonal(
+                  onPressed: () async {
+                    final ok = await _tts.installVoiceData();
+                    if (!context.mounted) return;
+                    if (!ok) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                            content: Text('没能拉起安装页，去系统设置的「文字转语音」里手动下载英文语音')),
+                      );
+                    }
+                  },
+                  child: const Text('安装英文语音数据'),
+                ),
+              ] else
+                Text(
+                  '引擎在，但它不支持英文语音。去 系统设置 → 文字转语音，'
+                  '换一个支持英文的引擎（如 Google 文字转语音、讯飞）再试。',
+                  style: hintStyle,
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 今日页顶部的查词搜索框（M5 阶段 D）：边打边出候选——
+/// 前缀/包含/拼写纠错/中文反查四档匹配（dict_search.dart）；
+/// 词形还原能命中的（如打 gives 命中 give）把原形词条顶到第一位。
+/// 点候选或回车进查词详情页；没命中明说未收录，不假装有结果。
+class _DictSearchBar extends StatefulWidget {
+  final DataService data;
+  final DictionaryService dictService;
+  final AppState state;
+
+  const _DictSearchBar({
+    required this.data,
+    required this.dictService,
+    required this.state,
+  });
+
+  @override
+  State<_DictSearchBar> createState() => _DictSearchBarState();
+}
+
+class _DictSearchBarState extends State<_DictSearchBar> {
+  final _controller = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  List<DictEntry> get _results {
+    if (_query.trim().isEmpty) return const [];
+    final hits = searchDict(widget.data.dict.values, _query);
+    // 词形还原命中（gives → give）优先：原形词条顶到第一位。
+    final looked = widget.dictService.lookup(_query);
+    final exact = looked.entry;
+    if (exact != null && !hits.any((e) => e.word == exact.word)) {
+      return [exact, ...hits].take(8).toList();
+    }
+    return hits;
+  }
+
+  void _openEntry(DictEntry entry) {
+    final r = widget.dictService.lookup(entry.word);
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => WordDetailPage(
+          result: r,
+          dictService: widget.dictService,
+          state: widget.state,
+          data: widget.data,
+        ),
+      ),
+    );
+  }
+
+  void _submit() {
+    final results = _results;
+    if (results.isNotEmpty) {
+      _openEntry(results.first);
+    } else if (_query.trim().isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('「${_query.trim()}」未收录（词典共 ${widget.data.dict.length} 词）')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final results = _results;
+    final showDropdown = _query.trim().isNotEmpty;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          controller: _controller,
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            hintText: '查词：输入英文或中文（打错也能纠）',
+            prefixIcon: const Icon(Icons.search),
+            suffixIcon: _query.isEmpty
+                ? null
+                : IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () {
+                      _controller.clear();
+                      setState(() => _query = '');
+                    },
+                  ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+            filled: true,
+            fillColor: theme.colorScheme.surface,
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          ),
+          onChanged: (v) => setState(() => _query = v),
+          onSubmitted: (_) => _submit(),
+        ),
+        if (showDropdown) ...[
+          const SizedBox(height: 8),
+          Card(
+            elevation: 0,
+            margin: EdgeInsets.zero,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(color: theme.colorScheme.outlineVariant),
+            ),
+            child: results.isEmpty
+                ? ListTile(
+                    dense: true,
+                    leading: const Icon(Icons.search_off_outlined),
+                    title: Text('「${_query.trim()}」未收录'),
+                    subtitle: const Text('换个拼写试试，或输入中文意思反查'),
+                  )
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final e in results)
+                        ListTile(
+                          dense: true,
+                          title: Row(
+                            children: [
+                              Text(
+                                e.word,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w700),
+                              ),
+                              if (e.phonetic.isNotEmpty) ...[
+                                const SizedBox(width: 8),
+                                Text(
+                                  '/${e.phonetic}/',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                      color: theme.colorScheme.outline),
+                                ),
+                              ],
+                            ],
+                          ),
+                          subtitle: Text(
+                            e.translation.split('\n').first,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          trailing: const Icon(Icons.chevron_right, size: 18),
+                          onTap: () => _openEntry(e),
+                        ),
+                    ],
+                  ),
+          ),
+        ],
+      ],
+    );
+  }
+}
 
 Color bandColor(String band) {
   switch (band) {
@@ -212,6 +517,12 @@ class _HomePageState extends State<HomePage> {
               ),
             ],
           ),
+          const SizedBox(height: 14),
+          _DictSearchBar(
+            data: widget.data,
+            dictService: widget.dictService,
+            state: widget.state,
+          ),
           const SizedBox(height: 18),
           for (var i = 0; i < arts.length; i++) ...[
             _articleCard(context, arts[i], i),
@@ -236,12 +547,13 @@ class _HomePageState extends State<HomePage> {
         child:
             Transform.translate(offset: Offset(0, 14 * (1 - v)), child: child),
       ),
-      child: Material(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
+      child: _PressScale(
+        child: Material(
+          color: theme.colorScheme.surface,
           borderRadius: BorderRadius.circular(20),
-          onTap: () => _openArticle(a),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: () => _openArticle(a),
           child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
@@ -298,11 +610,18 @@ class _HomePageState extends State<HomePage> {
                           if (read)
                             Icon(Icons.check_circle,
                                 size: 18, color: theme.colorScheme.primary),
-                          IconButton(
-                            icon: Icon(fav ? Icons.star : Icons.star_border,
-                                color: fav ? const Color(0xFFE8A33D) : null),
-                            tooltip: '收藏文章',
-                            onPressed: () => widget.state.toggleArticle(a.id),
+                          AnimatedScale(
+                            scale: fav ? 1.15 : 1.0,
+                            duration: const Duration(milliseconds: 180),
+                            curve: Curves.easeOutBack,
+                            child: IconButton(
+                              icon: Icon(fav ? Icons.star : Icons.star_border,
+                                  color:
+                                      fav ? const Color(0xFFE8A33D) : null),
+                              tooltip: '收藏文章',
+                              onPressed: () =>
+                                  widget.state.toggleArticle(a.id),
+                            ),
                           ),
                         ],
                       ),
@@ -331,6 +650,7 @@ class _HomePageState extends State<HomePage> {
                 ),
               ],
             ),
+          ),
           ),
         ),
       ),
@@ -430,13 +750,14 @@ class _HomePageState extends State<HomePage> {
     final theme = Theme.of(context);
     final read = widget.state.readArticles.contains(a.id);
     final color = bandColor(a.band);
-    return Material(
-      color: theme.colorScheme.surface,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
+    return _PressScale(
+      child: Material(
+        color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        onTap: () => _openArticle(a),
-        child: Container(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => _openArticle(a),
+          child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: theme.colorScheme.outlineVariant),
@@ -505,6 +826,7 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
             ],
+          ),
           ),
         ),
       ),
@@ -771,9 +1093,14 @@ class _HomePageState extends State<HomePage> {
                     ),
                 ],
               ),
-              trailing: IconButton(
-                icon: const Icon(Icons.star, color: Color(0xFFE8A33D)),
-                onPressed: () => widget.state.toggleWord(fav.lemma),
+              trailing: AnimatedScale(
+                scale: 1.15,
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeOutBack,
+                child: IconButton(
+                  icon: const Icon(Icons.star, color: Color(0xFFE8A33D)),
+                  onPressed: () => widget.state.toggleWord(fav.lemma),
+                ),
               ),
               onTap: () => showWordSheet(
                 context,
@@ -803,30 +1130,110 @@ class _HomePageState extends State<HomePage> {
             borderRadius: BorderRadius.circular(14),
             side: BorderSide(color: theme.colorScheme.outlineVariant),
           ),
-          child: Column(
-            children: [
-              ListTile(
-                leading: const Icon(Icons.text_fields),
-                title: const Text('阅读字号'),
-                subtitle: Text('当前：${['小', '中', '大'][widget.state.fontTier]}'),
-                trailing: SegmentedButton<int>(
-                  segments: const [
-                    ButtonSegment(value: 0, label: Text('小')),
-                    ButtonSegment(value: 1, label: Text('中')),
-                    ButtonSegment(value: 2, label: Text('大')),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.palette_outlined),
+                    const SizedBox(width: 8),
+                    Text('主题配色',
+                        style: theme.textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700)),
                   ],
-                  selected: {widget.state.fontTier},
-                  onSelectionChanged: (s) => widget.state.setFontTier(s.first),
                 ),
-              ),
-              const Divider(height: 1),
-              SwitchListTile(
-                secondary: const Icon(Icons.dark_mode),
-                title: const Text('深色模式'),
-                value: widget.state.darkMode,
-                onChanged: (_) => widget.state.toggleDark(),
-              ),
-            ],
+                const SizedBox(height: 10),
+                // 主题四选（M5 阶段 B）：深色并入主题，选墨夜即深色。
+                SegmentedButton<AppThemeId>(
+                  segments: AppThemeId.values
+                      .map((t) =>
+                          ButtonSegment(value: t, label: Text(t.label)))
+                      .toList(),
+                  selected: {widget.state.appearance.theme},
+                  onSelectionChanged: (s) => widget.state.setTheme(s.first),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '全 App 统一生效；原来的深色模式开关并入这里（选「墨夜」就是深色）。',
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: theme.colorScheme.outline, height: 1.5),
+                ),
+                const Divider(height: 24),
+                Row(
+                  children: [
+                    const Icon(Icons.text_fields),
+                    const SizedBox(width: 8),
+                    Text('阅读字体',
+                        style: theme.textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700)),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                SegmentedButton<ReaderFontFamily>(
+                  segments: ReaderFontFamily.values
+                      .map((f) =>
+                          ButtonSegment(value: f, label: Text(f.label)))
+                      .toList(),
+                  selected: {widget.state.appearance.fontFamily},
+                  onSelectionChanged: (s) =>
+                      widget.state.setFontFamily(s.first),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Text('字号',
+                        style: theme.textTheme.bodyMedium
+                            ?.copyWith(fontWeight: FontWeight.w600)),
+                    Expanded(
+                      child: Slider(
+                        value: widget.state.appearance.fontSize,
+                        min: kMinReaderFontSize,
+                        max: kMaxReaderFontSize,
+                        divisions: 18,
+                        label:
+                            widget.state.appearance.fontSize.toStringAsFixed(1),
+                        onChanged: (v) => widget.state.setFontSize(v),
+                        onChangeEnd: (_) => widget.state.persistAppearance(),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 36,
+                      child: Text(
+                        widget.state.appearance.fontSize.toStringAsFixed(1),
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    ),
+                  ],
+                ),
+                Row(
+                  children: [
+                    Text('粗细',
+                        style: theme.textTheme.bodyMedium
+                            ?.copyWith(fontWeight: FontWeight.w600)),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: SegmentedButton<ReaderFontWeight>(
+                        segments: ReaderFontWeight.values
+                            .map((w) =>
+                                ButtonSegment(value: w, label: Text(w.label)))
+                            .toList(),
+                        selected: {widget.state.appearance.fontWeight},
+                        onSelectionChanged: (s) =>
+                            widget.state.setFontWeight(s.first),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '阅读页与查词详情页共用这套字体，改完即时生效；阅读页右上角不再放字号按钮。',
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: theme.colorScheme.outline, height: 1.5),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 14),
@@ -1123,10 +1530,14 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
         const SizedBox(height: 14),
+        const _TtsDiagnosisCard(),
+        const SizedBox(height: 14),
         Text(
           '词典：ECDICT 精简版（考研/六级范围 ${widget.data.dict.length} 词条，离线可用）\n'
           '收藏与已读已存手机本地，杀掉 App 重开还在。\n'
-          '文章库已累积 ${widget.state.library.length} 篇，每日更新只追加不替换。',
+          '文章库已累积 ${widget.state.library.length} 篇，每日更新只追加不替换。\n'
+          '封面加载：成功 ${widget.state.coverOk} 次 · 失败 ${widget.state.coverFail} 次'
+          '（失败多半是来源站在当前网络下连不上，占位图不影响阅读；计数含每次打开 App 后的重新尝试）',
           style: theme.textTheme.bodySmall
               ?.copyWith(color: theme.colorScheme.outline, height: 1.6),
         ),

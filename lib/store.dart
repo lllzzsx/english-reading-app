@@ -324,6 +324,23 @@ class AppStore {
   Future<void> saveReadArticles(List<String> v) =>
       _saveStringList('read_articles', v);
 
+  /// 封面加载诊断计数（M5 阶段 C）：成功/失败各累计多少轮加载。
+  Map<String, int> get coverStats {
+    final raw = _doc['cover_stats'];
+    if (raw is Map) {
+      return {
+        'ok': (raw['ok'] as num?)?.toInt() ?? 0,
+        'fail': (raw['fail'] as num?)?.toInt() ?? 0,
+      };
+    }
+    return {'ok': 0, 'fail': 0};
+  }
+
+  Future<void> saveCoverStats(int ok, int fail) async {
+    _doc['cover_stats'] = {'ok': ok, 'fail': fail};
+    await _flush();
+  }
+
   int get fontTier => (_doc['font_tier'] as num?)?.toInt() ?? 1;
   Future<void> saveFontTier(int v) async {
     _doc['font_tier'] = v;
@@ -333,6 +350,20 @@ class AppStore {
   bool get darkMode => _doc['dark_mode'] as bool? ?? false;
   Future<void> saveDarkMode(bool v) async {
     _doc['dark_mode'] = v;
+    await _flush();
+  }
+
+  /// 外观设置（M5 阶段 B）：主题 + 字体整份 JSON（结构与容错在
+  /// appearance.dart 的 AppAppearance.fromJson），这里只管落盘。
+  /// 老版本的 font_tier / dark_mode 键保留不动，state 首启时迁移一次。
+  Map<String, dynamic>? get appearanceJson {
+    final raw = _doc['appearance'];
+    if (raw is Map) return raw.cast<String, dynamic>();
+    return null;
+  }
+
+  Future<void> saveAppearanceJson(Map<String, dynamic> v) async {
+    _doc['appearance'] = v;
     await _flush();
   }
 
@@ -406,6 +437,23 @@ class AppStore {
   Future<void> saveSentenceAnalyses(
       Map<String, Map<String, dynamic>> cache) async {
     _doc['sentence_analyses'] = pruneTranslationCache(cache, 100);
+    await _flush();
+  }
+
+  /// AI 单词补全缓存（M5 阶段 D）：lemma -> {raw, ts, engine}，
+  /// 上限 300 条（按 ts 淘汰最旧，与译文缓存同一套 prune）。
+  Map<String, Map<String, dynamic>> loadWordCompletions() {
+    final raw = _doc['word_completions'];
+    if (raw is Map) {
+      return raw.map(
+          (k, v) => MapEntry(k.toString(), (v as Map).cast<String, dynamic>()));
+    }
+    return {};
+  }
+
+  Future<void> saveWordCompletions(
+      Map<String, Map<String, dynamic>> cache) async {
+    _doc['word_completions'] = pruneTranslationCache(cache, 300);
     await _flush();
   }
 

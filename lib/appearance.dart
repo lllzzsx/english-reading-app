@@ -1,0 +1,206 @@
+import 'package:flutter/material.dart';
+
+/// 外观设置（M5 阶段 B）：主题配色 + 阅读字体，全 App 统一走这一套。
+///
+/// - 主题四套：纸书 / 纯白 / 青瓷 / 墨夜（深色并入主题，不再有单独的
+///   深色开关；选墨夜即深色）。
+/// - 字体只在设置页调：字体三选、字号 15–24 连续滑杆、粗细三选；
+///   阅读页与查词详情页共用，改完即时生效、持久化（存盘格式在本文件
+///   的 toJson/fromJson，store 只负责落盘）。
+/// 本文件只放纯数据与映射（可单测），不依赖状态与存储。
+
+/// 主题配色 id + 展示名。
+enum AppThemeId {
+  paper('paper', '纸书'),
+  white('white', '纯白'),
+  porcelain('porcelain', '青瓷'),
+  night('night', '墨夜');
+
+  final String id;
+  final String label;
+  const AppThemeId(this.id, this.label);
+
+  static AppThemeId fromId(String? id) {
+    for (final t in values) {
+      if (t.id == id) return t;
+    }
+    return AppThemeId.paper;
+  }
+
+  bool get isDark => this == AppThemeId.night;
+}
+
+/// 阅读字体三选。fontFamily 为 null = 不指定，跟随系统默认字体。
+enum ReaderFontFamily {
+  serif('serif', '衬线', 'Georgia'),
+  sans('sans', '无衬线', 'Roboto'),
+  system('system', '系统默认', null);
+
+  final String id;
+  final String label;
+  final String? fontFamily;
+  const ReaderFontFamily(this.id, this.label, this.fontFamily);
+
+  static ReaderFontFamily fromId(String? id) {
+    for (final f in values) {
+      if (f.id == id) return f;
+    }
+    return ReaderFontFamily.serif;
+  }
+}
+
+/// 阅读粗细三选。
+enum ReaderFontWeight {
+  regular('regular', '常规', FontWeight.w400),
+  medium('medium', '中粗', FontWeight.w500),
+  bold('bold', '粗', FontWeight.w700);
+
+  final String id;
+  final String label;
+  final FontWeight weight;
+  const ReaderFontWeight(this.id, this.label, this.weight);
+
+  static ReaderFontWeight fromId(String? id) {
+    for (final w in values) {
+      if (w.id == id) return w;
+    }
+    return ReaderFontWeight.regular;
+  }
+}
+
+/// 一套主题的四要素：明暗、背景、卡片面、主色种子。
+/// 文字色不单独存：由 ColorScheme.fromSeed 按明暗推导（onSurface），
+/// 保证四套主题下文字对比度都达标。
+class AppPalette {
+  final Brightness brightness;
+  final Color background; // 脚手架背景
+  final Color surface; // 卡片/弹层表面
+  final Color seed; // 主色种子（其余色阶由 fromSeed 推导）
+
+  const AppPalette({
+    required this.brightness,
+    required this.background,
+    required this.surface,
+    required this.seed,
+  });
+}
+
+/// 四套主题的调色板（纯函数，可单测）。
+AppPalette paletteFor(AppThemeId theme) {
+  switch (theme) {
+    case AppThemeId.paper:
+      // 现米色纸书：暖纸底 + 近白卡面，就是 M2-M4 一直用的那套。
+      return const AppPalette(
+        brightness: Brightness.light,
+        background: Color(0xFFFAF6EF),
+        surface: Color(0xFFFFFDF8),
+        seed: Color(0xFF0F766E),
+      );
+    case AppThemeId.white:
+      return const AppPalette(
+        brightness: Brightness.light,
+        background: Color(0xFFFFFFFF),
+        surface: Color(0xFFFFFFFF),
+        seed: Color(0xFF0F766E),
+      );
+    case AppThemeId.porcelain:
+      // 青瓷：淡青灰底 + 雾白卡面 + 青绿主色。
+      return const AppPalette(
+        brightness: Brightness.light,
+        background: Color(0xFFE9F1EC),
+        surface: Color(0xFFF7FAF7),
+        seed: Color(0xFF3E7C6B),
+      );
+    case AppThemeId.night:
+      return const AppPalette(
+        brightness: Brightness.dark,
+        background: Color(0xFF121417),
+        surface: Color(0xFF1B1E24),
+        seed: Color(0xFF0F766E),
+      );
+  }
+}
+
+/// 字号合法区间（设置页滑杆与存盘夹紧共用）。
+const double kMinReaderFontSize = 15;
+const double kMaxReaderFontSize = 24;
+
+double clampReaderFontSize(double v) =>
+    v.clamp(kMinReaderFontSize, kMaxReaderFontSize).toDouble();
+
+/// 外观设置的完整快照（主题 + 字体三件套）。
+class AppAppearance {
+  final AppThemeId theme;
+  final double fontSize;
+  final ReaderFontFamily fontFamily;
+  final ReaderFontWeight fontWeight;
+
+  const AppAppearance({
+    this.theme = AppThemeId.paper,
+    this.fontSize = 18.5,
+    this.fontFamily = ReaderFontFamily.serif,
+    this.fontWeight = ReaderFontWeight.regular,
+  });
+
+  AppAppearance copyWith({
+    AppThemeId? theme,
+    double? fontSize,
+    ReaderFontFamily? fontFamily,
+    ReaderFontWeight? fontWeight,
+  }) =>
+      AppAppearance(
+        theme: theme ?? this.theme,
+        fontSize:
+            fontSize == null ? this.fontSize : clampReaderFontSize(fontSize),
+        fontFamily: fontFamily ?? this.fontFamily,
+        fontWeight: fontWeight ?? this.fontWeight,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'theme': theme.id,
+        'fontSize': fontSize,
+        'fontFamily': fontFamily.id,
+        'fontWeight': fontWeight.id,
+      };
+
+  /// 容忍读：字段缺失/类型不对/枚举值不认识一律退回默认，不让一份
+  /// 坏设置把 App 起不来（与 store 的整体容错口径一致）。
+  factory AppAppearance.fromJson(Map<String, dynamic> j) {
+    String? asId(Object? v) => v is String ? v : null;
+    final rawSize = j['fontSize'];
+    return AppAppearance(
+      theme: AppThemeId.fromId(asId(j['theme'])),
+      fontSize: rawSize is num
+          ? clampReaderFontSize(rawSize.toDouble())
+          : const AppAppearance().fontSize,
+      fontFamily: ReaderFontFamily.fromId(asId(j['fontFamily'])),
+      fontWeight: ReaderFontWeight.fromId(asId(j['fontWeight'])),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is AppAppearance &&
+      other.theme == theme &&
+      other.fontSize == fontSize &&
+      other.fontFamily == fontFamily &&
+      other.fontWeight == fontWeight;
+
+  @override
+  int get hashCode => Object.hash(theme, fontSize, fontFamily, fontWeight);
+}
+
+/// 阅读正文样式：阅读页与查词详情页共用（同一套字体设置）。
+/// [height] 默认 1.55（M5 阶段 A 收紧后的行高）。
+TextStyle buildReaderTextStyle(
+  AppAppearance appearance, {
+  Color? color,
+  double height = 1.55,
+}) =>
+    TextStyle(
+      fontSize: appearance.fontSize,
+      fontFamily: appearance.fontFamily.fontFamily,
+      fontWeight: appearance.fontWeight.weight,
+      height: height,
+      color: color,
+    );

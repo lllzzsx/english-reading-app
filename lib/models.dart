@@ -85,6 +85,18 @@ class Article {
   String get preview => paragraphs.isEmpty ? '' : paragraphs.first;
 }
 
+/// 词形角色 → 中文名（词条 forms 的键）：点词弹窗与查词详情页共用
+/// （M5 阶段 D 从 word_sheet 提升为共享常量，两边别再各写一份）。
+const formRoleLabels = <String, String>{
+  's': '复数',
+  'p': '过去式',
+  'd': '过去分词',
+  'i': '现在分词',
+  'third': '第三人称单数',
+  'r': '比较级',
+  't': '最高级',
+};
+
 class DictEntry {
   final String word;
   final String phonetic;

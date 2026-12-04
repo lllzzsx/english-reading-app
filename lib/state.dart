@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'appearance.dart';
 import 'feed.dart';
 import 'models.dart';
 import 'review.dart';
@@ -10,6 +11,8 @@ import 'services.dart';
 import 'stats.dart' as stats;
 import 'store.dart';
 import 'translation.dart';
+import 'widgets/cover_image.dart';
+import 'word_ai.dart';
 
 /// 全局状态（M3 起持久化：收藏、已读、设置、译文缓存杀 App 重开还在）。
 ///
@@ -32,7 +35,21 @@ class AppState extends ChangeNotifier {
     FeedFetcher? feedFetcher,
   })  : translator = translator ?? DeepSeekClient(),
         zhipuTranslator = zhipuTranslator ?? ZhipuClient(),
-        feedFetcher = feedFetcher ?? FeedFetcher();
+        feedFetcher = feedFetcher ?? FeedFetcher() {
+    // 封面加载诊断（M5 阶段 C）：每轮加载结束累计一次并持久化。
+    CoverImageLoader.onResult = (ok) {
+      if (ok) {
+        coverOk++;
+      } else {
+        coverFail++;
+      }
+      unawaited(store.saveCoverStats(coverOk, coverFail));
+    };
+  }
+
+  /// 封面加载累计：成功轮次 / 失败轮次（设置页「关于」展示）。
+  int coverOk = 0;
+  int coverFail = 0;
 
   /// 双引擎翻译服务（主翻不动自动切备用），懒构造，等两个客户端都就位。
   late final TranslationService translationService = TranslationService(
@@ -42,9 +59,13 @@ class AppState extends ChangeNotifier {
 
   bool ready = false;
 
-  /// 阅读字号档位：0 小 / 1 中 / 2 大
-  int fontTier = 1;
-  bool darkMode = false;
+  /// 外观设置（M5 阶段 B）：主题四套 + 字体（族/字号/粗细），
+  /// 只在设置页调，全 App 共用；旧版的字号档位与深色开关已并入这里
+  /// （首启时从老键迁移一次，见 init）。
+  AppAppearance appearance = const AppAppearance();
+
+  /// 是否深色（= 选了墨夜主题）；main.dart 决定 ThemeMode 用。
+  bool get darkMode => appearance.theme.isDark;
 
   /// DeepSeek API Key（手机本地，设置页填写）。
   String apiKey = '';
@@ -100,6 +121,10 @@ class AppState extends ChangeNotifier {
   /// 句子分析缓存：key = sentenceAnalysisKey(句子原文)，
   /// value = {raw, ts, engine}。同句只分析一次、不重复花钱。
   final Map<String, Map<String, dynamic>> sentenceAnalyses = {};
+
+  /// AI 单词补全缓存：key = 原形 lemma，value = {raw, ts, engine}。
+  /// 同词只补一次（M5 阶段 D），补全内容在详情页标注「AI 生成」。
+  final Map<String, Map<String, dynamic>> wordCompletions = {};
 
   /// 生词复习状态：lemma -> 复习记录（排期见 review.dart）。
   /// 只对已收藏的词有意义；新收藏的词无记录 = 立即到期，自动入队。
@@ -180,7 +205,7 @@ class AppState extends ChangeNotifier {
   /// 译文缓存：key = translationKey(articleId, para)，value = {text, ts}。
   final Map<String, Map<String, dynamic>> translations = {};
 
-  double get readerFontSize => const [16.0, 18.5, 21.0][fontTier];
+  double get readerFontSize => appearance.fontSize;
 
   String _today() {
     final n = DateTime.now();
@@ -191,8 +216,20 @@ class AppState extends ChangeNotifier {
 
   /// 启动时从本地存储恢复全部状态；main() 里在 runApp 之前 await。
   Future<void> init() async {
-    fontTier = store.fontTier;
-    darkMode = store.darkMode;
+    final cs = store.coverStats;
+    coverOk = cs['ok'] ?? 0;
+    coverFail = cs['fail'] ?? 0;
+    final savedAppearance = store.appearanceJson;
+    if (savedAppearance != null) {
+      appearance = AppAppearance.fromJson(savedAppearance);
+    } else {
+      // 一次性迁移：老版本只有字号档位（0 小/1 中/2 大）与深色开关，
+      // 映射到新外观（档位字号 16/18.5/21；深色开 = 墨夜主题）。
+      appearance = AppAppearance(
+        theme: store.darkMode ? AppThemeId.night : AppThemeId.paper,
+        fontSize: const [16.0, 18.5, 21.0][store.fontTier.clamp(0, 2)],
+      );
+    }
     apiKey = store.apiKey;
     zhipuApiKey = store.zhipuApiKey;
     primaryEngine = TranslationEngine.fromId(store.primaryEngineId);
@@ -207,6 +244,7 @@ class AppState extends ChangeNotifier {
     coverCache.addAll(store.loadCoverCache());
     favSentences.addAll(store.loadSentenceFavs());
     sentenceAnalyses.addAll(store.loadSentenceAnalyses());
+    wordCompletions.addAll(store.loadWordCompletions());
     reviewRecords.addAll(store.loadReviewRecords());
     readingLog.addAll(store.loadReadingLog());
     ready = true;
@@ -217,23 +255,39 @@ class AppState extends ChangeNotifier {
     unawaited(store.saveWordFavs(favWordList));
   }
 
-  void cycleFontTier() {
-    fontTier = (fontTier + 1) % 3;
-    unawaited(store.saveFontTier(fontTier));
+  // ---------- 外观设置（主题 + 字体，只在设置页调） ----------
+
+  void _persistAppearance() {
+    unawaited(store.saveAppearanceJson(appearance.toJson()));
+  }
+
+  void setTheme(AppThemeId theme) {
+    appearance = appearance.copyWith(theme: theme);
+    _persistAppearance();
     notifyListeners();
   }
 
-  void setFontTier(int t) {
-    fontTier = t;
-    unawaited(store.saveFontTier(fontTier));
+  void setFontFamily(ReaderFontFamily family) {
+    appearance = appearance.copyWith(fontFamily: family);
+    _persistAppearance();
     notifyListeners();
   }
 
-  void toggleDark() {
-    darkMode = !darkMode;
-    unawaited(store.saveDarkMode(darkMode));
+  void setFontWeight(ReaderFontWeight weight) {
+    appearance = appearance.copyWith(fontWeight: weight);
+    _persistAppearance();
     notifyListeners();
   }
+
+  /// 字号滑杆拖动中只更新内存（即时生效），落盘交给 [persistAppearance]
+  /// （滑杆 onChangeEnd 调用），免得拖一下写几十遍整份状态文件。
+  void setFontSize(double size) {
+    appearance = appearance.copyWith(fontSize: size);
+    notifyListeners();
+  }
+
+  Future<void> persistAppearance() =>
+      store.saveAppearanceJson(appearance.toJson());
 
   Future<void> setApiKey(String key) async {
     apiKey = key.trim();
@@ -367,6 +421,40 @@ class AppState extends ChangeNotifier {
     await store.saveSentenceAnalyses(sentenceAnalyses);
     notifyListeners();
     return n;
+  }
+
+  // ---------- AI 单词补全（M5 阶段 D） ----------
+
+  /// 查缓存里的补全（不发请求）；没有返回 null。
+  WordCompletion? wordCompletionFor(String lemma) {
+    final hit = wordCompletions[lemma];
+    final raw = hit?['raw'] as String?;
+    if (raw == null || raw.isEmpty) return null;
+    return parseWordCompletion(raw, engineId: (hit?['engine'] as String?) ?? '');
+  }
+
+  /// 补全一个词：先查缓存，缓存没有才走双引擎（与翻译/分析同一套
+  /// 服务）；成功后落缓存，同词不重复请求。两个 Key 都没填时服务层
+  /// 抛 TranslationError，界面提示去设置页。
+  Future<WordCompletion> fetchWordCompletion(DictEntry entry) async {
+    final cached = wordCompletionFor(entry.word);
+    if (cached != null) return cached;
+    final outcome = await translationService.completeWord(
+      word: entry.word,
+      context: '音标：${entry.phonetic}\n词性：${entry.pos.join(' ')}\n'
+          '词典释义：${entry.translation}',
+      primary: primaryEngine,
+      deepseekKey: apiKey,
+      zhipuKey: zhipuApiKey,
+    );
+    wordCompletions[entry.word] = {
+      'raw': outcome.text,
+      'ts': DateTime.now().millisecondsSinceEpoch,
+      'engine': outcome.engine.id,
+    };
+    await store.saveWordCompletions(wordCompletions);
+    notifyListeners();
+    return parseWordCompletion(outcome.text, engineId: outcome.engine.id);
   }
 
   // ---------- 生词复习 ----------

@@ -1,5 +1,7 @@
 package com.example.app
 
+import android.content.Intent
+import android.media.MediaPlayer
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
@@ -16,6 +18,12 @@ import java.util.Locale
 /// - Dart -> 原生：isAvailable -> Boolean（引擎初始化成功且英文语音可用）
 ///                 speak {id, text} -> Boolean（是否成功开口）
 ///                 stop -> null
+///                 diagnose -> Map（M5 阶段 C：引擎/英文语音诊断快照）
+///                 installVoiceData -> Boolean（M5 阶段 C：拉起系统
+///                     TTS 语音数据安装页）
+///                 playUrl {url} -> Boolean（M5 阶段 D：MediaPlayer 播
+///                     在线发音音频，如有道词典发音）
+///                 stopAudio -> null（M5 阶段 D：停 playUrl 的播放）
 /// - 原生 -> Dart：onUtteranceDone {id}（一段读完/出错，Dart 侧据此推进下一段）
 ///
 /// 系统没装 TTS 引擎或初始化失败时 isAvailable 返回 false，
@@ -26,6 +34,7 @@ class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
     private var tts: TextToSpeech? = null
     private var ttsReady = false
+    private var mediaPlayer: MediaPlayer? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -34,9 +43,16 @@ class MainActivity : FlutterActivity() {
 
         tts = TextToSpeech(this) { status ->
             if (status == TextToSpeech.SUCCESS) {
-                val r = tts?.setLanguage(Locale.US)
-                ttsReady = r != TextToSpeech.LANG_MISSING_DATA &&
-                    r != TextToSpeech.LANG_NOT_SUPPORTED
+                // 英文就绪判定（M5 阶段 C 放宽）：美音或英音任一可用即就绪，
+                // 只有美音装了数据、英音没装时不再误判不可用。
+                fun langOk(r: Int?): Boolean =
+                    r != null && r != TextToSpeech.LANG_MISSING_DATA &&
+                        r != TextToSpeech.LANG_NOT_SUPPORTED
+                var ok = langOk(tts?.setLanguage(Locale.US))
+                if (!ok) {
+                    ok = langOk(tts?.setLanguage(Locale.UK))
+                }
+                ttsReady = ok
                 tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                     override fun onStart(utteranceId: String?) {}
 
@@ -74,9 +90,96 @@ class MainActivity : FlutterActivity() {
                     tts?.stop()
                     result.success(null)
                 }
+                "diagnose" -> result.success(buildDiagnosis())
+                "installVoiceData" -> {
+                    // 拉起系统 TTS 语音数据安装页（用户在那里装英文语音包）。
+                    try {
+                        val intent = Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        startActivity(intent)
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.success(false)
+                    }
+                }
+                "playUrl" -> {
+                    val url = call.argument<String>("url") ?: ""
+                    if (url.isEmpty()) {
+                        result.success(false)
+                    } else {
+                        playUrl(url, result)
+                    }
+                }
+                "stopAudio" -> {
+                    releasePlayer()
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         }
+    }
+
+    /// TTS 诊断快照（M5 阶段 C）：区分「没装引擎 / 装了引擎但英文语音
+    /// 数据缺失 / 一切就绪」三种情况，Dart 侧据此给对应人话指引。
+    /// isLanguageAvailable 返回值：>=0 可用，LANG_MISSING_DATA(-1) 缺数据，
+    /// LANG_NOT_SUPPORTED(-2) 不支持。
+    private fun buildDiagnosis(): Map<String, Any> {
+        val engine = tts
+        if (engine == null) {
+            return mapOf(
+                "enginePresent" to false,
+                "engineName" to "",
+                "engineCount" to 0,
+                "englishAvailable" to false,
+                "englishMissingData" to false,
+                "ready" to false,
+            )
+        }
+        val engines = engine.engines
+        val us = engine.isLanguageAvailable(Locale.US)
+        val uk = engine.isLanguageAvailable(Locale.UK)
+        return mapOf(
+            "enginePresent" to engines.isNotEmpty(),
+            "engineName" to (engine.defaultEngine ?: ""),
+            "engineCount" to engines.size,
+            "englishAvailable" to (us >= 0 || uk >= 0),
+            "englishMissingData" to
+                (us == TextToSpeech.LANG_MISSING_DATA ||
+                    uk == TextToSpeech.LANG_MISSING_DATA),
+            "ready" to ttsReady,
+        )
+    }
+
+    /// 在线音频播放（M5 阶段 D）：MediaPlayer 异步准备，准备好即播；
+    /// 播完/出错自动释放。新一次播放先释放上一个实例。
+    private fun playUrl(url: String, result: MethodChannel.Result) {
+        releasePlayer()
+        try {
+            val player = MediaPlayer()
+            mediaPlayer = player
+            player.setDataSource(url)
+            player.setOnPreparedListener { it.start() }
+            player.setOnCompletionListener { releasePlayer() }
+            player.setOnErrorListener { _, _, _ ->
+                releasePlayer()
+                true
+            }
+            player.prepareAsync()
+            result.success(true)
+        } catch (e: Exception) {
+            releasePlayer()
+            result.success(false)
+        }
+    }
+
+    private fun releasePlayer() {
+        try {
+            mediaPlayer?.stop()
+        } catch (e: Exception) {
+            // 未进入播放状态时 stop 会抛 IllegalStateException，忽略即可。
+        }
+        mediaPlayer?.release()
+        mediaPlayer = null
     }
 
     private fun notifyDone(utteranceId: String?) {
@@ -86,6 +189,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        releasePlayer()
         tts?.stop()
         tts?.shutdown()
         super.onDestroy()

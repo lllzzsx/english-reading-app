@@ -47,16 +47,6 @@ class _WordSheet extends StatelessWidget {
     this.origin,
   });
 
-  static const _formLabels = {
-    's': '复数',
-    'p': '过去式',
-    'd': '过去分词',
-    'i': '现在分词',
-    'third': '第三人称单数',
-    'r': '比较级',
-    't': '最高级',
-  };
-
   void _openWord(BuildContext context, String word) {
     // 叠出新弹窗：与普通点词走完全相同的查词与展示路径，出处保持同一处。
     showWordSheet(
@@ -246,7 +236,7 @@ class _WordSheet extends StatelessWidget {
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
-                            '${_formLabels[e.key] ?? e.key} · ${e.value}',
+                            '${formRoleLabels[e.key] ?? e.key} · ${e.value}',
                             style: theme.textTheme.bodyMedium,
                           ),
                         );

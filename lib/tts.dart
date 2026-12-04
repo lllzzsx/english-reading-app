@@ -7,6 +7,10 @@ import 'package:flutter/services.dart';
 /// - Flutter -> 原生：'isAvailable' -> bool（引擎可用且英文语音就绪）
 ///                    'speak' {id, text} -> bool（是否成功开口）
 ///                    'stop' -> null
+///                    'diagnose' -> Map（M5 阶段 C：引擎/英文语音诊断）
+///                    'installVoiceData' -> bool（拉起系统语音数据安装页）
+///                    'playUrl' {url} -> bool（M5 阶段 D：播在线发音音频）
+///                    'stopAudio' -> null（停 playUrl 的播放）
 /// - 原生 -> Flutter：'onUtteranceDone' {id}（一段读完，界面据此推进下一段）
 ///
 /// Android 的 TTS 没有真暂停：暂停 = stop，恢复 = 从当前段重读，本类不假装有暂停。
@@ -73,6 +77,106 @@ class TtsService {
     } catch (_) {
       // 停不下来也不打扰用户（页面都关了还报什么错）。
     }
+  }
+
+  /// TTS 诊断（M5 阶段 C）：区分没引擎/缺英文语音/就绪，给设置页
+  /// 显示真实状态与对应指引。通道缺失时返回全 false 的空诊断。
+  Future<TtsDiagnosis> diagnose() async {
+    try {
+      final r = await _invoke('diagnose');
+      return TtsDiagnosis.fromMap(r is Map ? r : null);
+    } on MissingPluginException {
+      return const TtsDiagnosis();
+    } on PlatformException {
+      return const TtsDiagnosis();
+    }
+  }
+
+  /// 拉起系统 TTS 语音数据安装页（装英文语音包）。成功拉起返回 true。
+  Future<bool> installVoiceData() async {
+    try {
+      final r = await _invoke('installVoiceData');
+      return r == true;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  /// 播一段在线发音音频（M5 阶段 D：有道词典发音 URL）。
+  /// 返回 true = 原生侧已接单开始加载（异步起播）；通道缺失/失败 false。
+  Future<bool> playUrl(String url) async {
+    try {
+      final r = await _invoke('playUrl', {'url': url});
+      return r == true;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  /// 停 playUrl 播的在线音频。
+  Future<void> stopAudio() async {
+    try {
+      await _invoke('stopAudio');
+    } catch (_) {
+      // 同 stop()：停不下来不打扰用户。
+    }
+  }
+}
+
+/// TTS 诊断快照（原生 diagnose 的 Dart 侧结构）。字段全容忍读：
+/// 老版本原生（没有 diagnose 方法）或坏数据一律退回「什么都没有」。
+class TtsDiagnosis {
+  /// 装了 TTS 引擎吗。
+  final bool enginePresent;
+
+  /// 默认引擎包名（如 com.google.android.tts），没有则空串。
+  final String engineName;
+
+  /// 已装引擎个数。
+  final int engineCount;
+
+  /// 英文（美音或英音）语音可用吗。
+  final bool englishAvailable;
+
+  /// 英文语音数据缺失（引擎在、数据没下）吗。
+  final bool englishMissingData;
+
+  /// 引擎初始化成功且英文就绪（= isAvailable 的口径）。
+  final bool ready;
+
+  const TtsDiagnosis({
+    this.enginePresent = false,
+    this.engineName = '',
+    this.engineCount = 0,
+    this.englishAvailable = false,
+    this.englishMissingData = false,
+    this.ready = false,
+  });
+
+  factory TtsDiagnosis.fromMap(Map<dynamic, dynamic>? map) {
+    if (map == null) return const TtsDiagnosis();
+    final rawCount = map['engineCount'];
+    return TtsDiagnosis(
+      enginePresent: map['enginePresent'] == true,
+      engineName: '${map['engineName'] ?? ''}',
+      engineCount: rawCount is num ? rawCount.toInt() : 0,
+      englishAvailable: map['englishAvailable'] == true,
+      englishMissingData: map['englishMissingData'] == true,
+      ready: map['ready'] == true,
+    );
+  }
+
+  /// 一句人话总结（设置页展示）。
+  String get summary {
+    if (!enginePresent) return '未检测到朗读引擎';
+    final name = engineName.isEmpty ? '系统朗读引擎' : engineName;
+    if (englishAvailable) return '$name（英文可用）';
+    if (englishMissingData) return '$name（英文语音数据缺失）';
+    return '$name（英文不可用）';
   }
 }
 

@@ -15,6 +15,10 @@ import '../state.dart';
 ///   裁剪，加载中和失败都顶占位，不撑动布局、不弹错误。
 /// - 占位 = 来源色块 + 刊物首字母 + 刊物名，颜色由刊物名哈希稳定决定，
 ///   同一刊物永远同一色。
+/// - M5 阶段 C：单次下载尝试 8 秒超时，一次加载内部自动重试最多
+///   3 次（间隔递增）；每次加载的最终成败经 [CoverImageLoader.onResult]
+///   上报，由 AppState 累计持久化，设置页「关于」可见——封面长期占位
+///   时先看这个计数，再决定要不要上自托管/代理。
 
 const _palette = <Color>[
   Color(0xFF0F766E), // teal（与主题种子色同系）
@@ -77,21 +81,65 @@ class CoverPlaceholder extends StatelessWidget {
   }
 }
 
+/// 带重试地执行 [attempt]：抛错或返回 null 都算一次失败并重试，
+/// 最多 [maxAttempts] 次，间隔按次数递增（baseDelay × 第几次）。
+/// attempt/delay 均可注入，纯逻辑可单测（M5 阶段 C）。
+Future<T?> fetchCoverWithRetry<T>(
+  Future<T?> Function() attempt, {
+  int maxAttempts = 3,
+  Duration baseDelay = const Duration(milliseconds: 600),
+  Future<void> Function(Duration)? delay,
+}) async {
+  final wait = delay ?? Future<void>.delayed;
+  for (var i = 0; i < maxAttempts; i++) {
+    try {
+      final result = await attempt();
+      if (result != null) return result;
+    } catch (_) {
+      // 单次失败不外抛，交给重试；次数用尽后整体返回 null。
+    }
+    if (i < maxAttempts - 1) await wait(baseDelay * (i + 1));
+  }
+  return null;
+}
+
+/// 封面加载诊断出口：每次「一轮加载」（含内部重试）结束回调一次，
+/// true=拿到字节，false=全失败走占位。AppState 在构造时挂上回调
+/// 累计并持久化；无 UI 依赖。
+class CoverImageLoader {
+  CoverImageLoader._();
+
+  static void Function(bool ok)? onResult;
+}
+
 final _bytesCache = <String, Future<Uint8List>>{};
+
+/// 一轮封面加载：内部重试 3 次，最终成败上报一次。
+Future<Uint8List> _loadCover(String url) async {
+  final bytes = await fetchCoverWithRetry(() => _download(url));
+  if (bytes == null) {
+    CoverImageLoader.onResult?.call(false);
+    throw HttpException('封面图加载失败（已重试）', uri: Uri.parse(url));
+  }
+  CoverImageLoader.onResult?.call(true);
+  return bytes;
+}
 
 Future<Uint8List> _download(String url) async {
   final client = HttpClient();
   client.connectionTimeout = const Duration(seconds: 8);
   try {
-    final req = await client.getUrl(Uri.parse(url));
+    final req = await client
+        .getUrl(Uri.parse(url))
+        .timeout(const Duration(seconds: 8));
     req.headers.set(HttpHeaders.userAgentHeader,
         'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36');
-    final resp = await req.close().timeout(const Duration(seconds: 15));
+    final resp = await req.close().timeout(const Duration(seconds: 8));
     if (resp.statusCode != 200) {
       throw HttpException('封面图 HTTP ${resp.statusCode}', uri: Uri.parse(url));
     }
     final builder = BytesBuilder(copy: false);
-    await for (final chunk in resp) {
+    await for (final chunk in resp.timeout(const Duration(seconds: 8))) {
       builder.add(chunk);
     }
     final bytes = builder.takeBytes();
@@ -124,7 +172,7 @@ class CoverImageView extends StatelessWidget {
           ? const SizedBox.shrink()
           : CoverPlaceholder(source: source);
     }
-    final future = _bytesCache.putIfAbsent(url, () => _download(url));
+    final future = _bytesCache.putIfAbsent(url, () => _loadCover(url));
     return FutureBuilder<Uint8List>(
       future: future,
       builder: (context, snap) {
@@ -180,7 +228,7 @@ class _ArticleCoverBannerState extends State<ArticleCoverBanner> {
       builder: (context, _) {
         final url = widget.state.coverFor(widget.article);
         if (url.isEmpty) return const SizedBox.shrink();
-        final future = _bytesCache.putIfAbsent(url, () => _download(url));
+        final future = _bytesCache.putIfAbsent(url, () => _loadCover(url));
         return FutureBuilder<Uint8List>(
           future: future,
           builder: (context, snap) {

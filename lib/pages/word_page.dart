@@ -1,0 +1,365 @@
+import 'package:flutter/material.dart';
+
+import '../appearance.dart';
+import '../dict_search.dart';
+import '../models.dart';
+import '../services.dart';
+import '../state.dart';
+import '../translation.dart';
+import '../tts.dart';
+
+/// 查词详情页（M5 阶段 D）：搜索/形近词/衍生词点进来都落到这一页。
+///
+/// 内容分两块，来源分开标注：
+/// - 词典自带：音标、词性、释义、词形、衍生词（ECDICT 离线数据）；
+/// - AI 补全：可数性/衍生词/例句/词根词缀——词典没有的栏，按需向
+///   双引擎请求、缓存复用，整块挂「AI 生成」标，不冒充词典数据。
+/// 发音走有道词典发音（美音/英音两个按钮，原生 MediaPlayer 播），
+/// 与文章朗读的系统 TTS 是两条路。正文字体跟随设置页的阅读字体。
+class WordDetailPage extends StatefulWidget {
+  final LookupResult result;
+  final DictionaryService dictService;
+  final AppState state;
+  final DataService data;
+
+  const WordDetailPage({
+    super.key,
+    required this.result,
+    required this.dictService,
+    required this.state,
+    required this.data,
+  });
+
+  @override
+  State<WordDetailPage> createState() => _WordDetailPageState();
+}
+
+class _WordDetailPageState extends State<WordDetailPage> {
+  final TtsService _tts = TtsService();
+  bool _aiLoading = false;
+  String? _aiError;
+
+  DictEntry get _entry => widget.result.entry!;
+
+  @override
+  void dispose() {
+    _tts.stopAudio();
+    super.dispose();
+  }
+
+  void _openWord(String word) {
+    final r = widget.dictService.lookup(word);
+    if (r.entry == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('「$word」未收录')),
+      );
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => WordDetailPage(
+          result: r,
+          dictService: widget.dictService,
+          state: widget.state,
+          data: widget.data,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _playVoice(bool american) async {
+    final ok = await _tts
+        .playUrl(dictVoiceUrl(_entry.word, american: american));
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('发音没播出来（检查网络，或这个词没有在线发音）')),
+      );
+    }
+  }
+
+  Future<void> _fetchAi() async {
+    setState(() {
+      _aiLoading = true;
+      _aiError = null;
+    });
+    try {
+      await widget.state.fetchWordCompletion(_entry);
+    } on TranslationError catch (e) {
+      if (mounted) setState(() => _aiError = e.message);
+    } catch (_) {
+      if (mounted) setState(() => _aiError = '补全失败，请重试');
+    } finally {
+      if (mounted) setState(() => _aiLoading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final entry = _entry;
+    final appearance = widget.state.appearance;
+    final bodyStyle = buildReaderTextStyle(appearance,
+        color: theme.colorScheme.onSurface);
+    final similar =
+        similarWords(entry.word, widget.data.dict.keys);
+    return AnimatedBuilder(
+      animation: widget.state,
+      builder: (context, _) {
+        final fav = widget.state.favWordMap.containsKey(entry.word);
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(entry.word,
+                style: const TextStyle(fontWeight: FontWeight.w700)),
+            actions: [
+              AnimatedScale(
+                scale: fav ? 1.15 : 1.0,
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeOutBack,
+                child: IconButton(
+                  icon: Icon(fav ? Icons.star : Icons.star_border,
+                      color: fav ? const Color(0xFFE8A33D) : null),
+                  tooltip: '收藏单词',
+                  onPressed: () =>
+                      widget.state.toggleWord(entry.word, entry: entry),
+                ),
+              ),
+            ],
+          ),
+          body: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+            children: [
+              Text(
+                entry.word,
+                style: bodyStyle.copyWith(
+                  fontSize: appearance.fontSize + 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              if (entry.phonetic.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  '/${entry.phonetic}/',
+                  style: theme.textTheme.bodyLarge
+                      ?.copyWith(color: theme.colorScheme.outline),
+                ),
+              ],
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: () => _playVoice(true),
+                    icon: const Icon(Icons.volume_up_outlined, size: 18),
+                    label: const Text('美音'),
+                  ),
+                  const SizedBox(width: 10),
+                  OutlinedButton.icon(
+                    onPressed: () => _playVoice(false),
+                    icon: const Icon(Icons.volume_up_outlined, size: 18),
+                    label: const Text('英音'),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    '发音来自有道词典（在线）',
+                    style: theme.textTheme.bodySmall
+                        ?.copyWith(color: theme.colorScheme.outline),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              if (entry.pos.isNotEmpty) ...[
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final p in entry.pos)
+                      Chip(
+                        label: Text(p),
+                        visualDensity: VisualDensity.compact,
+                        materialTapTargetSize:
+                            MaterialTapTargetSize.shrinkWrap,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+              ],
+              Text(entry.translation, style: bodyStyle),
+              if (entry.forms.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                _sectionTitle(context, '词形'),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final f in entry.forms.entries)
+                      ActionChip(
+                        label: Text(
+                            '${formRoleLabels[f.key] ?? f.key} · ${f.value}'),
+                        visualDensity: VisualDensity.compact,
+                        onPressed: () => _openWord(f.value),
+                      ),
+                  ],
+                ),
+              ],
+              if (entry.derivatives.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                _sectionTitle(context, '衍生词（词典）'),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final d in entry.derivatives)
+                      ActionChip(
+                        label: Text(d),
+                        visualDensity: VisualDensity.compact,
+                        onPressed: () => _openWord(d),
+                      ),
+                  ],
+                ),
+              ],
+              if (similar.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                _sectionTitle(context, '形近词'),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final s in similar)
+                      ActionChip(
+                        label: Text(s),
+                        visualDensity: VisualDensity.compact,
+                        onPressed: () => _openWord(s),
+                      ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 24),
+              const Divider(),
+              const SizedBox(height: 12),
+              _aiSection(context),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _sectionTitle(BuildContext context, String title) {
+    final theme = Theme.of(context);
+    return Text(
+      title,
+      style: theme.textTheme.titleSmall?.copyWith(
+        fontWeight: FontWeight.w700,
+        color: theme.colorScheme.primary,
+      ),
+    );
+  }
+
+  /// AI 补全块：有缓存直接展示（挂「AI 生成」标）；没有给按钮，
+  /// 没填 Key 时按钮禁用并给去设置页的提示；失败显示引擎原话。
+  Widget _aiSection(BuildContext context) {
+    final theme = Theme.of(context);
+    final cached = widget.state.wordCompletionFor(_entry.word);
+    final appearance = widget.state.appearance;
+    final bodyStyle = buildReaderTextStyle(appearance,
+        color: theme.colorScheme.onSurface, height: 1.6);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            _sectionTitle(context, 'AI 补全'),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.secondaryContainer,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                'AI 生成',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSecondaryContainer,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            if (cached != null && cached.engineId.isNotEmpty) ...[
+              const SizedBox(width: 8),
+              Text(
+                cached.engineId == 'zhipu' ? '智谱 GLM' : 'DeepSeek',
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: theme.colorScheme.outline),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 8),
+        if (cached != null) ...[
+          if (cached.hasSections)
+            for (final s in cached.sections) ...[
+              Text(
+                s.$1,
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 2),
+              Text(s.$2, style: bodyStyle),
+              const SizedBox(height: 10),
+            ]
+          else
+            Text(cached.raw, style: bodyStyle),
+          Text(
+            '以上由 AI 生成，可能有误，重要场合请查权威词典核对。',
+            style: theme.textTheme.bodySmall
+                ?.copyWith(color: theme.colorScheme.outline, height: 1.5),
+          ),
+        ] else if (_aiLoading)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                SizedBox(width: 10),
+                Text('正在补全…'),
+              ],
+            ),
+          )
+        else ...[
+          Text(
+            '词典里没有的可数性、例句、词根词缀，让 AI 补一份（补完缓存，同词不重复花钱）。',
+            style: theme.textTheme.bodySmall
+                ?.copyWith(color: theme.colorScheme.outline, height: 1.5),
+          ),
+          const SizedBox(height: 8),
+          FilledButton.tonal(
+            onPressed: widget.state.hasAnyTranslationKey ? _fetchAi : null,
+            child: const Text('AI 补全这个词'),
+          ),
+          if (!widget.state.hasAnyTranslationKey) ...[
+            const SizedBox(height: 6),
+            Text(
+              '先在「我的」里填一个 DeepSeek 或智谱的 API Key 才能用。',
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: theme.colorScheme.error),
+            ),
+          ],
+          if (_aiError != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              _aiError!,
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: theme.colorScheme.error, height: 1.5),
+            ),
+          ],
+        ],
+      ],
+    );
+  }
+}

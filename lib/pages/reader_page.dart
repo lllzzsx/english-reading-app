@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 
+import '../appearance.dart';
 import '../feed.dart';
 import '../models.dart';
 import '../sentence.dart';
@@ -19,7 +20,7 @@ import '../widgets/word_sheet.dart';
 
 /// 阅读页：按段排版，每个单词可点。
 /// 点击反馈：被点词立刻高亮（底色+加粗+主色），弹窗自底部滑入；
-/// 字号三档可调，支持深色模式；滑到底自动记为已读。
+/// 字体/主题在设置页统一调（M5 阶段 B）；滑到底自动记为已读。
 ///
 /// 选句（M3d）：长按段落任意位置进入选句模式——长按命中的词为锚点，
 /// 按住拖动或松手后再点按其他词都能扩/缩范围（词级），选中词是
@@ -165,6 +166,9 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
       _selPara = para;
       _selWord = wordOrdinal;
     });
+    // 弹窗关掉（下滑/点遮罩/返回都算）后清掉这个词的高亮（M5 反馈 3）；
+    // 叠出的原形/衍生词弹窗关一层不触发——最外层这张的 Future 还没完，
+    // 全部关完才清。选句高亮走另一套状态，不受影响。
     showWordSheet(
       context,
       result: widget.dictService.lookup(word),
@@ -175,7 +179,14 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
         articleTitle: widget.article.title,
         para: para,
       ),
-    );
+    ).whenComplete(() {
+      if (mounted) {
+        setState(() {
+          _selPara = -1;
+          _selWord = -1;
+        });
+      }
+    });
   }
 
   void _onLongPressWord(int para, int wordOrdinal) {
@@ -240,7 +251,11 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
       setState(() => _ttsPlaying = false);
       return;
     }
-    _ttsAvailable ??= await _tts.isAvailable();
+    // M5 阶段 C：只有查到 true 才缓存；false 不缓存——用户在系统设置里
+    // 补装完英文语音回来再点朗读，要能重新查到，别一次 false 判死刑。
+    if (_ttsAvailable != true) {
+      _ttsAvailable = await _tts.isAvailable();
+    }
     if (_ttsAvailable != true) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -346,11 +361,11 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
       animation: widget.state,
       builder: (context, _) {
         final fav = widget.state.favArticles.contains(article.id);
-        final baseStyle = TextStyle(
-          fontSize: widget.state.readerFontSize,
-          height: 1.9,
+        // 正文样式走全 App 共用的字体设置（M5 阶段 B：字体只在设置页调，
+        // 行高 1.55 是阶段 A 收紧后的值，buildReaderTextStyle 默认即此）。
+        final baseStyle = buildReaderTextStyle(
+          widget.state.appearance,
           color: theme.colorScheme.onSurface,
-          fontFamily: 'Georgia',
         );
         return Scaffold(
           appBar: AppBar(
@@ -365,17 +380,8 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                 tooltip: _ttsPlaying ? '暂停朗读' : '朗读全文',
                 onPressed: _toggleTts,
               ),
-              IconButton(
-                icon: const Icon(Icons.text_fields),
-                tooltip: '字号',
-                onPressed: widget.state.cycleFontTier,
-              ),
-              IconButton(
-                icon: Icon(
-                    widget.state.darkMode ? Icons.light_mode : Icons.dark_mode),
-                tooltip: '深色模式',
-                onPressed: widget.state.toggleDark,
-              ),
+              // M5 阶段 B：右上角的字号（Tt）与深色开关已撤——字体只在
+              // 设置页调、深色并入主题（选墨夜），这里只留朗读与收藏。
               AnimatedScale(
                 scale: fav ? 1.15 : 1.0,
                 duration: const Duration(milliseconds: 180),
@@ -448,9 +454,11 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                               _onDragWord(i, wordOrdinal),
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      // 翻译按钮紧随段末（2dp），译文/按钮行与下一段
+                      // 之间只留 10dp（原 18），段落排版整体收紧（反馈 4）。
+                      const SizedBox(height: 2),
                       _translateRow(context, i),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 10),
                     ],
                     Center(
                       child: Text('— 全文完 —',
@@ -604,7 +612,7 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
         if (shown && cached != null)
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
             decoration: BoxDecoration(
               color: theme.colorScheme.primaryContainer.withOpacity(0.35),
               borderRadius: BorderRadius.circular(12),
@@ -615,7 +623,7 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                 Text(
                   cached,
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    height: 1.7,
+                    height: 1.55,
                     fontSize: widget.state.readerFontSize - 2.5,
                   ),
                 ),
