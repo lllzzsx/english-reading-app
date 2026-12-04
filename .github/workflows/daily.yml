@@ -1,0 +1,92 @@
+name: Daily Articles
+
+# 每日选文：北京时间 06:20 自动跑 pipeline/daily_job.py 选 3 篇文章，
+# 把 daily.json + history.json 提交到独立分支 daily-data；
+# App 在设置里填 raw 地址拉取：
+#   https://raw.githubusercontent.com/lllzzsx/english-reading-app/daily-data/daily.json
+# 本工作流只碰 daily-data 分支，不碰 main，因此不会触发 build-apk.yml
+# （它只监听 main 分支推送）。
+#
+# 前置条件（仓库 main 分支根目录须包含管线代码，与 lib/ 等并列）：
+#   pipeline/pipeline.py、pipeline/daily_job.py、pipeline/requirements.txt
+
+on:
+  schedule:
+    - cron: '20 22 * * *' # UTC 22:20 = 北京时间 06:20
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout (main)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # ECDICT 词表 CSV 较大且基本不变，缓存 pipeline/data 免得每天重下；
+      # 缓存落空时 daily_job 会自动下载，功能不受影响。
+      - name: Cache ECDICT vocab
+        uses: actions/cache@v4
+        with:
+          path: pipeline/data
+          key: ecdict-v1
+
+      - name: Install pipeline dependencies
+        run: pip install -r pipeline/requirements.txt
+
+      # 去重账本 history.json 只存在于 daily-data 分支：先把它取回来，
+      # 放进产物目录，daily_job 会在它基础上追加今天选中的 URL。
+      # 分支还不存在（第一天）时跳过，daily_job 会新建空账本。
+      - name: Restore history.json from daily-data branch
+        run: |
+          mkdir -p daily-out
+          if git fetch origin daily-data 2>/dev/null; then
+            git show FETCH_HEAD:history.json > daily-out/history.json || true
+            echo "history.json restored from daily-data"
+          else
+            echo "daily-data branch not found yet; starting with empty history"
+          fi
+
+      - name: Run daily selection job
+        run: python pipeline/daily_job.py --out-dir daily-out --delay 0.6
+
+      # 发布：daily-data 分支存在 → 克隆该分支、覆盖两个文件后提交推送；
+      # 不存在 → 建 orphan 分支首提。只提交 daily.json 与 history.json
+      # 两个文件（run-log.json 只留在本次运行的日志里，不进分支）。
+      - name: Publish daily.json + history.json to daily-data branch
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          PUB="$(mktemp -d)/pub"
+          REMOTE="https://x-access-token:${TOKEN}@github.com/${REPO}.git"
+          if git ls-remote --exit-code "$REMOTE" daily-data >/dev/null 2>&1; then
+            git clone --quiet --depth 1 --branch daily-data "$REMOTE" "$PUB"
+          else
+            mkdir -p "$PUB"
+            git -C "$PUB" init --quiet
+            git -C "$PUB" checkout --quiet --orphan daily-data
+            git -C "$PUB" remote add origin "$REMOTE"
+          fi
+          cp daily-out/daily.json daily-out/history.json "$PUB"/
+          git -C "$PUB" config user.name "github-actions[bot]"
+          git -C "$PUB" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$PUB" add daily.json history.json
+          if git -C "$PUB" diff --cached --quiet; then
+            echo "daily-data unchanged; nothing to publish"
+          else
+            git -C "$PUB" commit --quiet -m "daily articles $(date -u +%F)"
+            git -C "$PUB" push --quiet origin daily-data
+            echo "published to daily-data"
+          fi
