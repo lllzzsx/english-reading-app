@@ -15,8 +15,9 @@
   def 英文释义(ECDICT definition 清洗后; 该词没有时不写此键, M6 新增),
   forms {s 复数, p 过去式, d 过去分词, i 现在分词, 3 三单, r 比较级, t 最高级},
   der [衍生词/词族词]（启发式生成, 见 build_derivatives 说明; 非权威数据）
-
-可数性: ECDICT 无此数据 -> 不生成该字段, App 端按规范不显示（不编造）。
+  cnt 可数性（M7 新增）: "C" / "U" / "C,U"，存疑的带 "?" 后缀（如 "U?"）；
+      数据来自 geminiNero 标注 + QA/抽查校验的 countability/merged.tsv，
+      ECDICT 本身无此数据；该文件缺席时不写 cnt 键，App 端不显示（不编造）。
 """
 import csv
 import json
@@ -188,6 +189,74 @@ def build_derivatives(entries):
         entries[w]["der"] = ders[:6]
 
 
+# ---------------------------------------------------------------------------
+# 可数性（M7）：ECDICT 没有这份数据，来自 geminiNero 标注、经 QA + 抽查校验的
+# 外部数据集 countability/merged.tsv（5,329 个名词）。全新构建时若该文件在，
+# 按同一套口径合并（tools/extend_dict_countability.py 对现网资产做同样的事，
+# 两边共用下面两个函数，不许各写一份）。
+#
+# cnt 编码: "C" / "U" / "C,U"；她在 note 里打了 ? 的（存疑）追加 "?" 后缀，
+# 如 "U?"——数据照存，但 App 端按规范不展示存疑结论（不拿猜测冒充事实）。
+# 复数: 她给的复数经抽查证实优于 ECDICT 的 forms['s']，不一致时以她的为准
+# （斜杠变体取第一个为主形）；词典缺 's' 形时用她的补上。
+COUNTABILITY_TSV = ROOT / "countability" / "merged.tsv"
+ENTRY_KEY_ORDER = ("w", "ph", "pos", "tr", "forms", "def", "cnt", "der")
+
+
+def load_countability(path=COUNTABILITY_TSV):
+    """读 merged.tsv -> {word: {"cnt": 编码, "plural": 主形复数或 None}}。"""
+    table = {}
+    with open(path, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            w = (row.get("word") or "").strip()
+            verdict = (row.get("countability") or "").strip()
+            if not w or verdict not in ("C", "U", "C,U"):
+                continue
+            note = row.get("note") or ""
+            cnt = verdict + ("?" if "?" in note else "")
+            plural_raw = (row.get("plural") or "").strip()
+            plural = None
+            if plural_raw and plural_raw != "—":
+                plural = plural_raw.split("/")[0].strip() or None
+            table[w] = {"cnt": cnt, "plural": plural}
+    return table
+
+
+def apply_countability(entries, table):
+    """把可数性合并进词条表（原地修改 entries）。
+
+    - 命中 TSV 的词条写 cnt 键（键序按 ENTRY_KEY_ORDER 重排）；
+    - forms['s'] 与她的复数主形不一致时改为她的（修正 + 补缺都走这条）。
+    返回 {"cnt": 写了 cnt 的词数, "uncertain": 其中存疑数,
+          "plural_changed": {word: (旧复数或 None, 新复数)}}。
+    """
+    stats = {"cnt": 0, "uncertain": 0, "plural_changed": {}}
+    for w, info in table.items():
+        entry = entries.get(w)
+        if entry is None:
+            continue
+        forms = dict(entry.get("forms") or {})
+        plural = info["plural"]
+        if plural and forms.get("s") != plural:
+            stats["plural_changed"][w] = (forms.get("s"), plural)
+            forms["s"] = plural
+        rebuilt = {}
+        for key in ENTRY_KEY_ORDER:
+            if key == "cnt":
+                rebuilt["cnt"] = info["cnt"]
+            elif key == "forms":
+                rebuilt["forms"] = forms
+            elif key in entry:
+                rebuilt[key] = entry[key]
+        for key, value in entry.items():  # 兜底：规范外的键不丢
+            rebuilt.setdefault(key, value)
+        entries[w] = rebuilt
+        stats["cnt"] += 1
+        if info["cnt"].endswith("?"):
+            stats["uncertain"] += 1
+    return stats
+
+
 BAND_OF_FILE = {"easy": "简单", "medium": "中等", "hard": "困难"}
 
 
@@ -230,6 +299,12 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     entries, lemma_index, own_lemma = build_dict()
     build_derivatives(entries)
+    # 可数性（M7）：外部校验数据集在才合并，不在就照旧不带 cnt（不编造）。
+    if COUNTABILITY_TSV.exists():
+        cstats = apply_countability(entries, load_countability())
+        print(f"countability merged: {cstats['cnt']} entries "
+              f"({cstats['uncertain']} uncertain), "
+              f"plurals fixed: {len(cstats['plural_changed'])}")
     articles = [parse_article(p) for p in sorted(ART_DIR.glob("*.md"))
                 if p.name.split("-")[0] in BAND_OF_FILE]
     articles.sort(key=lambda a: a["score"])

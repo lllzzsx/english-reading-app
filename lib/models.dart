@@ -114,8 +114,15 @@ class DictEntry {
   /// 启发式词族（非权威衍生词表，覆盖率约 10%，见 M2-report）
   final List<String> derivatives;
 
-  /// 可数性：ECDICT 无此数据，恒为 null；UI 按规范不显示这一栏（不编造）。
+  /// 可数性（M7）：来自 geminiNero 标注、经 QA 全量校验 + 抽查的数据集
+  /// （countability/merged.tsv，5,329 个名词），值为 'C' / 'U' / 'C,U'。
+  /// ECDICT 本身无此数据；不在数据集里的词为 null，UI 不显示（不编造）。
   final String? countability;
+
+  /// 可数性结论是否存疑：标注者在备注里打了 '?' 的词（624 个）结论只存
+  /// 不用——[countabilityLabel] 恒为 null，弹窗/详情页/生词本都不展示，
+  /// 绝不拿猜测冒充事实。
+  final bool countabilityUncertain;
 
   const DictEntry({
     required this.word,
@@ -126,19 +133,51 @@ class DictEntry {
     required this.forms,
     required this.derivatives,
     this.countability,
+    this.countabilityUncertain = false,
   });
 
-  factory DictEntry.fromJson(String word, Map<String, dynamic> j) => DictEntry(
-        word: word,
-        phonetic: (j['ph'] as String?) ?? '',
-        pos: ((j['pos'] as List?) ?? []).cast<String>(),
-        translation: (j['tr'] as String?) ?? '',
-        definition: (j['def'] as String?) ?? '',
-        forms: ((j['forms'] as Map?) ?? {}).map(
-          (k, v) => MapEntry(k.toString(), v.toString()),
-        ),
-        derivatives: ((j['der'] as List?) ?? []).cast<String>(),
-      );
+  /// 展示用可数性文案：无数据或存疑时为 null（调用方据此不展示这一栏）。
+  /// 可数时带上复数（如「可数名词 · 复数 apples」；复数取 forms 的 's' 形，
+  /// 已按校验数据集修正/补全）。
+  String? get countabilityLabel {
+    final c = countability;
+    if (c == null || countabilityUncertain) return null;
+    final plural = forms['s'];
+    final pluralPart = (c != 'U' && plural != null && plural.isNotEmpty)
+        ? ' · 复数 $plural'
+        : '';
+    switch (c) {
+      case 'C':
+        return '可数名词$pluralPart';
+      case 'C,U':
+        return '可数·不可数$pluralPart';
+      case 'U':
+        return '不可数名词';
+      default:
+        return null;
+    }
+  }
+
+  factory DictEntry.fromJson(String word, Map<String, dynamic> j) {
+    // cnt 编码（M7）：'C' / 'U' / 'C,U'，存疑的带 '?' 后缀（如 'U?'）；
+    // 老数据无 cnt 键时 countability 为 null，与 M6 以前行为一致。
+    final cntRaw = (j['cnt'] as String?) ?? '';
+    final uncertain = cntRaw.endsWith('?');
+    final cnt = uncertain ? cntRaw.substring(0, cntRaw.length - 1) : cntRaw;
+    return DictEntry(
+      word: word,
+      phonetic: (j['ph'] as String?) ?? '',
+      pos: ((j['pos'] as List?) ?? []).cast<String>(),
+      translation: (j['tr'] as String?) ?? '',
+      definition: (j['def'] as String?) ?? '',
+      forms: ((j['forms'] as Map?) ?? {}).map(
+        (k, v) => MapEntry(k.toString(), v.toString()),
+      ),
+      derivatives: ((j['der'] as List?) ?? []).cast<String>(),
+      countability: cnt.isEmpty ? null : cnt,
+      countabilityUncertain: uncertain,
+    );
+  }
 }
 
 /// 一次查词的结果：所点词 + 还原出的原形 + 原形词条（可能未收录）。

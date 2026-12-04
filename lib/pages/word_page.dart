@@ -12,7 +12,9 @@ import '../tts.dart';
 ///
 /// 内容分两块，来源分开标注：
 /// - 词典自带：音标、词性、释义、词形、衍生词（ECDICT 离线数据）；
-/// - AI 补全：可数性/衍生词/例句/词根词缀——词典没有的栏，按需向
+///   可数性（M7）来自 geminiNero 标注、经 QA + 抽查校验的数据集，
+///   仅名词有，标注存疑的词不展示；
+/// - AI 补全：衍生词/例句/词根词缀等词典没有的栏，按需向
 ///   双引擎请求、缓存复用，整块挂「AI 生成」标，不冒充词典数据。
 /// 发音走有道词典发音（美音/英音两个按钮，原生 MediaPlayer 播），
 /// 与文章朗读的系统 TTS 是两条路。正文字体跟随设置页的阅读字体。
@@ -187,6 +189,27 @@ class _WordDetailPageState extends State<WordDetailPage> {
                 ),
                 const SizedBox(height: 8),
               ],
+              // 可数性（M7）：geminiNero 校验数据集，仅名词有；标注存疑的
+              // 结论 countabilityLabel 为 null，这一行不出现（不编造）。
+              if (entry.countabilityLabel != null) ...[
+                Row(
+                  children: [
+                    Text(
+                      '可数性',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(entry.countabilityLabel!,
+                          style: theme.textTheme.bodyLarge),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+              ],
               Text(entry.translation, style: bodyStyle),
               if (entry.definition.isNotEmpty) ...[
                 const SizedBox(height: 20),
@@ -344,7 +367,7 @@ class _WordDetailPageState extends State<WordDetailPage> {
           )
         else ...[
           Text(
-            '词典里没有的可数性、例句、词根词缀，让 AI 补一份（补完缓存，同词不重复花钱）。',
+            '词典里没有的例句、词根词缀和更细的用法说明，让 AI 补一份（补完缓存，同词不重复花钱）。',
             style: theme.textTheme.bodySmall
                 ?.copyWith(color: theme.colorScheme.outline, height: 1.5),
           ),

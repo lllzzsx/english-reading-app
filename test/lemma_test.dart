@@ -75,6 +75,7 @@ void main() {
       'assets/dict_27.json',
       'assets/dict_28.json',
       'assets/dict_29.json',
+      'assets/dict_30.json',
     ]);
     data.dict = dictJson.map((k, v) =>
         MapEntry(k, DictEntry.fromJson(k, v as Map<String, dynamic>)));

@@ -1,7 +1,7 @@
 name: english_reading_app
 description: 考研英语一阅读 App（自用）— 每日 3 篇分级文章、点词查词、段落翻译、双收藏。
 publish_to: "none"
-version: 0.6.0+11
+version: 0.7.0+12
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
@@ -62,6 +62,7 @@ flutter:
     - assets/dict_27.json
     - assets/dict_28.json
     - assets/dict_29.json
+    - assets/dict_30.json
     - assets/lemma_index_a.json
     - assets/lemma_index_b.json
     - assets/lemma_index_c.json

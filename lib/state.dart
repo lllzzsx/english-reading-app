@@ -319,7 +319,9 @@ class AppState extends ChangeNotifier {
         phonetic: entry?.phonetic,
         pos: entry?.pos ?? const [],
         gloss: entry?.translation,
-        countability: entry?.countability,
+        // 可数性快照的是展示文案（M7）：无确切数据或标注存疑时为 null，
+        // 生词本与导出都不会把存疑结论当事实展示（不编造）。
+        countability: entry?.countabilityLabel,
         forms: entry?.forms ?? const {},
         derivatives: entry?.derivatives ?? const [],
         articleId: origin?.articleId,

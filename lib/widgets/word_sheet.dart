@@ -12,7 +12,8 @@ import '../store.dart';
 /// - 「原形」是弹窗内单独一栏，**可点击**：点击后直接叠出原形词自己的
 ///   词条弹窗（字段与普通点词弹窗完全一致），不跳页面；
 /// - 衍生词同样可点击，叠出该词的弹窗；
-/// - 可数性一栏仅在词条有数据时出现（M2 的 ECDICT 数据无此字段，恒不显示，不编造）。
+/// - 可数性一栏仅在词条有确切数据时出现（M7 起数据来自 geminiNero 校验
+///   数据集；标注存疑的词不展示这一栏，不编造）。
 /// - origin：阅读页传入的出处，收藏单词时一并记下（生词本里能跳回原文）。
 Future<void> showWordSheet(
   BuildContext context, {
@@ -210,10 +211,11 @@ class _WordSheet extends StatelessWidget {
                                 style: theme.textTheme.bodyLarge
                                     ?.copyWith(height: 1.45)),
                           )),
-                  // 可数性：有数据才显示（M2 数据恒为空，此栏不出现）
-                  if (entry.countability != null) ...[
+                  // 可数性（M7）：有确切数据才显示；标注存疑的结论
+                  // countabilityLabel 为 null，此栏不出现（不拿猜测冒充事实）
+                  if (entry.countabilityLabel != null) ...[
                     const SizedBox(height: 8),
-                    _kvRow(context, '可数性', entry.countability!),
+                    _kvRow(context, '可数性', entry.countabilityLabel!),
                   ],
                   // 词形变化
                   if (entry.forms.isNotEmpty) ...[
