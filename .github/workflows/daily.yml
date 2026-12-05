@@ -98,3 +98,4 @@ jobs:
             git -C "$PUB" commit --quiet -m "daily articles $(date -u +%F)"
             git -C "$PUB" push --quiet origin daily-data
             echo "published to daily-data"
+          fi
