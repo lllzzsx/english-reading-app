@@ -1,16 +1,19 @@
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import '../cover_cache.dart';
 import '../models.dart';
 import '../state.dart';
 
-/// 封面图组件族：下载内存缓存 + 占位图 + 文章封面槽位。
+export '../cover_cache.dart';
+
+/// 封面图组件族：磁盘缓存取图 + 占位图 + 文章封面槽位。
 ///
 /// 策略（规范第二节 6 与 M3c 要求）：
-/// - 同一张图全 App 只下载一次：静态 Map 按 URL 缓存下载 Future，
-///   列表滑动、页面切换都不重复下载、不闪。
+/// - 同一张图全 App 只下载一次，字节经 [CoverCache] 三级取用
+///   （内存 Future → 磁盘文件 → 网络），列表滑动、页面切换不重复
+///   下载、不闪；杀 App 重开命中磁盘，不再全量重拉（M12）。
 /// - 固定尺寸由调用方给（SizedBox/AspectRatio 包裹），图片 BoxFit.cover
 ///   裁剪，加载中和失败都顶占位，不撑动布局、不弹错误。
 /// - 占位 = 来源色块 + 刊物首字母 + 刊物名，颜色由刊物名哈希稳定决定，
@@ -18,9 +21,10 @@ import '../state.dart';
 /// - M5 阶段 C：单次下载尝试 8 秒超时，一次加载内部自动重试
 ///   （间隔递增）；每次加载的最终成败经 [CoverImageLoader.onResult]
 ///   上报，由 AppState 累计持久化，设置页「关于」可见——封面长期占位
-///   时先看这个计数，再决定要不要上自托管/代理。
+///   时先看这个计数，再决定要不要上自托管/代理。M12 起磁盘命中
+///   同样算一轮成功（口径不变：拿到字节 = 成功）。
 /// - M8：加载轮次提到 4 次尝试；失败占位可点重试、重新进页面也会
-///   再拉一轮；同一 URL 的成败每个会话只上报一次（见 _loadCover），
+///   再拉一轮；同一 URL 的成败每个会话只上报一次（见 _coverFutureFor），
 ///   免得一个长期打不通的图源把累计失败数冲成噪声。
 
 const _palette = <Color>[
@@ -84,28 +88,6 @@ class CoverPlaceholder extends StatelessWidget {
   }
 }
 
-/// 带重试地执行 [attempt]：抛错或返回 null 都算一次失败并重试，
-/// 最多 [maxAttempts] 次，间隔按次数递增（baseDelay × 第几次）。
-/// attempt/delay 均可注入，纯逻辑可单测（M5 阶段 C）。
-Future<T?> fetchCoverWithRetry<T>(
-  Future<T?> Function() attempt, {
-  int maxAttempts = 3,
-  Duration baseDelay = const Duration(milliseconds: 600),
-  Future<void> Function(Duration)? delay,
-}) async {
-  final wait = delay ?? Future<void>.delayed;
-  for (var i = 0; i < maxAttempts; i++) {
-    try {
-      final result = await attempt();
-      if (result != null) return result;
-    } catch (_) {
-      // 单次失败不外抛，交给重试；次数用尽后整体返回 null。
-    }
-    if (i < maxAttempts - 1) await wait(baseDelay * (i + 1));
-  }
-  return null;
-}
-
 /// 纯函数：把数据里的封面 URL 收拾成能直接请求的形式——
 /// 去首尾空白；协议相对地址（//host/…）补成 https://。
 /// 其余原样返回（http: 是否放行由系统网络策略决定，这里不擅自改写）。
@@ -124,7 +106,9 @@ class CoverImageLoader {
   static void Function(bool ok)? onResult;
 }
 
-final _bytesCache = <String, Future<Uint8List>>{};
+/// 全局封面磁盘缓存（M12）。测试可整体替换为注入了假下载器 /
+/// 临时目录的实例。
+CoverCache coverCache = CoverCache();
 
 /// 本会话已上报过成败的 URL（M8）：同一 URL 无论重试多少轮、被多少个
 /// 组件展示，成败只计一次。否则一个长期打不通的图源（如设备网络
@@ -132,50 +116,19 @@ final _bytesCache = <String, Future<Uint8List>>{};
 /// 设置页想看整体健康度时反而看不出来。
 final _outcomeReported = <String>{};
 
-/// 取某 URL 的加载 Future（全局缓存：同图只下一份；失败的条目由
-/// [_loadCover] 自己摘除，下次取用会重新拉一轮）。
+/// 取某 URL 的加载 Future：经 [coverCache] 三级取用（内存/磁盘/网络），
+/// 同图全 App 共享一个 Future；失败不留缓存，下次取用重新拉一轮。
+/// 成败在本会话按 URL 去重上报一次（来源是内存、磁盘还是网络不影响
+/// 口径：拿到字节 = 成功）。
 Future<Uint8List> _coverFutureFor(String rawUrl) {
   final url = normalizeCoverUrl(rawUrl);
-  return _bytesCache.putIfAbsent(url, () => _loadCover(url));
-}
-
-/// 一轮封面加载：内部重试 4 次（间隔递增），最终成败按 URL 去重上报。
-Future<Uint8List> _loadCover(String url) async {
-  final bytes =
-      await fetchCoverWithRetry(() => _download(url), maxAttempts: 4);
-  if (bytes == null) {
-    // 失败不留在缓存里：下次展示（重新进页面 / 点占位）还有机会重试。
-    _bytesCache.remove(url);
+  final future = coverCache.bytesFor(url);
+  future.then((_) {
+    if (_outcomeReported.add(url)) CoverImageLoader.onResult?.call(true);
+  }, onError: (_) {
     if (_outcomeReported.add(url)) CoverImageLoader.onResult?.call(false);
-    throw HttpException('封面图加载失败（已重试）', uri: Uri.parse(url));
-  }
-  if (_outcomeReported.add(url)) CoverImageLoader.onResult?.call(true);
-  return bytes;
-}
-
-Future<Uint8List> _download(String url) async {
-  final client = HttpClient();
-  client.connectionTimeout = const Duration(seconds: 8);
-  try {
-    final req = await client
-        .getUrl(Uri.parse(url))
-        .timeout(const Duration(seconds: 8));
-    req.headers.set(HttpHeaders.userAgentHeader,
-        'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36');
-    final resp = await req.close().timeout(const Duration(seconds: 8));
-    if (resp.statusCode != 200) {
-      throw HttpException('封面图 HTTP ${resp.statusCode}', uri: Uri.parse(url));
-    }
-    final builder = BytesBuilder(copy: false);
-    await for (final chunk in resp.timeout(const Duration(seconds: 8))) {
-      builder.add(chunk);
-    }
-    final bytes = builder.takeBytes();
-    if (bytes.isEmpty) throw const HttpException('封面图为空');
-    return bytes;
-  } finally {
-    client.close();
-  }
+  });
+  return future;
 }
 
 /// 按 URL 显示封面图（带全局下载缓存）。加载中显示占位；
