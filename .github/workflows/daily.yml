@@ -12,7 +12,11 @@ name: Daily Articles
 
 on:
   schedule:
+    # 三档冗余：GitHub 定时偶尔会无声漏跑一档，后面两档有同日守卫，
+    # 今天已发布过就自动跳过，不会把先跑出的三篇换掉。
     - cron: '20 22 * * *' # UTC 22:20 = 北京时间 06:20
+    - cron: '40 23 * * *' # UTC 23:40 = 北京时间 07:40（补跑）
+    - cron: '0 1 * * *'   # UTC 01:00 = 北京时间 09:00（再补跑）
   workflow_dispatch:
 
 permissions:
@@ -52,13 +56,14 @@ jobs:
           mkdir -p daily-out
           if git fetch origin daily-data 2>/dev/null; then
             git show FETCH_HEAD:history.json > daily-out/history.json || true
+            git show FETCH_HEAD:daily.json > daily-out/current-daily.json || true
             echo "history.json restored from daily-data"
           else
             echo "daily-data branch not found yet; starting with empty history"
           fi
 
       - name: Run daily selection job
-        run: python pipeline/daily_job.py --out-dir daily-out --delay 0.6
+        run: python pipeline/daily_job.py --out-dir daily-out --delay 0.6 --current daily-out/current-daily.json
 
       # 发布：daily-data 分支存在 → 克隆该分支、覆盖两个文件后提交推送；
       # 不存在 → 建 orphan 分支首提。只提交 daily.json 与 history.json
@@ -79,6 +84,10 @@ jobs:
             git -C "$PUB" checkout --quiet --orphan daily-data
             git -C "$PUB" remote add origin "$REMOTE"
           fi
+          if [ ! -f daily-out/daily.json ]; then
+            echo "no daily.json produced (already published today); skip publish"
+            exit 0
+          fi
           cp daily-out/daily.json daily-out/history.json "$PUB"/
           git -C "$PUB" config user.name "github-actions[bot]"
           git -C "$PUB" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -89,4 +98,3 @@ jobs:
             git -C "$PUB" commit --quiet -m "daily articles $(date -u +%F)"
             git -C "$PUB" push --quiet origin daily-data
             echo "published to daily-data"
-          fi
