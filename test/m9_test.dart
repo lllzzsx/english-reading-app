@@ -14,8 +14,8 @@ void main() {
 
     setUpAll(() {
       final merged = <String, dynamic>{};
-      for (var i = 0; i < 59; i++) {
-        final name = 'assets/dict_${i.toString().padLeft(2, '0')}.json';
+      for (var i = 0; i < 137; i++) {
+        final name = 'assets/dict_${i.toString().padLeft(3, '0')}.json';
         merged.addAll(
             jsonDecode(File(name).readAsStringSync()) as Map<String, dynamic>);
       }
@@ -24,7 +24,7 @@ void main() {
     });
 
     test('词条总数与 ex/root 覆盖数与验收结论一致', () {
-      expect(dict.length, 7415);
+      expect(dict.length, 34819); // M11 合并两层后的全表（ky 7415 + ext/prop）
       final withEx = dict.values.where((e) => e.examples.isNotEmpty).length;
       final withRoot = dict.values.where((e) => e.rootAffix.isNotEmpty).length;
       expect(withEx, 7415);

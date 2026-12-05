@@ -141,6 +141,17 @@ class DictEntry {
   /// 说明字符串；空 = 数据未覆盖，详情页不显示这一栏。
   final String rootAffix;
 
+  /// 分层（M11，资产键 tier）：'ky' 考研词（弹词框/详情页显示「考研」
+  /// 小徽标）/ 'ext' 非考研常用词（不显示任何标签）/ 'prop' 专有名词
+  /// （键为原始大小写，另带 [kind]）。老资产无 tier 键时按 'ky' 读——
+  /// 合并前的 7,415 条本来就全是考研词。
+  final String tier;
+
+  /// 专名粗分类（M11，资产键 kind，仅 prop 条目）：人名 / 地名 / 专名，
+  /// 数据侧只凭 ECDICT 译文文本粗分（个别手补条目按常识编辑标注），
+  /// 只作展示小字，不影响查词；非 prop 条目为 null。
+  final String? kind;
+
   const DictEntry({
     required this.word,
     required this.phonetic,
@@ -153,7 +164,12 @@ class DictEntry {
     this.countabilityUncertain = false,
     this.examples = const [],
     this.rootAffix = '',
+    this.tier = 'ky',
+    this.kind,
   });
+
+  bool get isKy => tier == 'ky';
+  bool get isProp => tier == 'prop';
 
   /// 展示用可数性文案：无数据或存疑时为 null（调用方据此不展示这一栏）。
   /// 可数时带上复数（如「可数名词 · 复数 apples」；复数取 forms 的 's' 形，
@@ -197,6 +213,10 @@ class DictEntry {
       countabilityUncertain: uncertain,
       examples: _parseExamples(j['ex']),
       rootAffix: (j['root'] as String?)?.trim() ?? '',
+      tier: (j['tier'] as String?) ?? 'ky',
+      kind: (j['kind'] as String?)?.trim().isNotEmpty == true
+          ? (j['kind'] as String).trim()
+          : null,
     );
   }
 

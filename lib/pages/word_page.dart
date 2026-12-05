@@ -8,6 +8,7 @@ import '../services.dart';
 import '../state.dart';
 import '../translation.dart';
 import '../tts.dart';
+import '../widgets/tier_badge.dart';
 
 /// 查词详情页（M5 阶段 D）：搜索/形近词/衍生词点进来都落到这一页。
 ///
@@ -140,12 +141,28 @@ class _WordDetailPageState extends State<WordDetailPage> {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
             children: [
-              Text(
-                entry.word,
-                style: bodyStyle.copyWith(
-                  fontSize: appearance.fontSize + 12,
-                  fontWeight: FontWeight.w700,
-                ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Flexible(
+                    child: Text(
+                      entry.word,
+                      style: bodyStyle.copyWith(
+                        fontSize: appearance.fontSize + 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  // 分层标注（M11）：与弹词框同一套徽标。
+                  if (entry.isKy) ...[
+                    const SizedBox(width: 10),
+                    const TierBadge(),
+                  ],
+                  if (entry.isProp && entry.kind != null) ...[
+                    const SizedBox(width: 10),
+                    PropKindLabel(kind: entry.kind!),
+                  ],
+                ],
               ),
               if (entry.phonetic.isNotEmpty) ...[
                 const SizedBox(height: 4),

@@ -6,8 +6,37 @@ import 'models.dart';
 /// 「第几个词」一律指**单词序号**（只数单词 token，从 0 起），标点空白不计数。
 /// 选句范围、收藏记录里的起止位置、跳回高亮都用这个口径，全 App 一致。
 
-final _tokenRe = RegExp(r"[A-Za-z]+(?:['’\-][A-Za-z]+)*|[^A-Za-z]+");
-final _wordRe = RegExp(r"^[A-Za-z]");
+/// 单词字符集（M13 扩）：ASCII 字母 + 拉丁重音字母（Latin-1 补充
+/// U+00C0–U+00FF 去掉乘号/除号、Latin Extended-A U+0100–U+017F，
+/// 即 é è ü ñ ç 等）+ 组合附加符（U+0300–U+036F，兼容 é 的分解
+/// 写法 e + ́）。Pokémon 这类词整体成词，不再被 é 从中间切断；
+/// 缩约 's、连字符、数字的处理与旧版一致（数字仍是分隔 token，
+/// 数字可点是 M14 的事）。
+const wordLettersClass =
+    'A-Za-z\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u00FF\\u0100-\\u017F'
+    '\\u0300-\\u036F';
+final _tokenRe = RegExp(
+    "[$wordLettersClass]+(?:['’-][$wordLettersClass]+)*"
+    // 数字 token（M14）：千分位 → 序数 → 普通整数/小数/百分数，
+    // 次序不能换（普通形会先咬掉序数的前半截）。畸形写法（如
+    // 12,34）兜底：整数部分仍成 token，逗号后进分隔段。
+    r"|\d{1,3}(?:,\d{3})+(?:\.\d+)?%?"
+    r"|\d+(?:[sS][tT]|[nN][dD]|[rR][dD]|[tT][hH])"
+    r"|\d+(?:\.\d+)?%?"
+    // 分隔段排除数字：否则空格起头会把后面的数字整段吞成
+    // 「不可点」区域（M14 首跑实测 ' 1,000 ' 成了一个 token）。
+    "|[^$wordLettersClass\\d]+");
+final _wordRe = RegExp('^[$wordLettersClass]');
+
+/// 数字 token 的完整形态（与分词正则的数字分支同口径）：整数、
+/// 千分位逗号、小数、百分数、序数后缀。
+final _numberTokenRe = RegExp(
+    r'^(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?%?|\d+(?:\.\d+)?%?|\d+(?:st|nd|rd|th))$',
+    caseSensitive: false);
+
+/// 是否数字 token（M14）：数字与字母词一样可点、可选（见
+/// wordOrdinalsOf），点中走数字卡而非词典。
+bool isNumberToken(String tok) => _numberTokenRe.hasMatch(tok);
 
 /// 把段落切成 token 列表（与阅读页渲染用的切法完全一致）。
 List<String> tokenizeParagraph(String text) =>
@@ -17,11 +46,15 @@ List<String> tokenizeParagraph(String text) =>
 bool isWordToken(String tok) => _wordRe.hasMatch(tok);
 
 /// 每个 token 对应的单词序号；非单词 token 为 -1。
+/// 数字 token（M14）与字母词同等计序号——点词、选句、朗读索引
+/// 共用这一个序号空间，数字因此也可点可选。注意：含数字的段落
+/// 序号口径自 M14 起变化，此前存的句子收藏范围在含数字段落里
+/// 可能偏移（无数字段落不受影响）。
 List<int> wordOrdinalsOf(List<String> tokens) {
   final out = <int>[];
   var w = 0;
   for (final t in tokens) {
-    if (isWordToken(t)) {
+    if (isWordToken(t) || isNumberToken(t)) {
       out.add(w++);
     } else {
       out.add(-1);

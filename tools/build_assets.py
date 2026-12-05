@@ -18,6 +18,9 @@
   cnt 可数性（M7 新增）: "C" / "U" / "C,U"，存疑的带 "?" 后缀（如 "U?"）；
       数据来自 geminiNero 标注 + QA/抽查校验的 countability/merged.tsv，
       ECDICT 本身无此数据；该文件缺席时不写 cnt 键，App 端不显示（不编造）。
+  tier 分层（M11 新增）: "ky" 考研词（本文件产出的全部条目）/ "ext"
+      非考研常用词 / "prop" 专有名词（键为原始大小写，另带 kind 粗分类）；
+      ext/prop/手补来自 worddata/supplement/ 数据包，见 apply_tier_layers。
 """
 import csv
 import json
@@ -331,6 +334,65 @@ def apply_examples(entries, table):
     return stats
 
 
+# ---------------------------------------------------------------------------
+# 两层词典（M11）：现有 7,415 条是考研词（tier="ky"，App 显示「考研」标签）；
+# 文章里点到 informal / doodle 这类无考研标签的常用词、生词本要按层分类，
+# 都要求词典补两层（数据包与漏斗口径见 worddata/supplement/
+# supplement-report.md 与 tools/build_supplement.py）：
+#   - ext（非考研常用词）：tools/build_supplement.py 从 ECDICT 全库按
+#     词频门槛（M11 扩围后 bnc/frq 任一 1..30,000）筛出，字段与本文件同口径；
+#   - prop（专有名词）：同脚本的大写行漏斗（collins/oxford/排名 1..30,000），
+#     键保留原始大小写，另带 kind 粗分类（人名/地名/专名，只凭译文文本）；
+#   - prop 手补清单：tools/build_proper_hand.py 产出的编辑添加
+#     （Google / Internet / Newton / Pacific / Pokemon，数据仍取 ECDICT 原行）。
+# 全新构建时三份数据包在才合并（不在就照旧只有 ky 层，不编造）；
+# tools/extend_dict_tiers.py 对现网资产做同样的合并，两边共用下面两个函数。
+SUPPLEMENT_JSON = ROOT / "worddata" / "supplement" / "supplement.json"
+PROPER_JSON = ROOT / "worddata" / "supplement" / "proper.json"
+PROPER_HAND_JSON = ROOT / "worddata" / "supplement" / "proper-hand.json"
+
+
+def load_tier_layers():
+    """读三份数据包 -> (ext, prop, hand) 三个 {key: entry}（文件缺席为空）。"""
+    layers = []
+    for path in (SUPPLEMENT_JSON, PROPER_JSON, PROPER_HAND_JSON):
+        if path.exists():
+            layers.append(json.loads(path.read_text(encoding="utf-8")))
+        else:
+            layers.append({})
+    return layers[0], layers[1], layers[2]
+
+
+def apply_tier_layers(entries, lemma_index, ext, prop, hand):
+    """把两层新词并入词条表（原地修改 entries / lemma_index）。
+
+    - 现有条目一律补 tier="ky"（已有 tier 的视为已合并过，调用方应避免
+      重复合并；本函数对已有 tier 的条目不覆盖）；
+    - ext / prop / hand 依次并入：与现有键或彼此键冲突即抛错（数据包
+      生成口径保证 ext 与现有词无交集、prop/hand 键为大写开头与小写键
+      不冲突，冲突说明数据包出问题，必须停下来查）；
+    - 新条目的 forms 展开进 lemma_index（setdefault，已有映射优先——
+      与 build_dict 第二遍同一口径），否则点文中的变形词还原不到新原形。
+    返回 {"ky":…, "ext":…, "prop":…, "hand":…, "index_added":…}。
+    """
+    stats = {"ky": 0, "ext": 0, "prop": 0, "hand": 0, "index_added": 0}
+    for entry in entries.values():
+        if "tier" not in entry:
+            entry["tier"] = "ky"
+            stats["ky"] += 1
+    for name, layer in (("ext", ext), ("prop", prop), ("hand", hand)):
+        for key, entry in layer.items():
+            if key in entries:
+                raise ValueError(f"{name} 层键与现有词典冲突：{key}")
+            entries[key] = entry
+            stats[name] += 1
+            for form in (entry.get("forms") or {}).values():
+                if form != key and form not in lemma_index:
+                    lemma_index[form] = key
+                    stats["index_added"] += 1
+    return stats
+
+
 BAND_OF_FILE = {"easy": "简单", "medium": "中等", "hard": "困难"}
 
 
@@ -384,6 +446,11 @@ def main():
         estats = apply_examples(entries, load_examples())
         print(f"examples merged: {estats['ex']} entries with ex, "
               f"{estats['root']} with root")
+    # 两层词典（M11）：数据包在才合并 ext/prop/手补，并给现有条目打 ky。
+    ext, prop, hand = load_tier_layers()
+    if ext or prop or hand:
+        tstats = apply_tier_layers(entries, lemma_index, ext, prop, hand)
+        print(f"tier layers merged: {tstats}")
     articles = [parse_article(p) for p in sorted(ART_DIR.glob("*.md"))
                 if p.name.split("-")[0] in BAND_OF_FILE]
     articles.sort(key=lambda a: a["score"])

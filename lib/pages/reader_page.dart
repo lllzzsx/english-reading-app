@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 
 import '../appearance.dart';
+import '../fav_highlight.dart';
 import '../feed.dart';
 import '../models.dart';
 import '../progress.dart';
@@ -16,6 +17,7 @@ import '../store.dart';
 import '../translation.dart';
 import '../widgets/analysis_sheet.dart';
 import '../widgets/cover_image.dart';
+import '../widgets/number_sheet.dart';
 import '../widgets/word_sheet.dart';
 import 'listen_page.dart';
 
@@ -242,21 +244,25 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
       _selPara = para;
       _selWord = wordOrdinal;
     });
+    // 数字 token（M14）不走词典，弹数字卡；其余照旧弹词框。
     // 弹窗关掉（下滑/点遮罩/返回都算）后清掉这个词的高亮（M5 反馈 3）；
     // 叠出的原形/衍生词弹窗关一层不触发——最外层这张的 Future 还没完，
     // 全部关完才清。选句高亮走另一套状态，不受影响。
-    showWordSheet(
-      context,
-      result: widget.dictService.lookup(word),
-      dictService: widget.dictService,
-      state: widget.state,
-      origin: WordOrigin(
-        articleId: widget.article.id,
-        articleTitle: widget.article.title,
-        // 标题里点的词没有段号（para=null），生词本出处只显示文章名。
-        para: para == kTitlePara ? null : para,
-      ),
-    ).whenComplete(() {
+    final Future<void> sheet = isNumberToken(word)
+        ? showNumberCardSheet(context, word)
+        : showWordSheet(
+            context,
+            result: widget.dictService.lookup(word),
+            dictService: widget.dictService,
+            state: widget.state,
+            origin: WordOrigin(
+              articleId: widget.article.id,
+              articleTitle: widget.article.title,
+              // 标题里点的词没有段号（para=null），生词本出处只显示文章名。
+              para: para == kTitlePara ? null : para,
+            ),
+          );
+    sheet.whenComplete(() {
       if (mounted) {
         setState(() {
           _selPara = -1;
@@ -590,6 +596,13 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                           theme.colorScheme.primary.withOpacity(0.22),
                       highlightFg: theme.colorScheme.primary,
                       pickBg: theme.colorScheme.tertiary.withOpacity(0.38),
+                      favOrdinals: favWordOrdinals(
+                        article.title,
+                        widget.state.favWords,
+                        widget.dictService.resolveLemma,
+                        enabled: widget.state.highlightFavs,
+                      ),
+                      favColor: theme.colorScheme.primary,
                       onTap: (wordOrdinal, word) =>
                           _onWordTap(kTitlePara, wordOrdinal, word),
                       onLongPressWord: (wordOrdinal) =>
@@ -676,6 +689,13 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                               theme.colorScheme.primary.withOpacity(0.22),
                           highlightFg: theme.colorScheme.primary,
                           pickBg: theme.colorScheme.tertiary.withOpacity(0.38),
+                          favOrdinals: favWordOrdinals(
+                            article.paragraphs[i],
+                            widget.state.favWords,
+                            widget.dictService.resolveLemma,
+                            enabled: widget.state.highlightFavs,
+                          ),
+                          favColor: theme.colorScheme.primary,
                           onTap: (wordOrdinal, word) =>
                               _onWordTap(i, wordOrdinal, word),
                           onLongPressWord: (wordOrdinal) =>
@@ -1025,6 +1045,11 @@ class _TappableParagraph extends StatefulWidget {
   final Color highlightBg;
   final Color highlightFg;
   final Color pickBg;
+
+  /// 收藏标注（M13）：本段应加虚线下划线的词序号集合（父级用
+  /// fav_highlight.favWordOrdinals 算好）与下划线颜色（主题主色）。
+  final Set<int> favOrdinals;
+  final Color? favColor;
   final void Function(int wordOrdinal, String word) onTap;
   final void Function(int wordOrdinal) onLongPressWord;
   final void Function(int wordOrdinal) onDragWord;
@@ -1042,6 +1067,8 @@ class _TappableParagraph extends StatefulWidget {
     required this.highlightBg,
     required this.highlightFg,
     required this.pickBg,
+    this.favOrdinals = const {},
+    this.favColor,
     required this.onTap,
     required this.onLongPressWord,
     required this.onDragWord,
@@ -1108,18 +1135,32 @@ class _TappableParagraphState extends State<_TappableParagraph> {
       final tapped = ord == widget.selectedWord;
       final inPick = widget.pickRange?.contains(ord) ?? false;
       final inJump = widget.jumpRange?.contains(ord) ?? false;
+      final isFav = widget.favOrdinals.contains(ord);
+      final mark = resolveWordMark(
+          tapped: tapped, inPickOrJump: inPick || inJump, isFav: isFav);
       final rec = TapGestureRecognizer()..onTap = () => widget.onTap(ord, tok);
       _recognizers.add(rec);
       var style = widget.baseStyle;
-      if (inPick || inJump) {
+      if (mark == WordMark.pick) {
         // 选句/跳回高亮：琥珀色底，不改字色字重，与点词高亮一眼可分。
         style = style.copyWith(backgroundColor: widget.pickBg);
       }
-      if (tapped) {
+      if (mark == WordMark.tapped) {
         style = style.copyWith(
           backgroundColor: widget.highlightBg,
           color: widget.highlightFg,
           fontWeight: FontWeight.w700,
+        );
+      }
+      // 收藏标注是「线」样式（主色虚线下划线），与面样式正交：
+      // 收藏词未被点按时常驻——正文基样式上是细虚线，选句琥珀底色
+      // 上与底色叠加共存；点按高亮已足够醒目，不再叠线。
+      if (isFav && mark != WordMark.tapped && widget.favColor != null) {
+        style = style.copyWith(
+          decoration: TextDecoration.underline,
+          decorationStyle: TextDecorationStyle.dotted,
+          decorationColor: widget.favColor,
+          decorationThickness: 1.4,
         );
       }
       spans.add(TextSpan(text: tok, recognizer: rec, style: style));

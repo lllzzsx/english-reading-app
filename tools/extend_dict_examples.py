@@ -110,7 +110,7 @@ def main() -> int:
     clear_old_numbered_shards("dict")
     paths = []
     for index, shard in enumerate(shards):
-        path = Path(__file__).resolve().parent.parent / "assets" / f"dict_{index:02d}.json"
+        path = Path(__file__).resolve().parent.parent / "assets" / f"dict_{index:03d}.json"
         path.write_bytes(dump_bytes(shard))
         paths.append(path)
 

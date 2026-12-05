@@ -6,6 +6,7 @@ import '../dict_search.dart';
 import '../export.dart';
 import '../feed.dart';
 import '../models.dart';
+import '../number_words.dart';
 import '../progress.dart';
 import '../sentence.dart';
 import '../services.dart';
@@ -15,6 +16,8 @@ import '../translation.dart';
 import '../tts.dart';
 import '../widgets/analysis_sheet.dart';
 import '../widgets/cover_image.dart';
+import '../widgets/number_sheet.dart';
+import '../widgets/tier_badge.dart';
 import '../widgets/word_sheet.dart';
 import 'reader_page.dart';
 import 'review_page.dart';
@@ -245,9 +248,24 @@ class _DictSearchBarState extends State<_DictSearchBar> {
     );
   }
 
+  /// 数字卡入口（M14）：查询是纯数字或英文数字词时置顶一条，
+  /// 点开整页数字卡。与词典结果并存（数字词如 twenty 本身也在
+  /// 词典里，数字卡只是更直接的答案，排在最前面）。
+  NumberCardData? get _numCard => numberCardForQuery(_query);
+
+  void _openNumberCard(NumberCardData data) {
+    _focusNode.unfocus();
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => NumberCardPage(data: data)),
+    );
+  }
+
   void _submit() {
     final results = _results;
-    if (results.isNotEmpty) {
+    final numCard = _numCard;
+    if (numCard != null) {
+      _openNumberCard(numCard);
+    } else if (results.isNotEmpty) {
       _openEntry(results.first);
     } else if (_query.trim().isNotEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -303,6 +321,7 @@ class _DictSearchBarState extends State<_DictSearchBar> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final results = _results;
+    final numCard = _numCard;
     // 下拉只在「聚焦中且有输入」时出现：返回今日页焦点已清，
     // 就算搜索文本还在，下拉也不会自己展开（M10）。
     final showDropdown = _focused && _query.trim().isNotEmpty;
@@ -377,7 +396,7 @@ class _DictSearchBarState extends State<_DictSearchBar> {
               borderRadius: BorderRadius.circular(18),
             ),
             clipBehavior: Clip.antiAlias,
-            child: results.isEmpty
+            child: results.isEmpty && numCard == null
                 ? ListTile(
                     leading: const Icon(Icons.search_off_outlined),
                     title: Text('「${_query.trim()}」未收录'),
@@ -388,6 +407,30 @@ class _DictSearchBarState extends State<_DictSearchBar> {
                 : Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      if (numCard != null) ...[
+                        ListTile(
+                          leading: Icon(Icons.calculate_outlined,
+                              color: theme.colorScheme.primary),
+                          title: Text(numCard.token,
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                  fontWeight: FontWeight.w700)),
+                          subtitle: Text('${numCard.reading} · 数字卡',
+                              maxLines: 1, overflow: TextOverflow.ellipsis),
+                          trailing: Icon(Icons.chevron_right,
+                              size: 18, color: theme.colorScheme.outline),
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 6),
+                          onTap: () => _openNumberCard(numCard),
+                        ),
+                        if (results.isNotEmpty)
+                          Divider(
+                            height: 1,
+                            indent: 16,
+                            endIndent: 16,
+                            color: theme.colorScheme.outlineVariant
+                                .withOpacity(0.5),
+                          ),
+                      ],
                       for (var i = 0; i < results.length; i++) ...[
                         if (i > 0)
                           Divider(
@@ -500,6 +543,10 @@ class _HomePageState extends State<HomePage> {
   /// 文章库状态筛选（M10）：null = 全部；只在本次会话内有效，
   /// 不持久化（每次进 App 回到「全部」，免得上次的筛选让人以为文章丢了）。
   ReadingStatus? _libraryStatus;
+
+  /// 生词本分层筛选（M11）：null = 全部；'ky' = 考研；'nonKy' = 非考研
+  /// （ext 与 prop）。与文章库状态筛选同一规矩：只在会话内有效，不持久化。
+  String? _wordTierGroup;
   final TextEditingController _librarySearchController =
       TextEditingController();
   late final TextEditingController _apiKeyController;
@@ -1328,10 +1375,19 @@ class _HomePageState extends State<HomePage> {
   // ---------- 单词收藏 ----------
   Widget _favWordsTab(BuildContext context) {
     final theme = Theme.of(context);
-    final words = widget.state.favWordList;
-    if (words.isEmpty) {
+    final allWords = widget.state.favWordList;
+    if (allWords.isEmpty) {
       return _empty(context, '还没有收藏的单词', '阅读时点单词，在弹窗里点星标收藏');
     }
+    // 分层筛选（M11）：按收藏快照的 tier 分类，老记录无快照时按现词典
+    // 回填（WordFav.resolvedTier）；prop 归非考研组。
+    final words = _wordTierGroup == null
+        ? allWords
+        : allWords
+            .where((f) =>
+                tierGroupOf(f.resolvedTier(widget.data.dict)) ==
+                _wordTierGroup)
+            .toList();
     final due = widget.state.dueReviewCount;
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
@@ -1356,10 +1412,51 @@ class _HomePageState extends State<HomePage> {
                 : '今日待复习 0 张 · 到期的词会自动排进来'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => ReviewPage(state: widget.state),
+              builder: (_) =>
+                  ReviewPage(state: widget.state, dict: widget.data.dict),
             )),
           ),
         ),
+        const SizedBox(height: 12),
+        // 分层筛选（M11）：全部/考研/非考研，与文章库状态筛选同一套
+        // ChoiceChip 形态；只在会话内有效，不持久化。
+        Wrap(
+          spacing: 8,
+          children: [
+            ChoiceChip(
+              label: const Text('全部'),
+              selected: _wordTierGroup == null,
+              onSelected: (sel) {
+                if (sel) setState(() => _wordTierGroup = null);
+              },
+            ),
+            ChoiceChip(
+              label: const Text('考研'),
+              selected: _wordTierGroup == 'ky',
+              onSelected: (sel) {
+                if (sel) setState(() => _wordTierGroup = 'ky');
+              },
+            ),
+            ChoiceChip(
+              label: const Text('非考研'),
+              selected: _wordTierGroup == 'nonKy',
+              onSelected: (sel) {
+                if (sel) setState(() => _wordTierGroup = 'nonKy');
+              },
+            ),
+          ],
+        ),
+        if (words.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 36),
+            child: Center(
+              child: Text(
+                '这个分类下还没有收藏的单词',
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(color: theme.colorScheme.outline),
+              ),
+            ),
+          ),
         const SizedBox(height: 12),
         for (final fav in words)
           Card(
@@ -1369,12 +1466,27 @@ class _HomePageState extends State<HomePage> {
               side: BorderSide(color: theme.colorScheme.outlineVariant),
             ),
             child: ListTile(
-              title: Text(
-                  fav.phonetic != null && fav.phonetic!.isNotEmpty
-                      ? '${fav.lemma}  /${fav.phonetic}/'
-                      : fav.lemma,
-                  style: const TextStyle(
-                      fontFamily: 'Georgia', fontWeight: FontWeight.w600)),
+              title: Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                        fav.phonetic != null && fav.phonetic!.isNotEmpty
+                            ? '${fav.lemma}  /${fav.phonetic}/'
+                            : fav.lemma,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontFamily: 'Georgia', fontWeight: FontWeight.w600)),
+                  ),
+                  // 分层小标（M11）：与弹词框/详情页同一套徽标。
+                  if (fav.resolvedTier(widget.data.dict) == 'ky') ...[
+                    const SizedBox(width: 8),
+                    const TierBadge(),
+                  ] else if (widget.data.dict[fav.lemma]?.kind != null) ...[
+                    const SizedBox(width: 8),
+                    PropKindLabel(kind: widget.data.dict[fav.lemma]!.kind!),
+                  ],
+                ],
+              ),
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1564,6 +1676,22 @@ class _HomePageState extends State<HomePage> {
                 ),
               ],
             ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        // 收藏标注开关（M13）：与外观卡同款式的小卡。
+        Card(
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: theme.colorScheme.outlineVariant),
+          ),
+          child: SwitchListTile(
+            secondary: const Icon(Icons.format_underlined),
+            title: const Text('标注已收藏的词'),
+            subtitle: const Text('阅读时给生词本里的词（包括它的变形）加虚线下划线'),
+            value: widget.state.highlightFavs,
+            onChanged: (v) => widget.state.setHighlightFavs(v),
           ),
         ),
         const SizedBox(height: 14),

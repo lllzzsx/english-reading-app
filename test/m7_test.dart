@@ -82,10 +82,10 @@ void main() {
     });
   });
 
-  group('M7 · 真实资产（59 片合并）', () {
+  group('M7 · 真实资产（137 片合并）', () {
     final merged = <String, dynamic>{};
-    for (var i = 0; i < 59; i++) {
-      final path = 'assets/dict_${i.toString().padLeft(2, '0')}.json';
+    for (var i = 0; i < 137; i++) {
+      final path = 'assets/dict_${i.toString().padLeft(3, '0')}.json';
       merged.addAll(
           jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>);
     }

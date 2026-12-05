@@ -139,11 +139,11 @@ void main() {
       expect(legacy.definition, '');
     });
 
-    test('分片资产：59 片、每片 < 84KB、key 不重叠、共 7415 词', () {
+    test('分片资产：137 片、每片 < 84KB、key 不重叠、共 34819 词', () {
       final merged = <String, dynamic>{};
       var totalKeys = 0;
-      for (var i = 0; i < 59; i++) {
-        final path = 'assets/dict_${i.toString().padLeft(2, '0')}.json';
+      for (var i = 0; i < 137; i++) {
+        final path = 'assets/dict_${i.toString().padLeft(3, '0')}.json';
         final file = File(path);
         expect(file.existsSync(), isTrue, reason: '$path 应存在');
         expect(file.lengthSync(), lessThan(84000),
@@ -153,15 +153,15 @@ void main() {
         totalKeys += part.length;
         merged.addAll(part);
       }
-      // addAll 会吞掉重叠 key：总数对得上才证明 59 片两两不相交。
+      // addAll 会吞掉重叠 key：总数对得上才证明 137 片两两不相交。
       expect(merged.length, totalKeys);
-      expect(merged.length, 7415);
+      expect(merged.length, 34819);
     });
 
     test('分片资产：英文释义覆盖率与抽样内容', () {
       final merged = <String, dynamic>{};
-      for (var i = 0; i < 59; i++) {
-        final path = 'assets/dict_${i.toString().padLeft(2, '0')}.json';
+      for (var i = 0; i < 137; i++) {
+        final path = 'assets/dict_${i.toString().padLeft(3, '0')}.json';
         merged.addAll(
             jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>);
       }
@@ -170,7 +170,8 @@ void main() {
         final def = (v as Map<String, dynamic>)['def'];
         if (def is String && def.isNotEmpty) withDef++;
       }
-      // ECDICT 实测覆盖 7399/7415；留出余量防数据源微调。
+      // ky 层 ECDICT 实测覆盖 7399/7415，M11 后全表（含 ext/prop 的 def）
+      // 共 30891；下限断言仍按 ky 口径留余量。
       expect(withDef, greaterThan(7300));
       final abandon = merged['abandon'] as Map<String, dynamic>;
       expect(abandon['def'], contains('forsake'));

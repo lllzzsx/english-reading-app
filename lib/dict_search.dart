@@ -10,7 +10,10 @@ import 'models.dart';
 /// 4. 查询含中文时走中文反查：译文包含查询（考研词典的译文是中文，
 ///    「放弃」→ abandon），按译文中命中位置靠前、同位置按词长排。
 ///
-/// 全部纯函数、同步执行：7 千多词条全表扫一遍是毫秒级
+/// M11 起词典扩到三层共 3.4 万多条：每一档内部再按 tier 稳定分区，
+/// 考研词（ky）排在非考研词（ext/prop）前面，档与档之间仍不混排。
+///
+/// 全部纯函数、同步执行：全表扫一遍是毫秒级
 /// （编辑距离只对长度接近的词算，见 [searchDict] 里的剪枝）。
 
 /// 标准 Levenshtein 编辑距离（插入/删除/替换各记 1）。
@@ -64,6 +67,16 @@ List<(String, bool)> splitByMatch(String text, String query) {
   return out;
 }
 
+/// 稳定分区：考研词（tier 'ky'）整体提到前面，其余保持原有相对顺序
+/// （M11：搜索覆盖三层词典后，同一档内考研词优先展示）。
+List<DictEntry> _kyFirst(List<DictEntry> list) {
+  if (!list.any((e) => !e.isKy)) return list;
+  return [
+    ...list.where((e) => e.isKy),
+    ...list.where((e) => !e.isKy),
+  ];
+}
+
 /// 在 [entries] 里按查询搜词，返回至多 [limit] 条（顺序即推荐顺序）。
 /// 英文查询大小写不敏感、自动去首尾空白；含中文字符走中文反查。
 List<DictEntry> searchDict(
@@ -108,9 +121,9 @@ List<DictEntry> searchDict(
     return byDist != 0 ? byDist : a.$2.word.compareTo(b.$2.word);
   });
   return [
-    ...prefix,
-    ...contains,
-    ...fuzzy.map((f) => f.$2),
+    ..._kyFirst(prefix),
+    ..._kyFirst(contains),
+    ..._kyFirst(fuzzy.map((f) => f.$2).toList()),
   ].take(limit).toList();
 }
 
@@ -131,7 +144,7 @@ List<DictEntry> _searchByChinese(
     final byLen = a.$2.word.length.compareTo(b.$2.word.length);
     return byLen != 0 ? byLen : a.$2.word.compareTo(b.$2.word);
   });
-  return hits.take(limit).map((h) => h.$2).toList();
+  return _kyFirst(hits.map((h) => h.$2).toList()).take(limit).toList();
 }
 
 final _similarCache = <String, List<String>>{};

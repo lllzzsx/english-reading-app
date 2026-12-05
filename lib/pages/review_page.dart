@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../models.dart';
 import '../review.dart';
 import '../state.dart';
 import '../store.dart';
@@ -10,9 +11,16 @@ import '../store.dart';
 /// 排期规则见 review.dart 的间隔表。评「不认识」的卡在本节里会再排到
 /// 队尾反复出现，最多重排 2 次，之后留到下次打开复习页再战，
 /// 避免一节复习永远结不了尾。
+/// M11 起顶部加分层筛选（全部/考研/非考研，与生词本同一分类）：切换
+/// 筛选只重组「本节还没评过级」的队列，已评级的卡不因切换而复活。
 class ReviewPage extends StatefulWidget {
   final AppState state;
-  const ReviewPage({super.key, required this.state});
+
+  /// 现词典（老收藏无 tier 快照时按它回填分类，见 WordFav.resolvedTier）；
+  /// 不传时为空表，回填兜底 'ky'。
+  final Map<String, DictEntry> dict;
+
+  const ReviewPage({super.key, required this.state, this.dict = const {}});
 
   @override
   State<ReviewPage> createState() => _ReviewPageState();
@@ -26,11 +34,29 @@ class _ReviewPageState extends State<ReviewPage> {
   final Map<int, int> _gradeTally = {0: 0, 1: 0, 2: 0};
   bool _built = false;
 
+  /// 分层筛选（M11）：null = 全部；'ky' = 考研；'nonKy' = 非考研。
+  String? _tierGroup;
+
+  /// 本节已评过级的词：切换筛选重组队列时排除，免得评完的卡复活。
+  final Set<String> _gradedLemmas = {};
+
   @override
   void initState() {
     super.initState();
-    _queue.addAll(widget.state.dueReviewWords().map((w) => w.lemma));
+    _buildQueue();
     _built = true;
+  }
+
+  /// 按当前分层筛选重组会话队列（到期且本节未评过级的词）。
+  void _buildQueue() {
+    _queue.clear();
+    _queue.addAll(widget.state
+        .dueReviewWords()
+        .where((w) => !_gradedLemmas.contains(w.lemma))
+        .where((w) =>
+            _tierGroup == null ||
+            tierGroupOf(w.resolvedTier(widget.dict)) == _tierGroup)
+        .map((w) => w.lemma));
   }
 
   WordFav? get _current {
@@ -41,6 +67,7 @@ class _ReviewPageState extends State<ReviewPage> {
   void _grade(int grade) {
     final lemma = _queue.first;
     widget.state.gradeWord(lemma, grade);
+    _gradedLemmas.add(lemma);
     setState(() {
       _gradedCount++;
       _gradeTally[grade] = (_gradeTally[grade] ?? 0) + 1;
@@ -67,11 +94,67 @@ class _ReviewPageState extends State<ReviewPage> {
           body: SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-              child: !_built || widget.state.favWordMap.isEmpty
-                  ? _emptyState(context, '生词本还是空的', '先去阅读里点词收藏几个单词，再来复习')
-                  : current == null
-                      ? _doneState(context)
-                      : _cardState(context, current),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // 分层筛选（M11）：与生词本同一套 ChoiceChip 形态。
+                  if (widget.state.favWordMap.isNotEmpty) ...[
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        ChoiceChip(
+                          label: const Text('全部'),
+                          selected: _tierGroup == null,
+                          onSelected: (sel) {
+                            if (sel) {
+                              setState(() {
+                                _tierGroup = null;
+                                _flipped = false;
+                                _buildQueue();
+                              });
+                            }
+                          },
+                        ),
+                        ChoiceChip(
+                          label: const Text('考研'),
+                          selected: _tierGroup == 'ky',
+                          onSelected: (sel) {
+                            if (sel) {
+                              setState(() {
+                                _tierGroup = 'ky';
+                                _flipped = false;
+                                _buildQueue();
+                              });
+                            }
+                          },
+                        ),
+                        ChoiceChip(
+                          label: const Text('非考研'),
+                          selected: _tierGroup == 'nonKy',
+                          onSelected: (sel) {
+                            if (sel) {
+                              setState(() {
+                                _tierGroup = 'nonKy';
+                                _flipped = false;
+                                _buildQueue();
+                              });
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  Expanded(
+                    child: !_built || widget.state.favWordMap.isEmpty
+                        ? _emptyState(
+                            context, '生词本还是空的', '先去阅读里点词收藏几个单词，再来复习')
+                        : current == null
+                            ? _doneState(context)
+                            : _cardState(context, current),
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -253,6 +336,11 @@ class _ReviewPageState extends State<ReviewPage> {
 
   Widget _doneState(BuildContext context) {
     final theme = Theme.of(context);
+    // 分层筛选下本组今天一张到期卡都没有、且本节还没评过任何卡时，
+    // 不是「复习完成」，是「这组没卡」——文案分开，免得误导。
+    if (_gradedCount == 0 && _tierGroup != null) {
+      return _emptyState(context, '这个分类今天没有到期的词', '换个分类看看，或等新收藏的词到期');
+    }
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,

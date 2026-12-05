@@ -127,6 +127,10 @@ class AppState extends ChangeNotifier {
   double ttsPitch = 1.0;
   String ttsVoiceName = '';
 
+  /// 正文收藏标注开关（M13）：开时已收藏的词（含变形）在阅读页
+  /// 带虚线下划线；默认开，设置页可关，随 store 持久化。
+  bool highlightFavs = true;
+
   /// 句子收藏（独立模块，与文章收藏/生词本分开存、分开展示）。
   final List<SentenceFav> favSentences = [];
 
@@ -263,6 +267,7 @@ class AppState extends ChangeNotifier {
     ttsRate = store.ttsRate;
     ttsPitch = store.ttsPitch;
     ttsVoiceName = store.ttsVoiceName;
+    highlightFavs = store.highlightFavs;
     translations.addAll(store.loadTranslations());
     library = store.loadLibrary();
     coverCache.addAll(store.loadCoverCache());
@@ -348,6 +353,9 @@ class AppState extends ChangeNotifier {
         countability: entry?.countabilityLabel,
         forms: entry?.forms ?? const {},
         derivatives: entry?.derivatives ?? const [],
+        // 分层快照（M11）：生词本/复习按它分类；没走词条收藏的
+        // （entry 为 null）留空，展示时按现词典回填（见 WordFav）。
+        tier: entry?.tier,
         articleId: origin?.articleId,
         articleTitle: origin?.articleTitle,
         para: origin?.para,
@@ -428,6 +436,14 @@ class AppState extends ChangeNotifier {
   Future<void> setTtsVoiceName(String name) async {
     ttsVoiceName = name;
     await store.saveTtsVoiceName(name);
+    notifyListeners();
+  }
+
+  // ---------- 收藏标注（M13） ----------
+
+  Future<void> setHighlightFavs(bool v) async {
+    highlightFavs = v;
+    await store.saveHighlightFavs(v);
     notifyListeners();
   }
 

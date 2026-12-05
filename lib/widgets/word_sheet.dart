@@ -5,6 +5,7 @@ import '../services.dart';
 import '../state.dart';
 import '../store.dart';
 import '../tts.dart';
+import 'tier_badge.dart';
 
 /// 点词弹窗（底部滑入）。
 ///
@@ -101,12 +102,33 @@ class _WordSheet extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            result.surface,
-                            style: theme.textTheme.headlineSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              fontFamily: state.appearance.fontFamily.fontFamily,
-                            ),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  result.surface,
+                                  style:
+                                      theme.textTheme.headlineSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    fontFamily:
+                                        state.appearance.fontFamily.fontFamily,
+                                  ),
+                                ),
+                              ),
+                              // 分层标注（M11）：考研词挂「考研」徽标，
+                              // 专名挂 kind 小字；非考研常用词不挂任何标。
+                              if (entry != null && entry.isKy) ...[
+                                const SizedBox(width: 8),
+                                const TierBadge(),
+                              ],
+                              if (entry != null &&
+                                  entry.isProp &&
+                                  entry.kind != null) ...[
+                                const SizedBox(width: 8),
+                                PropKindLabel(kind: entry.kind!),
+                              ],
+                            ],
                           ),
                           Padding(
                             padding: const EdgeInsets.only(top: 4),

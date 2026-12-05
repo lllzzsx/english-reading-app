@@ -20,6 +20,12 @@ class WordFav {
   final String? countability;
   final Map<String, String> forms;
   final List<String> derivatives;
+
+  /// 分层快照（M11）：收藏那一刻词条的 tier（'ky' / 'ext' / 'prop'），
+  /// 生词本与复习按它分类。M11 之前收藏的老记录没有此字段（null），
+  /// 分类时用 [resolvedTier] 按现词典回填、再兜底 'ky'，不丢数据。
+  final String? tier;
+
   final String? articleId;
   final String? articleTitle;
   final int? para;
@@ -33,11 +39,18 @@ class WordFav {
     this.countability,
     this.forms = const {},
     this.derivatives = const [],
+    this.tier,
     this.articleId,
     this.articleTitle,
     this.para,
     required this.date,
   });
+
+  /// 本条收藏实际所属层：快照优先；老记录无快照时按现词典回填；
+  /// 词典里也查不到（极老数据）时兜底 'ky'（M11 前收藏的本来就全是
+  /// 考研词——那时词典只有这一层）。
+  String resolvedTier(Map<String, DictEntry> dict) =>
+      tier ?? dict[lemma]?.tier ?? 'ky';
 
   Map<String, dynamic> toJson() => {
         'lemma': lemma,
@@ -47,6 +60,7 @@ class WordFav {
         if (countability != null) 'countability': countability,
         if (forms.isNotEmpty) 'forms': forms,
         if (derivatives.isNotEmpty) 'derivatives': derivatives,
+        if (tier != null) 'tier': tier,
         if (articleId != null) 'articleId': articleId,
         if (articleTitle != null) 'articleTitle': articleTitle,
         if (para != null) 'para': para,
@@ -63,12 +77,17 @@ class WordFav {
             .map((k, v) => MapEntry(k.toString(), v.toString())),
         derivatives:
             ((j['derivatives'] as List?) ?? []).whereType<String>().toList(),
+        tier: j['tier'] as String?,
         articleId: j['articleId'] as String?,
         articleTitle: j['articleTitle'] as String?,
         para: (j['para'] as num?)?.toInt(),
         date: (j['date'] as String?) ?? '',
       );
 }
+
+/// 收藏分类的分组键（M11）：'ky' = 考研组；'ext' / 'prop' 都归非考研组
+/// 'nonKy'（生词本与复习的筛选 chips 用：全部 / 考研 / 非考研）。
+String tierGroupOf(String tier) => tier == 'ky' ? 'ky' : 'nonKy';
 
 /// 句子收藏的一条记录：句子原文 + 出处（文章 id/标题、段落序号）+
 /// 句中起止词位置（单词序号口径，见 sentence.dart）+ 收藏日期。
@@ -414,6 +433,15 @@ class AppStore {
 
   Future<void> saveTtsPitch(double v) async {
     _doc['tts_pitch'] = v;
+    await _flush();
+  }
+
+  /// 正文收藏标注开关（M13）：已收藏的词在文章里加虚线下划线，
+  /// 默认开；键缺失（老版本数据）按开处理。
+  bool get highlightFavs => _doc['highlight_favs'] as bool? ?? true;
+
+  Future<void> saveHighlightFavs(bool v) async {
+    _doc['highlight_favs'] = v;
     await _flush();
   }
 

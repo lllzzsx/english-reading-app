@@ -36,7 +36,7 @@ WORD_RE = re.compile(r"[a-z][a-z\-']*")
 
 
 def load_current_dict() -> dict:
-    pieces = sorted(ASSETS.glob("dict_[0-9][0-9].json"))
+    pieces = sorted(ASSETS.glob("dict_[0-9][0-9][0-9].json"))
     if not pieces:
         raise FileNotFoundError("assets/ 下没有 dict_NN.json 分片")
     merged: dict = {}
@@ -111,7 +111,7 @@ def main() -> int:
     clear_old_numbered_shards("dict")
     paths = []
     for index, shard in enumerate(shards):
-        path = ASSETS / f"dict_{index:02d}.json"
+        path = ASSETS / f"dict_{index:03d}.json"
         path.write_bytes(dump_bytes(shard))
         paths.append(path)
 
