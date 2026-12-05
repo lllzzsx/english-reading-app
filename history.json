@@ -3,7 +3,10 @@
   "urls": [
     "https://www.bbc.co.uk/news/articles/cmdx1jkl51wlo?at_medium=RSS&at_campaign=rss",
     "https://theconversation.com/friday-essay-literary-feuds-are-often-personal-but-they-are-evidence-of-a-culture-that-takes-literature-seriously-280720",
-    "https://www.bbc.co.uk/news/articles/cmrrgn7k29wdo?at_medium=RSS&at_campaign=rss"
+    "https://www.bbc.co.uk/news/articles/cmrrgn7k29wdo?at_medium=RSS&at_campaign=rss",
+    "https://aeon.co/essays/programming-existed-before-code-it-will-survive-ai-too",
+    "https://aeon.co/essays/reading-schopenhauers-the-world-as-will-and-representation",
+    "https://psyche.co/ideas/schizophrenia-was-never-just-a-brain-disease"
   ],
   "log": [
     {
@@ -26,6 +29,27 @@
       "score": 62.1,
       "title": "Jensen Huang says AI chips were smuggled into China in bruising Senate hearing",
       "url": "https://www.bbc.co.uk/news/articles/cmrrgn7k29wdo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-05",
+      "band": "easy",
+      "score": 36.6,
+      "title": "What was coding?",
+      "url": "https://aeon.co/essays/programming-existed-before-code-it-will-survive-ai-too"
+    },
+    {
+      "date": "2026-12-05",
+      "band": "medium",
+      "score": 47.3,
+      "title": "Striving blind and raw",
+      "url": "https://aeon.co/essays/reading-schopenhauers-the-world-as-will-and-representation"
+    },
+    {
+      "date": "2026-12-05",
+      "band": "hard",
+      "score": 70.3,
+      "title": "Schizophrenia was never just a brain disease",
+      "url": "https://psyche.co/ideas/schizophrenia-was-never-just-a-brain-disease"
     }
   ]
 }
