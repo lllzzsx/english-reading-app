@@ -218,6 +218,8 @@ def main():
     ap.add_argument("--out-dir", default=str(BASE_DIR.parent / "daily-preview"))
     ap.add_argument("--history", default=None,
                     help="history.json 路径（默认 <out-dir>/history.json）")
+    ap.add_argument("--current", default=None,
+                    help="当前已发布的 daily.json 路径；其 date 已是今天时跳过本轮（多档定时冗余用）")
     ap.add_argument("--per-source", type=int, default=8)
     ap.add_argument("--delay", type=float, default=1.2)
     args = ap.parse_args()
@@ -229,6 +231,21 @@ def main():
     run_log = {"run_at": now.isoformat(timespec="seconds"), "date": date_str,
                "sources": [], "notes": []}
     print(f"[run] {run_log['run_at']} (Asia/Shanghai)")
+
+    # 冗余定时守卫：今天已经发布过就整轮跳过，避免后跑的定时把先跑的成果换掉。
+    if args.current:
+        try:
+            cur = json.loads(Path(args.current).read_text(encoding="utf-8"))
+            if cur.get("date") == date_str:
+                print(f"[skip] daily.json 已是今天 ({date_str})，本轮不再选文")
+                run_log["notes"].append("同日已发布，跳过本轮")
+                out_dir.mkdir(parents=True, exist_ok=True)
+                (out_dir / "run-log.json").write_text(
+                    json.dumps(run_log, ensure_ascii=False, indent=2),
+                    encoding="utf-8")
+                return 0
+        except Exception as e:
+            print(f"[warn] 读取 --current 失败 ({e})，照常选文")
 
     P.ensure_ecdict()
     KNOWN_FORMS, headword_count = P.load_known_forms()
