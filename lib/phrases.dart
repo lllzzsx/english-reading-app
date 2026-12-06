@@ -70,33 +70,43 @@ class PhraseSpan {
   bool contains(int ordinal) => ordinal >= start && ordinal <= end;
 }
 
-/// 在一段正文的原形序列里找短语命中（纯函数，可测）。
-///
-/// [lemmas] 是本段每个单词（按单词序号顺序）的原形小写形；
-/// [table] 是短语表。算法：从每个位置起，按短语词数从长到短试匹配，
-/// 命中即占下整段并跳过（最长优先、不重叠）。短语最少 2 个词。
-/// 连字符短语（words 切完只有 1 段的）不参与正文序列匹配——那是
-/// 单个 token 内部的事，走词卡连字符拆分。
-List<PhraseSpan> matchPhraseSpans(
-    List<String> lemmas, Map<String, PhraseEntry> table) {
-  if (lemmas.isEmpty || table.isEmpty) return const [];
-  // 按首词分组、组内按词数降序：匹配时只试首词对得上的短语。
+/// 短语匹配索引（M16）：按首词分组、组内按词数降序的表。
+/// M15 时每次匹配都现建这张 1 万条的索引，阅读页一重建就全段重算，
+/// 是页面变卡的主因；现在全 App 只建一次、复用。
+class PhraseIndex {
+  final Map<String, List<(PhraseEntry, List<String>)>> byFirst;
+  const PhraseIndex(this.byFirst);
+
+  bool get isEmpty => byFirst.isEmpty;
+}
+
+/// 从短语表建索引（纯函数）。含连字符的短语不入序列索引：正文里它
+/// 是一个 token（如 winnipeg-based），不会以多个词的形式出现，按
+/// 空格序列匹配只会误报；这类短语走词卡的连字符拆分兜底。单词页的
+/// 「含某词的短语」索引用 indexPhrasesByWord，与这里无关。
+PhraseIndex buildPhraseIndex(Map<String, PhraseEntry> table) {
   final byFirst = <String, List<(PhraseEntry, List<String>)>>{};
-  var maxWords = 0;
   for (final e in table.values) {
+    if (e.phrase.contains('-')) continue;
     final ws = e.words;
     if (ws.length < 2) continue;
     byFirst.putIfAbsent(ws.first, () => []).add((e, ws));
-    if (ws.length > maxWords) maxWords = ws.length;
   }
-  if (byFirst.isEmpty) return const [];
   for (final list in byFirst.values) {
     list.sort((a, b) => b.$2.length.compareTo(a.$2.length));
   }
+  return PhraseIndex(byFirst);
+}
+
+/// 用预建索引在一原形序列里找短语命中（纯函数，可测）：从每个位置
+/// 起只试首词对得上的短语、长优先，命中即占下整段并跳过（不重叠）。
+List<PhraseSpan> matchPhraseSpansWithIndex(
+    List<String> lemmas, PhraseIndex index) {
+  if (lemmas.isEmpty || index.isEmpty) return const [];
   final spans = <PhraseSpan>[];
   var i = 0;
   while (i < lemmas.length) {
-    final cands = byFirst[lemmas[i]];
+    final cands = index.byFirst[lemmas[i]];
     var hit = false;
     if (cands != null) {
       for (final (entry, ws) in cands) {
@@ -120,6 +130,14 @@ List<PhraseSpan> matchPhraseSpans(
     if (!hit) i++;
   }
   return spans;
+}
+
+/// 在一段正文的原形序列里找短语命中（纯函数，可测）。每次现建索引，
+/// 只适合单测/一次性调用；阅读页热路径走 [matchPhraseSpansWithIndex]。
+List<PhraseSpan> matchPhraseSpans(
+    List<String> lemmas, Map<String, PhraseEntry> table) {
+  if (lemmas.isEmpty || table.isEmpty) return const [];
+  return matchPhraseSpansWithIndex(lemmas, buildPhraseIndex(table));
 }
 
 /// 连字符复合词的组成（纯函数）：winnipeg-based → [winnipeg, based]。

@@ -297,26 +297,60 @@ class AppStore {
   factory AppStore.forTest(File file, [Map<String, dynamic>? doc]) =>
       AppStore._(file, doc ?? {});
 
+  /// 备份文件：主文件损坏/被截断时从它恢复（见 load）。
+  File get _bakFile => File('${file.path}.bak');
+  File get _tmpFile => File('${file.path}.tmp');
+
   /// 启动时读盘；文件不存在或损坏时从空状态开始（坏文件不炸 App）。
+  /// M16：主文件读出空状态时再试 .bak 备份——主文件若曾被写坏，
+  /// 不至于把文章库/收藏/设置整批清零。
   static Future<AppStore> load() async {
     final dir = await getApplicationDocumentsDirectory();
     final file = File('${dir.path}/$_fileName');
-    Map<String, dynamic> doc = {};
-    try {
-      if (await file.exists()) {
-        final raw = await file.readAsString();
-        final parsed = jsonDecode(raw);
-        if (parsed is Map<String, dynamic>) doc = parsed;
-      }
-    } catch (_) {
-      doc = {};
+    var doc = await _readDoc(file);
+    if (doc.isEmpty) {
+      final bak = await _readDoc(File('${file.path}.bak'));
+      if (bak.isNotEmpty) doc = bak;
     }
     return AppStore._(file, doc);
   }
 
-  Future<void> _flush() async {
+  static Future<Map<String, dynamic>> _readDoc(File f) async {
     try {
-      await file.writeAsString(jsonEncode(_doc));
+      if (await f.exists()) {
+        final parsed = jsonDecode(await f.readAsString());
+        if (parsed is Map<String, dynamic>) return parsed;
+      }
+    } catch (_) {
+      // 读不到/解析失败当没有。
+    }
+    return {};
+  }
+
+  /// 落盘串行化（M16）：所有保存排队逐个写。旧实现是多个 _flush 并发
+  /// 直写同一文件，互相截断能把整个状态文件写成坏 JSON，下次启动
+  /// 读成空状态（12-06 文章库整批消失的疑似主因，M15 后保存更频繁）。
+  Future<void> _flushChain = Future.value();
+
+  Future<void> _flush() {
+    _flushChain = _flushChain.then((_) => _flushNow());
+    return _flushChain;
+  }
+
+  /// 原子替换：先写临时文件，再把旧主文件转成 .bak、临时文件转正。
+  /// 进程在中途被杀也只会留下旧主文件或临时文件，主文件永远完整。
+  Future<void> _flushNow() async {
+    try {
+      final tmp = _tmpFile;
+      await tmp.writeAsString(jsonEncode(_doc), flush: true);
+      if (await file.exists()) {
+        try {
+          await file.rename(_bakFile.path);
+        } catch (_) {
+          // 旧备份挪不走不阻塞：下面 rename 覆盖主文件照常进行。
+        }
+      }
+      await tmp.rename(file.path);
     } catch (_) {
       // 磁盘写失败不炸界面；内存里的状态照常用，下次启动可能丢这一次改动。
     }
@@ -645,6 +679,15 @@ class AppStore {
   String get feedFetchedDate => _doc['feed_fetched_date'] as String? ?? '';
   Future<void> saveFeedFetchedDate(String v) async {
     _doc['feed_fetched_date'] = v;
+    await _flush();
+  }
+
+  /// 文章归档上次成功合并的日期（M16）：归档是灾备/补库用的，
+  /// 一天合一次就够，不必每次打开都拉。
+  String get archiveFetchedDate =>
+      _doc['archive_fetched_date'] as String? ?? '';
+  Future<void> saveArchiveFetchedDate(String v) async {
+    _doc['archive_fetched_date'] = v;
     await _flush();
   }
 

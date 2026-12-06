@@ -652,7 +652,6 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                       favColor: theme.colorScheme.primary,
                       phraseSpans:
                           widget.dictService.phraseSpansFor(article.title),
-                      phraseColor: theme.colorScheme.tertiary,
                       onPhraseTap: (span) => _onPhraseTap(kTitlePara, span),
                       onTap: (wordOrdinal, word) =>
                           _onWordTap(kTitlePara, wordOrdinal, word),
@@ -749,7 +748,6 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                           favColor: theme.colorScheme.primary,
                           phraseSpans: widget.dictService
                               .phraseSpansFor(article.paragraphs[i]),
-                          phraseColor: theme.colorScheme.tertiary,
                           onPhraseTap: (span) => _onPhraseTap(i, span),
                           onTap: (wordOrdinal, word) =>
                               _onWordTap(i, wordOrdinal, word),
@@ -1107,11 +1105,10 @@ class _TappableParagraph extends StatefulWidget {
   final Color? favColor;
 
   /// 短语命中（M15）：本段命中的短语段（父级用
-  /// DictionaryService.phraseSpansFor 算好）。命中词带第三色虚线
-  /// 下划线（与收藏的主色虚线区分），点按走 [onPhraseTap] 弹短语
+  /// DictionaryService.phraseSpansFor 算好）。正文里不做视觉标注
+  /// （M16 按主人要求去掉下划线），仅点按走 [onPhraseTap] 弹短语
   /// 卡而不是单词卡；[onPhraseTap] 为 null 时退回普通点词。
   final List<PhraseSpan> phraseSpans;
-  final Color? phraseColor;
   final void Function(PhraseSpan span)? onPhraseTap;
   final void Function(int wordOrdinal, String word) onTap;
   final void Function(int wordOrdinal) onLongPressWord;
@@ -1133,7 +1130,6 @@ class _TappableParagraph extends StatefulWidget {
     this.favOrdinals = const {},
     this.favColor,
     this.phraseSpans = const [],
-    this.phraseColor,
     this.onPhraseTap,
     required this.onTap,
     required this.onLongPressWord,
@@ -1238,20 +1234,8 @@ class _TappableParagraphState extends State<_TappableParagraph> {
           decorationThickness: 1.4,
         );
       }
-      // 短语标注（M15）：与收藏标注同为「线」样式但换第三色，未收藏
-      // 的短语词常驻虚线提示「这一串可以整段点」；收藏色优先
-      // （同一词既收藏又在短语里时只画收藏线）。
-      if (!isFav &&
-          span != null &&
-          mark == WordMark.none &&
-          widget.phraseColor != null) {
-        style = style.copyWith(
-          decoration: TextDecoration.underline,
-          decorationStyle: TextDecorationStyle.dotted,
-          decorationColor: widget.phraseColor,
-          decorationThickness: 1.4,
-        );
-      }
+      // （M16：短语不再画下划线标注——主人反馈正文里线太多；
+      // 命中段仍可整段点开短语卡，点按逻辑不变。）
       spans.add(TextSpan(text: tok, recognizer: rec, style: style));
     }
     return GestureDetector(

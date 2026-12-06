@@ -598,14 +598,16 @@ class AppState extends ChangeNotifier {
   String? aiWordSentenceFor(String word) =>
       aiWordMeanings[word.toLowerCase()]?['sentence'] as String?;
 
-  /// 查一个未收录词/短语：缓存有且（没给句子或句子一致）直接用
-  /// 缓存；否则走双引擎查一次并落缓存。两个 Key 都没填时抛
+  /// 查一个词/短语：缓存有且（没给句子或句子一致）直接用缓存；
+  /// 否则走双引擎查一次并落缓存。[force] 跳过缓存直查（M16：旧缓存
+  /// 缺成分作用块、要按同句重查补上时用）。两个 Key 都没填时抛
   /// TranslationError，界面提示去设置页。
   Future<AiWordMeaning> fetchAiWordMeaning(String word,
-      {String sentence = ''}) async {
+      {String sentence = '', bool force = false}) async {
     final key = word.toLowerCase();
     final cached = aiWordMeaningFor(word);
-    if (cached != null &&
+    if (!force &&
+        cached != null &&
         (sentence.isEmpty || aiWordSentenceFor(word) == sentence)) {
       return cached;
     }
@@ -755,7 +757,10 @@ class AppState extends ChangeNotifier {
     if (!force &&
         !feedNeedsFetch(lastFetchedDate: store.feedFetchedDate, today: today) &&
         feedSource == 'remote') {
-      return; // 今天已经拉到并且正在用
+      // 今天已经拉到并且正在用；归档补库仍可能欠着（比如刚装新版），
+      // 顺手补一次（一天最多一次，见 _maybeMergeArchive）。
+      await _maybeMergeArchive();
+      return;
     }
     if (feedUrl.isEmpty) {
       feedMessage = '未设置每日数据源，当前显示内置样例（到「我的」里填每日 JSON 地址后，打开 App 会自动补拉）';
@@ -777,12 +782,33 @@ class AppState extends ChangeNotifier {
       // 不影响库和收藏。
       mergeIntoLibrary(feed.articles);
       feedMessage = '今日文章已更新，共 ${feed.articles.length} 篇';
+      await _maybeMergeArchive();
     } catch (e) {
       feedMessage =
           feedSource == 'remote' ? '刷新失败，正在显示上次拉到的文章' : '刷新失败，正在显示内置样例';
     } finally {
       feedChecking = false;
       notifyListeners();
+    }
+  }
+
+  /// 文章归档补库（M16）：数据源同目录留了一份最近两周的文章归档
+  /// （archive.json）。本地文章库万一丢失（状态文件损坏、重装），
+  /// 打开 App 时从归档把旧文章补回来；只合进文章库，不动今日页。
+  /// 一天最多拉一次；拉不到静默，下次打开再试，不打扰用户。
+  Future<void> _maybeMergeArchive() async {
+    final today = feedTodayString();
+    if (store.archiveFetchedDate == today) return;
+    final url = archiveUrlFor(feedUrl);
+    if (url == null) return;
+    try {
+      final raw = await feedFetcher.fetch(Uri.parse(url));
+      final feed = parseDailyFeed(raw);
+      if (feed == null) return;
+      mergeIntoLibrary(feed.articles);
+      await store.saveArchiveFetchedDate(today);
+    } catch (_) {
+      // 归档是增益项，失败不提示。
     }
   }
 }

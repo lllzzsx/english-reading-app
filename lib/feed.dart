@@ -199,6 +199,15 @@ List<MapEntry<String, List<Article>>> groupArticlesByDate(
 bool feedNeedsFetch({required String lastFetchedDate, required String today}) =>
     lastFetchedDate != today;
 
+/// 纯函数：由每日 JSON 地址推文章归档地址（同目录的 archive.json，
+/// M16）。归档是最近两周文章的合集，格式与每日 JSON 相同，只用于
+/// 把旧文章补进文章库。地址不以 /daily.json 结尾时返回 null，不瞎猜。
+String? archiveUrlFor(String feedUrl) {
+  final u = feedUrl.trim();
+  if (!u.endsWith('/daily.json')) return null;
+  return '${u.substring(0, u.length - 'daily.json'.length)}archive.json';
+}
+
 /// 抓取器：默认走真实 HttpClient；测试可注入假的 GET 实现，
 /// 不碰真实网络（与 DeepSeekClient 的 postOverride 同一套路）。
 class FeedFetcher {

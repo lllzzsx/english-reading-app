@@ -324,10 +324,22 @@ class DictionaryService {
   List<PhraseEntry> phrasesForWord(String word) =>
       data.phrasesByWord[word.toLowerCase()] ?? const [];
 
+  /// 短语匹配索引（M16）：全 App 只建一次。M15 时每段每次重建都现建
+  /// 1 万条索引 + 逐词查原形，滚动时疯狂重算，是页面变卡的主因。
+  PhraseIndex? _phraseIndex;
+
+  /// 段落短语命中的备忘（M16）：同一段正文（标题/段落文本作键）只算
+  /// 一次，之后阅读页怎么重建都是直接取结果。上限 300 段，超了整表
+  /// 清空重来（文章切换频繁时不让它无限涨）。
+  final Map<String, List<PhraseSpan>> _spanCache = {};
+
   /// 一段正文里的短语命中（M15）：逐词还原原形后做最长匹配，
   /// 返回单词序号口径的命中段（与点词/选句共用同一序号空间）。
   List<PhraseSpan> phraseSpansFor(String text) {
     if (data.phrases.isEmpty) return const [];
+    final cached = _spanCache[text];
+    if (cached != null) return cached;
+    final index = _phraseIndex ??= buildPhraseIndex(data.phrases);
     final tokens = tokenizeParagraph(text);
     final ordinals = wordOrdinalsOf(tokens);
     final lemmas = <String>[];
@@ -335,7 +347,10 @@ class DictionaryService {
       if (ordinals[i] < 0) continue;
       lemmas.add(resolveLemma(tokens[i]).toLowerCase());
     }
-    return matchPhraseSpans(lemmas, data.phrases);
+    final spans = matchPhraseSpansWithIndex(lemmas, index);
+    if (_spanCache.length >= 300) _spanCache.clear();
+    _spanCache[text] = spans;
+    return spans;
   }
 
   /// 查词（三段式）：

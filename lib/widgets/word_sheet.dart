@@ -484,6 +484,19 @@ class _WordSheet extends StatelessWidget {
                       );
                     },
                   ),
+                  // AI 补全（M16）：已收录词的词卡底部常驻——词典只给
+                  // 通用义，这个词在本句里是什么意思、充当什么成分，
+                  // 点按钮问 AI（结合本句，只展示文中义 + 成分作用，
+                  // 不重复词典已有的基本义；结果按词+句子缓存）。
+                  const SizedBox(height: 16),
+                  const Divider(height: 1),
+                  const SizedBox(height: 14),
+                  AiMeaningBlock(
+                    word: result.surface,
+                    sentence: sentence,
+                    state: state,
+                    contextOnly: true,
+                  ),
                 ],
               ],
             ),
