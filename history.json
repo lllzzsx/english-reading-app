@@ -6,7 +6,10 @@
     "https://www.bbc.co.uk/news/articles/cmrrgn7k29wdo?at_medium=RSS&at_campaign=rss",
     "https://aeon.co/essays/programming-existed-before-code-it-will-survive-ai-too",
     "https://aeon.co/essays/reading-schopenhauers-the-world-as-will-and-representation",
-    "https://psyche.co/ideas/schizophrenia-was-never-just-a-brain-disease"
+    "https://psyche.co/ideas/schizophrenia-was-never-just-a-brain-disease",
+    "https://psyche.co/turning-points/my-grandparents-music-drove-me-mad-now-it-carries-me-home",
+    "https://theconversation.com/the-secret-history-behind-the-strategic-islands-donald-trump-refuses-to-relinquish-294247",
+    "https://www.theguardian.com/environment/2026/dec/04/justin-heath-ol-pejeta-conservancy-kenya-arrested-rhino-deaths-aoe"
   ],
   "log": [
     {
@@ -50,6 +53,27 @@
       "score": 70.3,
       "title": "Schizophrenia was never just a brain disease",
       "url": "https://psyche.co/ideas/schizophrenia-was-never-just-a-brain-disease"
+    },
+    {
+      "date": "2026-12-06",
+      "band": "easy",
+      "score": 36.7,
+      "title": "Fairuz in the morning and Umm Kulthum at night",
+      "url": "https://psyche.co/turning-points/my-grandparents-music-drove-me-mad-now-it-carries-me-home"
+    },
+    {
+      "date": "2026-12-06",
+      "band": "medium",
+      "score": 49.0,
+      "title": "The secret history behind the strategic islands Donald Trump refuses to relinquish",
+      "url": "https://theconversation.com/the-secret-history-behind-the-strategic-islands-donald-trump-refuses-to-relinquish-294247"
+    },
+    {
+      "date": "2026-12-06",
+      "band": "hard",
+      "score": 65.5,
+      "title": "Arrest of wildlife reserve head sparks debate over conservation in Kenya",
+      "url": "https://www.theguardian.com/environment/2026/dec/04/justin-heath-ol-pejeta-conservancy-kenya-arrested-rhino-deaths-aoe"
     }
   ]
 }
