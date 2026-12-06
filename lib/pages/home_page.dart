@@ -1695,6 +1695,22 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
         const SizedBox(height: 14),
+        // 查词自动朗读开关（M15）：与收藏标注卡同款式。
+        Card(
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: theme.colorScheme.outlineVariant),
+          ),
+          child: SwitchListTile(
+            secondary: const Icon(Icons.volume_up_outlined),
+            title: const Text('查词自动朗读'),
+            subtitle: const Text('点词弹窗和查词详情页打开时，自动朗读单词一次'),
+            value: widget.state.autoSpeakWord,
+            onChanged: (v) => widget.state.setAutoSpeakWord(v),
+          ),
+        ),
+        const SizedBox(height: 14),
         Card(
           elevation: 0,
           shape: RoundedRectangleBorder(

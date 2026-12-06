@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'sentence.dart';
 import 'word_ai.dart';
+import 'word_meaning_ai.dart';
 
 /// 翻译引擎。两个引擎都是 OpenAI 兼容的 chat completions 接口，
 /// 差别只在端点、模型和报错时报谁的名字。
@@ -416,6 +417,29 @@ class TranslationService {
           maxTokens: 1200,
         ),
         failVerb: '补全',
+      );
+
+  /// AI 未收录词查询（M15）：词典没有的词/短语，问基本义 + 本句
+  /// 语境义。用户文本 = 词本身 +（有句子时）一行「所在句子：…」。
+  /// 返回模型原文（三段标题格式），拆块在 word_meaning_ai.dart。
+  Future<TranslationOutcome> explainWord({
+    required String word,
+    required String sentence,
+    required TranslationEngine primary,
+    required String deepseekKey,
+    required String zhipuKey,
+  }) =>
+      _runWithFailover(
+        primary: primary,
+        deepseekKey: deepseekKey,
+        zhipuKey: zhipuKey,
+        op: (client, key) => client.chat(
+          key,
+          systemPrompt: wordMeaningSystemPrompt,
+          userText: sentence.isEmpty ? word : '$word\n所在句子：$sentence',
+          maxTokens: 800,
+        ),
+        failVerb: '查词',
       );
 
   /// 主备切换的共用骨架：只尝试填了 Key 的引擎，主在前备在后；

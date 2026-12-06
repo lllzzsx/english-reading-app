@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../models.dart';
+import '../phrases.dart';
 import '../services.dart';
 import '../state.dart';
 import '../store.dart';
 import '../tts.dart';
+import 'ai_meaning.dart';
+import 'phrase_sheet.dart';
 import 'tier_badge.dart';
 
 /// 点词弹窗（底部滑入）。
@@ -23,7 +26,15 @@ Future<void> showWordSheet(
   required DictionaryService dictService,
   required AppState state,
   WordOrigin? origin,
+  String sentence = '',
 }) {
+  // 查词自动朗读（M15，设置页开关，默认关）：弹窗打开自动念一次
+  // 所点词本身（系统 TTS，与标题行小喇叭同一条路）。
+  if (state.autoSpeakWord) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      TtsService().speakWord(result.surface, american: true);
+    });
+  }
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -34,6 +45,7 @@ Future<void> showWordSheet(
       dictService: dictService,
       state: state,
       origin: origin,
+      sentence: sentence,
     ),
   );
 }
@@ -44,11 +56,15 @@ class _WordSheet extends StatelessWidget {
   final AppState state;
   final WordOrigin? origin;
 
+  /// 所点词所在的整句（M15）：AI 查词结合语境用；非阅读场景为空。
+  final String sentence;
+
   const _WordSheet({
     required this.result,
     required this.dictService,
     required this.state,
     this.origin,
+    this.sentence = '',
   });
 
   void _openWord(BuildContext context, String word) {
@@ -188,6 +204,36 @@ class _WordSheet extends StatelessWidget {
                 if (entry == null) ...[
                   const SizedBox(height: 10),
                   Text('这个词还没有收录进词典。', style: theme.textTheme.bodyMedium),
+                  // 连字符复合词（M15）：整词没收录时把组成单词列出来，
+                  // 逐个可点查（如 winnipeg-based → winnipeg / based）。
+                  if (hyphenParts(result.surface).length > 1) ...[
+                    const SizedBox(height: 14),
+                    Text('组成单词',
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.w700,
+                        )),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final part in hyphenParts(result.surface))
+                          ActionChip(
+                            label: Text(part),
+                            avatar: const Icon(Icons.search, size: 16),
+                            onPressed: () => _openWord(context, part),
+                          ),
+                      ],
+                    ),
+                  ],
+                  // AI 兜底（M15）：基本义 + 本句语境义，结果缓存。
+                  const SizedBox(height: 16),
+                  AiMeaningBlock(
+                    word: result.surface,
+                    sentence: sentence,
+                    state: state,
+                  ),
                 ] else ...[
                   // 原形栏：与所点词不同才出现；整行可点（涟漪），叠出原形弹窗
                   if (result.lemma != result.surface)
@@ -356,6 +402,82 @@ class _WordSheet extends StatelessWidget {
                                     ),
                                   ],
                                 ],
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+                  // 常用短语（M15）：短语表里含本词原形的搭配，整行
+                  // 可点开短语卡（意思 + 组成单词）；数据未到位时整栏
+                  // 不出现。
+                  Builder(
+                    builder: (context) {
+                      final phrases = dictService.phrasesForWord(entry.word);
+                      if (phrases.isEmpty) return const SizedBox.shrink();
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 14),
+                          Text('常用短语',
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                color: theme.colorScheme.primary,
+                                fontWeight: FontWeight.w700,
+                              )),
+                          const SizedBox(height: 8),
+                          for (final p in phrases)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: Material(
+                                color: theme.colorScheme.surfaceContainerHighest,
+                                borderRadius: BorderRadius.circular(12),
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(12),
+                                  onTap: () => showPhraseSheet(
+                                    context,
+                                    surfaceText: p.phrase,
+                                    entry: p,
+                                    dictService: dictService,
+                                    state: state,
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 12, vertical: 9),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                p.phrase,
+                                                style: theme.textTheme.bodyMedium
+                                                    ?.copyWith(
+                                                  fontWeight: FontWeight.w600,
+                                                  fontFamily: state.appearance
+                                                      .fontFamily.fontFamily,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                p.zh,
+                                                style: theme.textTheme.bodySmall
+                                                    ?.copyWith(
+                                                  color: theme.colorScheme
+                                                      .onSurfaceVariant,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Icon(Icons.chevron_right,
+                                            size: 18,
+                                            color: theme.colorScheme.primary),
+                                      ],
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
                         ],

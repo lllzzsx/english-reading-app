@@ -9,6 +9,7 @@ import '../appearance.dart';
 import '../fav_highlight.dart';
 import '../feed.dart';
 import '../models.dart';
+import '../phrases.dart';
 import '../progress.dart';
 import '../sentence.dart';
 import '../services.dart';
@@ -18,6 +19,7 @@ import '../translation.dart';
 import '../widgets/analysis_sheet.dart';
 import '../widgets/cover_image.dart';
 import '../widgets/number_sheet.dart';
+import '../widgets/phrase_sheet.dart';
 import '../widgets/word_sheet.dart';
 import 'listen_page.dart';
 
@@ -244,6 +246,12 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
       _selPara = para;
       _selWord = wordOrdinal;
     });
+    // 本句语境（M15）：AI 查未收录词时把整句一起喂过去。
+    final paraText = para == kTitlePara
+        ? widget.article.title
+        : widget.article.paragraphs[para];
+    final sentence = extractRangeText(
+        paraText, sentenceRangeForWord(paraText, wordOrdinal));
     // 数字 token（M14）不走词典，弹数字卡；其余照旧弹词框。
     // 弹窗关掉（下滑/点遮罩/返回都算）后清掉这个词的高亮（M5 反馈 3）；
     // 叠出的原形/衍生词弹窗关一层不触发——最外层这张的 Future 还没完，
@@ -255,6 +263,7 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
             result: widget.dictService.lookup(word),
             dictService: widget.dictService,
             state: widget.state,
+            sentence: sentence,
             origin: WordOrigin(
               articleId: widget.article.id,
               articleTitle: widget.article.title,
@@ -270,6 +279,34 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
         });
       }
     });
+  }
+
+  /// 点中短语（M15）：选句模式下扩选到整段短语；平时弹短语卡
+  /// （文中原形 + 意思 + 组成单词可点）。
+  void _onPhraseTap(int para, PhraseSpan span) {
+    if (_picking && para == _pickPara) {
+      setState(() {
+        final lo = span.start < _pickAnchor ? span.start : _pickAnchor;
+        final hi = span.end > _pickAnchor ? span.end : _pickAnchor;
+        _pickRange = WordRange(lo, hi);
+      });
+      return;
+    }
+    final paraText = para == kTitlePara
+        ? widget.article.title
+        : widget.article.paragraphs[para];
+    final surface =
+        extractRangeText(paraText, WordRange(span.start, span.end));
+    final sentence = extractRangeText(
+        paraText, sentenceRangeForWord(paraText, span.start));
+    showPhraseSheet(
+      context,
+      surfaceText: surface,
+      entry: span.entry,
+      dictService: widget.dictService,
+      state: widget.state,
+      sentence: sentence,
+    );
   }
 
   void _onLongPressWord(int para, int wordOrdinal) {
@@ -486,33 +523,31 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final article = widget.article;
-    return AnimatedBuilder(
-      animation: widget.state,
-      builder: (context, _) {
-        final fav = widget.state.favArticles.contains(article.id);
-        // 正文样式走全 App 共用的字体设置（M5 阶段 B：字体只在设置页调，
-        // 行高 1.55 是阶段 A 收紧后的值，buildReaderTextStyle 默认即此）。
-        final baseStyle = buildReaderTextStyle(
-          widget.state.appearance,
-          color: theme.colorScheme.onSurface,
-        );
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(article.source,
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w600)),
-            actions: [
-              IconButton(
-                icon: const Icon(Icons.text_fields_rounded),
-                tooltip: '外观与字号',
-                onPressed: () => _showAppearanceSheet(context),
-              ),
-              IconButton(
-                icon: const Icon(Icons.play_circle_outline),
-                tooltip: '朗读模式',
-                onPressed: _openListenMode,
-              ),
-              AnimatedScale(
+    // M15 闪烁修复：顶栏原来在整页 AnimatedBuilder 里，任何 state
+    // 通知（滚动停下存进度、译文回来、收藏变化）都把三个顶栏图标
+    // 整组重建，滚动时肉眼可见地闪。现在顶栏静态挂 Scaffold，
+    // 只有星标自己订阅 state；正文的 AnimatedBuilder 只包 body。
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(article.source,
+            style: theme.textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w600)),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.text_fields_rounded),
+            tooltip: '外观与字号',
+            onPressed: () => _showAppearanceSheet(context),
+          ),
+          IconButton(
+            icon: const Icon(Icons.play_circle_outline),
+            tooltip: '朗读模式',
+            onPressed: _openListenMode,
+          ),
+          AnimatedBuilder(
+            animation: widget.state,
+            builder: (context, _) {
+              final fav = widget.state.favArticles.contains(article.id);
+              return AnimatedScale(
                 scale: fav ? 1.15 : 1.0,
                 duration: const Duration(milliseconds: 180),
                 curve: Curves.easeOutBack,
@@ -522,25 +557,37 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                   tooltip: '收藏文章',
                   onPressed: () => widget.state.toggleArticle(article.id),
                 ),
-              ),
-            ],
-            bottom: PreferredSize(
-              preferredSize: const Size.fromHeight(2.5),
-              child: ValueListenableBuilder<double>(
-                valueListenable: _scrollProgress,
-                builder: (context, progress, _) => LinearProgressIndicator(
-                  value: progress,
-                  minHeight: 2.5,
-                  backgroundColor:
-                      theme.colorScheme.outlineVariant.withOpacity(0.25),
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    theme.colorScheme.primary.withOpacity(0.75),
-                  ),
-                ),
+              );
+            },
+          ),
+        ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(2.5),
+          child: ValueListenableBuilder<double>(
+            valueListenable: _scrollProgress,
+            builder: (context, progress, _) => LinearProgressIndicator(
+              value: progress,
+              minHeight: 2.5,
+              backgroundColor:
+                  theme.colorScheme.outlineVariant.withOpacity(0.25),
+              valueColor: AlwaysStoppedAnimation<Color>(
+                theme.colorScheme.primary.withOpacity(0.75),
               ),
             ),
           ),
-          body: Stack(
+        ),
+      ),
+      body: AnimatedBuilder(
+        animation: widget.state,
+        builder: (context, _) {
+          // 正文样式走全 App 共用的字体设置（M5 阶段 B：字体只在设置
+          // 页调，行高 1.55 是阶段 A 收紧后的值，buildReaderTextStyle
+          // 默认即此）。
+          final baseStyle = buildReaderTextStyle(
+            widget.state.appearance,
+            color: theme.colorScheme.onSurface,
+          );
+          return Stack(
             children: [
               NotificationListener<ScrollNotification>(
                 onNotification: (n) {
@@ -603,6 +650,10 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                         enabled: widget.state.highlightFavs,
                       ),
                       favColor: theme.colorScheme.primary,
+                      phraseSpans:
+                          widget.dictService.phraseSpansFor(article.title),
+                      phraseColor: theme.colorScheme.tertiary,
+                      onPhraseTap: (span) => _onPhraseTap(kTitlePara, span),
                       onTap: (wordOrdinal, word) =>
                           _onWordTap(kTitlePara, wordOrdinal, word),
                       onLongPressWord: (wordOrdinal) =>
@@ -696,6 +747,10 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                             enabled: widget.state.highlightFavs,
                           ),
                           favColor: theme.colorScheme.primary,
+                          phraseSpans: widget.dictService
+                              .phraseSpansFor(article.paragraphs[i]),
+                          phraseColor: theme.colorScheme.tertiary,
+                          onPhraseTap: (span) => _onPhraseTap(i, span),
                           onTap: (wordOrdinal, word) =>
                               _onWordTap(i, wordOrdinal, word),
                           onLongPressWord: (wordOrdinal) =>
@@ -729,9 +784,9 @@ class _ReaderPageState extends State<ReaderPage> with WidgetsBindingObserver {
                   child: _pickBar(context),
                 ),
             ],
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
@@ -1050,6 +1105,14 @@ class _TappableParagraph extends StatefulWidget {
   /// fav_highlight.favWordOrdinals 算好）与下划线颜色（主题主色）。
   final Set<int> favOrdinals;
   final Color? favColor;
+
+  /// 短语命中（M15）：本段命中的短语段（父级用
+  /// DictionaryService.phraseSpansFor 算好）。命中词带第三色虚线
+  /// 下划线（与收藏的主色虚线区分），点按走 [onPhraseTap] 弹短语
+  /// 卡而不是单词卡；[onPhraseTap] 为 null 时退回普通点词。
+  final List<PhraseSpan> phraseSpans;
+  final Color? phraseColor;
+  final void Function(PhraseSpan span)? onPhraseTap;
   final void Function(int wordOrdinal, String word) onTap;
   final void Function(int wordOrdinal) onLongPressWord;
   final void Function(int wordOrdinal) onDragWord;
@@ -1069,6 +1132,9 @@ class _TappableParagraph extends StatefulWidget {
     required this.pickBg,
     this.favOrdinals = const {},
     this.favColor,
+    this.phraseSpans = const [],
+    this.phraseColor,
+    this.onPhraseTap,
     required this.onTap,
     required this.onLongPressWord,
     required this.onDragWord,
@@ -1136,9 +1202,18 @@ class _TappableParagraphState extends State<_TappableParagraph> {
       final inPick = widget.pickRange?.contains(ord) ?? false;
       final inJump = widget.jumpRange?.contains(ord) ?? false;
       final isFav = widget.favOrdinals.contains(ord);
+      final span = phraseSpanAt(widget.phraseSpans, ord);
       final mark = resolveWordMark(
           tapped: tapped, inPickOrJump: inPick || inJump, isFav: isFav);
-      final rec = TapGestureRecognizer()..onTap = () => widget.onTap(ord, tok);
+      final rec = TapGestureRecognizer()
+        ..onTap = () {
+          // 短语内的词：优先弹短语卡（选句模式下父级会改走扩选）。
+          if (span != null && widget.onPhraseTap != null) {
+            widget.onPhraseTap!(span);
+          } else {
+            widget.onTap(ord, tok);
+          }
+        };
       _recognizers.add(rec);
       var style = widget.baseStyle;
       if (mark == WordMark.pick) {
@@ -1160,6 +1235,20 @@ class _TappableParagraphState extends State<_TappableParagraph> {
           decoration: TextDecoration.underline,
           decorationStyle: TextDecorationStyle.dotted,
           decorationColor: widget.favColor,
+          decorationThickness: 1.4,
+        );
+      }
+      // 短语标注（M15）：与收藏标注同为「线」样式但换第三色，未收藏
+      // 的短语词常驻虚线提示「这一串可以整段点」；收藏色优先
+      // （同一词既收藏又在短语里时只画收藏线）。
+      if (!isFav &&
+          span != null &&
+          mark == WordMark.none &&
+          widget.phraseColor != null) {
+        style = style.copyWith(
+          decoration: TextDecoration.underline,
+          decorationStyle: TextDecorationStyle.dotted,
+          decorationColor: widget.phraseColor,
           decorationThickness: 1.4,
         );
       }

@@ -143,6 +143,80 @@ int wordOrdinalAtCharOffset(List<String> tokens, int charOffset) {
   return lastWordOrd ?? -1;
 }
 
+/// 某个词所在的整句范围（M15，纯函数）：AI 查词要把「本句」喂给
+/// 引擎，先得知道点中的词在哪句话里。句子边界 = 紧跟在词后的
+/// 句末标点 token（. ! ? ，可带收尾引号/括号）。小数点（如 3.5）
+/// 在分词时是数字 token 的一部分、缩写（U.S.）会误切——前者天然
+/// 安全，后者可接受（语境多给/少给半句不影响理解）。段里没有词
+/// 或序号越界时返回整段范围。
+WordRange sentenceRangeForWord(String paragraph, int wordOrdinal) {
+  final tokens = tokenizeParagraph(paragraph);
+  final ordinals = wordOrdinalsOf(tokens);
+  final wordCount = ordinals.where((o) => o >= 0).length;
+  if (wordCount == 0) return const WordRange(0, 0);
+  final target = wordOrdinal.clamp(0, wordCount - 1);
+  final ender = RegExp(r'''^[.!?]["'”’)\]]*$''');
+  var start = 0;
+  var end = wordCount - 1;
+  var prevBoundary = -1; // 上一个句末词的序号
+  for (var i = 0; i < tokens.length; i++) {
+    final ord = ordinals[i];
+    if (ord < 0) continue;
+    // 本词之后紧贴的非空白 token 是句末标点 → 本词是一句的末词。
+    var j = i + 1;
+    var isEnd = false;
+    while (j < tokens.length && ordinals[j] < 0) {
+      final t = tokens[j].trim();
+      if (t.isEmpty) {
+        j++;
+        continue;
+      }
+      isEnd = ender.hasMatch(t);
+      break;
+    }
+    if (isEnd) {
+      if (ord < target) prevBoundary = ord;
+      if (ord >= target && end == wordCount - 1) end = ord;
+    }
+  }
+  start = prevBoundary + 1;
+  if (target < start) start = target;
+  if (end < target) end = target;
+  return WordRange(start, end);
+}
+
+/// 按词序号范围精确提取原文（M15）：与 [extractSentenceText] 的
+/// 区别在结尾处理——分隔 token 会把句末标点与空格并成一段
+/// （如 ". "），旧函数的「不以空白开头就带上」会因此多吞下一个
+/// 词。本函数结尾只带紧贴的纯标点 token，短语原文与本句语境
+/// 提取要求精确停在句末，用它。
+String extractRangeText(String paragraph, WordRange range) {
+  final tokens = tokenizeParagraph(paragraph);
+  final ordinals = wordOrdinalsOf(tokens);
+  final wordCount = ordinals.where((o) => o >= 0).length;
+  if (wordCount == 0) return '';
+  final s = range.start.clamp(0, wordCount - 1);
+  final e = range.end.clamp(s, wordCount - 1);
+  var startTok = ordinals.indexOf(s);
+  var endTok = ordinals.indexOf(e);
+  if (startTok < 0 || endTok < 0) return '';
+  final punct = RegExp(r'''^[.!?,;:"'“”‘’()\[\]…—-]+$''');
+  // 起点只带「贴着本词的开引号/括号」类标点；含句末标点的分隔段
+  // （". " 之类）是上一句的尾巴，不能吞进来。
+  final openPunct = RegExp(r'''^[:"'“‘(\[\{—-]+$''');
+  while (startTok > 0) {
+    final t = tokens[startTok - 1].trim();
+    if (t.isEmpty || !openPunct.hasMatch(t)) break;
+    startTok--;
+  }
+  while (endTok < tokens.length - 1) {
+    final t = tokens[endTok + 1].trim();
+    if (t.isEmpty || !punct.hasMatch(t)) break;
+    endTok++;
+  }
+  return tokens.sublist(startTok, endTok + 1).join().trim();
+}
+
 /// 句子分析的缓存键：对句子原文做 FNV-1a 32 位哈希（实现简单、无依赖、
 /// 跨运行稳定，不像 String.hashCode 那样只保证进程内一致）。
 /// 同一句（文本相同）永远同一个键，改一个词就是另一条。

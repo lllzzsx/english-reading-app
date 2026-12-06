@@ -14,6 +14,7 @@ import 'store.dart';
 import 'translation.dart';
 import 'widgets/cover_image.dart';
 import 'word_ai.dart';
+import 'word_meaning_ai.dart';
 
 /// 全局状态（M3 起持久化：收藏、已读、设置、译文缓存杀 App 重开还在）。
 ///
@@ -131,6 +132,10 @@ class AppState extends ChangeNotifier {
   /// 带虚线下划线；默认开，设置页可关，随 store 持久化。
   bool highlightFavs = true;
 
+  /// 查词自动朗读开关（M15）：点词弹窗与查词详情页打开时自动
+  /// 朗读单词一次；默认关，设置页可开，随 store 持久化。
+  bool autoSpeakWord = false;
+
   /// 句子收藏（独立模块，与文章收藏/生词本分开存、分开展示）。
   final List<SentenceFav> favSentences = [];
 
@@ -148,6 +153,11 @@ class AppState extends ChangeNotifier {
   /// AI 单词补全缓存：key = 原形 lemma，value = {raw, ts, engine}。
   /// 同词只补一次（M5 阶段 D），补全内容在详情页标注「AI 生成」。
   final Map<String, Map<String, dynamic>> wordCompletions = {};
+
+  /// AI 未收录词查询缓存（M15）：key = 词/短语的小写形，
+  /// value = {raw, ts, engine, sentence}。sentence 是查询时用的
+  /// 句子：语境义只对那一句算数，句子对不上时只认基本义。
+  final Map<String, Map<String, dynamic>> aiWordMeanings = {};
 
   /// 生词复习状态：lemma -> 复习记录（排期见 review.dart）。
   /// 只对已收藏的词有意义；新收藏的词无记录 = 立即到期，自动入队。
@@ -268,12 +278,14 @@ class AppState extends ChangeNotifier {
     ttsPitch = store.ttsPitch;
     ttsVoiceName = store.ttsVoiceName;
     highlightFavs = store.highlightFavs;
+    autoSpeakWord = store.autoSpeakWord;
     translations.addAll(store.loadTranslations());
     library = store.loadLibrary();
     coverCache.addAll(store.loadCoverCache());
     favSentences.addAll(store.loadSentenceFavs());
     sentenceAnalyses.addAll(store.loadSentenceAnalyses());
     wordCompletions.addAll(store.loadWordCompletions());
+    aiWordMeanings.addAll(store.loadAiWordMeanings());
     reviewRecords.addAll(store.loadReviewRecords());
     readingLog.addAll(store.loadReadingLog());
     ready = true;
@@ -447,6 +459,14 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ---------- 查词自动朗读（M15） ----------
+
+  Future<void> setAutoSpeakWord(bool v) async {
+    autoSpeakWord = v;
+    await store.saveAutoSpeakWord(v);
+    notifyListeners();
+  }
+
   // ---------- 句子收藏 ----------
 
   /// 某位置的句子是否已收藏（选句操作条上星标的状态来源）。
@@ -558,6 +578,53 @@ class AppState extends ChangeNotifier {
     await store.saveWordCompletions(wordCompletions);
     notifyListeners();
     return parseWordCompletion(outcome.text, engineId: outcome.engine.id);
+  }
+
+  // ---------- AI 未收录词查询（M15） ----------
+
+  /// 查缓存里的 AI 释义（不发请求）；没有返回 null。
+  /// [forSentence] 给出时还会校验缓存里的句子与它一致——语境义
+  /// 只对查询时那一句算数；基本义不挑句子，命中即返回（此时
+  /// 返回结果的 contextual 仍是旧句子的，界面靠 sentence 一起
+  /// 校验，见 [aiWordSentenceFor]）。
+  AiWordMeaning? aiWordMeaningFor(String word) {
+    final hit = aiWordMeanings[word.toLowerCase()];
+    final raw = hit?['raw'] as String?;
+    if (raw == null || raw.isEmpty) return null;
+    return parseAiWordMeaning(raw, engineId: (hit?['engine'] as String?) ?? '');
+  }
+
+  /// 缓存里这条释义是结合哪句查的（没缓存返回 null）。
+  String? aiWordSentenceFor(String word) =>
+      aiWordMeanings[word.toLowerCase()]?['sentence'] as String?;
+
+  /// 查一个未收录词/短语：缓存有且（没给句子或句子一致）直接用
+  /// 缓存；否则走双引擎查一次并落缓存。两个 Key 都没填时抛
+  /// TranslationError，界面提示去设置页。
+  Future<AiWordMeaning> fetchAiWordMeaning(String word,
+      {String sentence = ''}) async {
+    final key = word.toLowerCase();
+    final cached = aiWordMeaningFor(word);
+    if (cached != null &&
+        (sentence.isEmpty || aiWordSentenceFor(word) == sentence)) {
+      return cached;
+    }
+    final outcome = await translationService.explainWord(
+      word: word,
+      sentence: sentence,
+      primary: primaryEngine,
+      deepseekKey: apiKey,
+      zhipuKey: zhipuApiKey,
+    );
+    aiWordMeanings[key] = {
+      'raw': outcome.text,
+      'ts': DateTime.now().millisecondsSinceEpoch,
+      'engine': outcome.engine.id,
+      'sentence': sentence,
+    };
+    await store.saveAiWordMeanings(aiWordMeanings);
+    notifyListeners();
+    return parseAiWordMeaning(outcome.text, engineId: outcome.engine.id);
   }
 
   // ---------- 生词复习 ----------

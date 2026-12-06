@@ -8,6 +8,7 @@ import '../services.dart';
 import '../state.dart';
 import '../translation.dart';
 import '../tts.dart';
+import '../widgets/phrase_sheet.dart';
 import '../widgets/tier_badge.dart';
 
 /// 查词详情页（M5 阶段 D）：搜索/形近词/衍生词点进来都落到这一页。
@@ -46,6 +47,19 @@ class _WordDetailPageState extends State<WordDetailPage> {
   String? _aiError;
 
   DictEntry get _entry => widget.result.entry!;
+
+  @override
+  void initState() {
+    super.initState();
+    // 查词自动朗读（M15，设置页开关，默认关）：详情页打开自动念
+    // 一次（美音，与页面发音按钮同一条路：有道在线优先、系统
+    // TTS 兜底）。
+    if (widget.state.autoSpeakWord) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _playVoice(true);
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -115,6 +129,7 @@ class _WordDetailPageState extends State<WordDetailPage> {
     final similar =
         similarWords(entry.word, widget.data.dict.keys);
     final derivatives = widget.dictService.derivativeItemsFor(entry);
+    final phrases = widget.dictService.phrasesForWord(entry.word);
     return AnimatedBuilder(
       animation: widget.state,
       builder: (context, _) {
@@ -305,6 +320,68 @@ class _WordDetailPageState extends State<WordDetailPage> {
                       ),
                   ],
                 ),
+              ],
+              // 常用短语（M15）：短语表里含本词的搭配，点开短语卡
+              // （意思 + 组成单词可点）；数据未到位时整栏不出现。
+              if (phrases.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                _sectionTitle(context, '常用短语'),
+                const SizedBox(height: 8),
+                for (final p in phrases)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Material(
+                      color: theme.colorScheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(12),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => showPhraseSheet(
+                          context,
+                          surfaceText: p.phrase,
+                          entry: p,
+                          dictService: widget.dictService,
+                          state: widget.state,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 9),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      p.phrase,
+                                      style:
+                                          theme.textTheme.bodyMedium?.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                        fontFamily: widget.state.appearance
+                                            .fontFamily.fontFamily,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      p.zh,
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(
+                                        color:
+                                            theme.colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Icon(Icons.chevron_right,
+                                  size: 18,
+                                  color: theme.colorScheme.primary),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
               ],
               const SizedBox(height: 24),
               const Divider(),

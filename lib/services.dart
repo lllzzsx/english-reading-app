@@ -4,6 +4,8 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import 'derivatives.dart';
 import 'models.dart';
+import 'phrases.dart';
+import 'sentence.dart';
 
 /// 数据层：从 assets 加载文章与词典，全部离线可用。
 class DataService {
@@ -11,6 +13,8 @@ class DataService {
   Map<String, DictEntry> dict = {};
   Map<String, String> lemmaIndex = {}; // 词形 -> 原形（原形词条 exchange 展开）
   Map<String, String> ownLemma = {}; // 词形 -> 原形（词形行自身 0: 断言，优先级最高）
+  Map<String, PhraseEntry> phrases = {}; // 短语表（M15）：原形短语 -> 条目
+  Map<String, List<PhraseEntry>> phrasesByWord = {}; // 组成词原形 -> 含它的短语
   bool loaded = false;
 
   /// 读一个顶层为 JSON 对象的 asset 文件。
@@ -212,6 +216,18 @@ class DataService {
     ]);
     ownLemma = ownJson.map((k, v) => MapEntry(k, v.toString()));
 
+    // 短语表（M15）：增益数据，文件缺失/损坏时静默降级为空表，
+    // 不能拖垮词典主数据加载。
+    try {
+      final phrasesRaw =
+          jsonDecode(await rootBundle.loadString('assets/phrases.json'));
+      phrases = parsePhrasesJson(phrasesRaw);
+      phrasesByWord = indexPhrasesByWord(phrases);
+    } catch (_) {
+      phrases = {};
+      phrasesByWord = {};
+    }
+
     loaded = true;
   }
 }
@@ -302,6 +318,25 @@ class DictionaryService {
 
   /// 只取还原后的原形（M13 收藏标注用：正文词形 → 生词本收藏的键）。
   String resolveLemma(String token) => lookup(token).lemma;
+
+  /// 这个词（原形）的常用短语（M15）：短语数据未到位时为空表，
+  /// 界面整栏不显示。
+  List<PhraseEntry> phrasesForWord(String word) =>
+      data.phrasesByWord[word.toLowerCase()] ?? const [];
+
+  /// 一段正文里的短语命中（M15）：逐词还原原形后做最长匹配，
+  /// 返回单词序号口径的命中段（与点词/选句共用同一序号空间）。
+  List<PhraseSpan> phraseSpansFor(String text) {
+    if (data.phrases.isEmpty) return const [];
+    final tokens = tokenizeParagraph(text);
+    final ordinals = wordOrdinalsOf(tokens);
+    final lemmas = <String>[];
+    for (var i = 0; i < tokens.length; i++) {
+      if (ordinals[i] < 0) continue;
+      lemmas.add(resolveLemma(tokens[i]).toLowerCase());
+    }
+    return matchPhraseSpans(lemmas, data.phrases);
+  }
 
   /// 查词（三段式）：
   /// 1) 大小写感知（M11）：点到的词含大写时先按原样直查（prop 层

@@ -445,6 +445,15 @@ class AppStore {
     await _flush();
   }
 
+  /// 查词自动朗读开关（M15）：点词弹窗/查词详情页打开时自动念
+  /// 一次单词；默认关，键缺失按关处理。
+  bool get autoSpeakWord => _doc['auto_speak_word'] as bool? ?? false;
+
+  Future<void> saveAutoSpeakWord(bool v) async {
+    _doc['auto_speak_word'] = v;
+    await _flush();
+  }
+
   String get ttsVoiceName => _doc['tts_voice'] as String? ?? '';
   Future<void> saveTtsVoiceName(String v) async {
     _doc['tts_voice'] = v;
@@ -581,6 +590,23 @@ class AppStore {
   Future<void> saveWordCompletions(
       Map<String, Map<String, dynamic>> cache) async {
     _doc['word_completions'] = pruneTranslationCache(cache, 300);
+    await _flush();
+  }
+
+  /// AI 未收录词查询缓存（M15）：键 = 词/短语的小写形，值 =
+  /// {raw, ts, engine, sentence}；与补全缓存同一套剪枝口径。
+  Map<String, Map<String, dynamic>> loadAiWordMeanings() {
+    final raw = _doc['ai_word_meanings'];
+    if (raw is Map) {
+      return raw.map(
+          (k, v) => MapEntry(k.toString(), (v as Map).cast<String, dynamic>()));
+    }
+    return {};
+  }
+
+  Future<void> saveAiWordMeanings(
+      Map<String, Map<String, dynamic>> cache) async {
+    _doc['ai_word_meanings'] = pruneTranslationCache(cache, 300);
     await _flush();
   }
 
