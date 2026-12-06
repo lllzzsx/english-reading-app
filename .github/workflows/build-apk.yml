@@ -25,11 +25,36 @@ jobs:
           channel: stable
           cache: true
 
+      # The snapshot push cannot carry binary files, so the Gradle wrapper
+      # jar and launcher icons are not in the repo. Regenerate the Android
+      # platform scaffold (does not touch lib/, test/ or assets/).
       - name: Regenerate Android scaffold (wrapper jar, icons)
         run: flutter create --platforms=android --project-name english_reading_app .
 
+      # flutter create may overwrite the template MainActivity.kt; our custom
+      # one carries the reading_app/tts platform channel, so restore it from
+      # the repo if it was touched. Same for app/build.gradle, which carries
+      # the fixed-signing config (M16) the template does not know about.
       - name: Restore custom MainActivity (TTS channel)
-        run: git checkout -- android/app/src/main/kotlin || true
+        run: git checkout -- android/app/src/main/kotlin android/app/build.gradle || true
+
+      # Fixed release signing (M16): every build signed with the SAME
+      # permanent keystore, restored from Secrets, so Android accepts
+      # overlay installs and app data survives updates. Fail loudly when
+      # the secrets are missing instead of silently shipping an APK
+      # signed with a throwaway debug key.
+      - name: Restore release signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::KEYSTORE_BASE64 / KEYSTORE_PASSWORD secrets are not set"
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/upload-keystore.jks
+          printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=readingapp\nstoreFile=../upload-keystore.jks\n' "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > android/key.properties
+          echo "signing key restored"
 
       - name: Pub get
         run: flutter pub get
