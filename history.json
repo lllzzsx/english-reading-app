@@ -1,103 +1,104 @@
 {
-  "version": 1,
-  "urls": [
-    "https://www.bbc.co.uk/news/articles/cmdx1jkl51wlo?at_medium=RSS&at_campaign=rss",
-    "https://theconversation.com/friday-essay-literary-feuds-are-often-personal-but-they-are-evidence-of-a-culture-that-takes-literature-seriously-280720",
-    "https://www.bbc.co.uk/news/articles/cmrrgn7k29wdo?at_medium=RSS&at_campaign=rss",
-    "https://aeon.co/essays/programming-existed-before-code-it-will-survive-ai-too",
-    "https://aeon.co/essays/reading-schopenhauers-the-world-as-will-and-representation",
-    "https://psyche.co/ideas/schizophrenia-was-never-just-a-brain-disease",
-    "https://psyche.co/turning-points/my-grandparents-music-drove-me-mad-now-it-carries-me-home",
-    "https://theconversation.com/the-secret-history-behind-the-strategic-islands-donald-trump-refuses-to-relinquish-294247",
-    "https://www.theguardian.com/environment/2026/dec/04/justin-heath-ol-pejeta-conservancy-kenya-arrested-rhino-deaths-aoe",
-    "https://aeon.co/essays/what-can-we-learn-from-the-past-experience-of-el-nino",
-    "https://theconversation.com/colombias-peace-deal-is-10-years-old-its-war-economy-never-left-297928",
-    "https://www.theguardian.com/world/2026/dec/03/detention-nigerian-journalists-cyberstalking-law-daniel-ojukwu-fisayo-soyombo"
-  ],
-  "log": [
-    {
-      "date": "2026-12-04",
-      "band": "easy",
-      "score": 33.5,
-      "title": "Carney abandons 2030 climate target as his major projects bill advances",
-      "url": "https://www.bbc.co.uk/news/articles/cmdx1jkl51wlo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "date": "2026-12-04",
-      "band": "medium",
-      "score": 48.7,
-      "title": "Friday essay: literary feuds are often personal, but they are evidence of a culture that takes literature seriously",
-      "url": "https://theconversation.com/friday-essay-literary-feuds-are-often-personal-but-they-are-evidence-of-a-culture-that-takes-literature-seriously-280720"
-    },
-    {
-      "date": "2026-12-04",
-      "band": "hard",
-      "score": 62.1,
-      "title": "Jensen Huang says AI chips were smuggled into China in bruising Senate hearing",
-      "url": "https://www.bbc.co.uk/news/articles/cmrrgn7k29wdo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "date": "2026-12-05",
-      "band": "easy",
-      "score": 36.6,
-      "title": "What was coding?",
-      "url": "https://aeon.co/essays/programming-existed-before-code-it-will-survive-ai-too"
-    },
-    {
-      "date": "2026-12-05",
-      "band": "medium",
-      "score": 47.3,
-      "title": "Striving blind and raw",
-      "url": "https://aeon.co/essays/reading-schopenhauers-the-world-as-will-and-representation"
-    },
-    {
-      "date": "2026-12-05",
-      "band": "hard",
-      "score": 70.3,
-      "title": "Schizophrenia was never just a brain disease",
-      "url": "https://psyche.co/ideas/schizophrenia-was-never-just-a-brain-disease"
-    },
-    {
-      "date": "2026-12-06",
-      "band": "easy",
-      "score": 36.7,
-      "title": "Fairuz in the morning and Umm Kulthum at night",
-      "url": "https://psyche.co/turning-points/my-grandparents-music-drove-me-mad-now-it-carries-me-home"
-    },
-    {
-      "date": "2026-12-06",
-      "band": "medium",
-      "score": 49.0,
-      "title": "The secret history behind the strategic islands Donald Trump refuses to relinquish",
-      "url": "https://theconversation.com/the-secret-history-behind-the-strategic-islands-donald-trump-refuses-to-relinquish-294247"
-    },
-    {
-      "date": "2026-12-06",
-      "band": "hard",
-      "score": 65.5,
-      "title": "Arrest of wildlife reserve head sparks debate over conservation in Kenya",
-      "url": "https://www.theguardian.com/environment/2026/dec/04/justin-heath-ol-pejeta-conservancy-kenya-arrested-rhino-deaths-aoe"
-    },
-    {
-      "date": "2026-12-07",
-      "band": "easy",
-      "score": 36.8,
-      "title": "A colossal oscillation",
-      "url": "https://aeon.co/essays/what-can-we-learn-from-the-past-experience-of-el-nino"
-    },
-    {
-      "date": "2026-12-07",
-      "band": "medium",
-      "score": 47.5,
-      "title": "Colombia’s peace deal is 10 years old. Its war economy never left",
-      "url": "https://theconversation.com/colombias-peace-deal-is-10-years-old-its-war-economy-never-left-297928"
-    },
-    {
-      "date": "2026-12-07",
-      "band": "hard",
-      "score": 64.4,
-      "title": "Detention of Nigerian journalists under cyberstalking law prompts outrage",
-      "url": "https://www.theguardian.com/world/2026/dec/03/detention-nigerian-journalists-cyberstalking-law-daniel-ojukwu-fisayo-soyombo"
-    }
-  ]
+ "version": 1,
+ "urls": [
+  "https://www.bbc.co.uk/news/articles/cmdx1jkl51wlo?at_medium=RSS&at_campaign=rss",
+  "https://theconversation.com/friday-essay-literary-feuds-are-often-personal-but-they-are-evidence-of-a-culture-that-takes-literature-seriously-280720",
+  "https://www.bbc.co.uk/news/articles/cmrrgn7k29wdo?at_medium=RSS&at_campaign=rss",
+  "https://aeon.co/essays/programming-existed-before-code-it-will-survive-ai-too",
+  "https://aeon.co/essays/reading-schopenhauers-the-world-as-will-and-representation",
+  "https://psyche.co/ideas/schizophrenia-was-never-just-a-brain-disease",
+  "https://psyche.co/turning-points/my-grandparents-music-drove-me-mad-now-it-carries-me-home",
+  "https://theconversation.com/the-secret-history-behind-the-strategic-islands-donald-trump-refuses-to-relinquish-294247",
+  "https://www.theguardian.com/environment/2026/dec/04/justin-heath-ol-pejeta-conservancy-kenya-arrested-rhino-deaths-aoe",
+  "https://aeon.co/essays/what-can-we-learn-from-the-past-experience-of-el-nino",
+  "https://theconversation.com/colombias-peace-deal-is-10-years-old-its-war-economy-never-left-297928",
+  "https://www.theguardian.com/world/2026/dec/03/detention-nigerian-journalists-cyberstalking-law-daniel-ojukwu-fisayo-soyombo",
+  "https://www.theguardian.com/world/2026/dec/03/canada-human-rights-museum-palestine"
+ ],
+ "log": [
+  {
+   "date": "2026-12-04",
+   "band": "easy",
+   "score": 33.5,
+   "title": "Carney abandons 2030 climate target as his major projects bill advances",
+   "url": "https://www.bbc.co.uk/news/articles/cmdx1jkl51wlo?at_medium=RSS&at_campaign=rss"
+  },
+  {
+   "date": "2026-12-04",
+   "band": "medium",
+   "score": 48.7,
+   "title": "Friday essay: literary feuds are often personal, but they are evidence of a culture that takes literature seriously",
+   "url": "https://theconversation.com/friday-essay-literary-feuds-are-often-personal-but-they-are-evidence-of-a-culture-that-takes-literature-seriously-280720"
+  },
+  {
+   "date": "2026-12-04",
+   "band": "hard",
+   "score": 62.1,
+   "title": "Jensen Huang says AI chips were smuggled into China in bruising Senate hearing",
+   "url": "https://www.bbc.co.uk/news/articles/cmrrgn7k29wdo?at_medium=RSS&at_campaign=rss"
+  },
+  {
+   "date": "2026-12-05",
+   "band": "easy",
+   "score": 36.6,
+   "title": "What was coding?",
+   "url": "https://aeon.co/essays/programming-existed-before-code-it-will-survive-ai-too"
+  },
+  {
+   "date": "2026-12-05",
+   "band": "medium",
+   "score": 47.3,
+   "title": "Striving blind and raw",
+   "url": "https://aeon.co/essays/reading-schopenhauers-the-world-as-will-and-representation"
+  },
+  {
+   "date": "2026-12-05",
+   "band": "hard",
+   "score": 70.3,
+   "title": "Schizophrenia was never just a brain disease",
+   "url": "https://psyche.co/ideas/schizophrenia-was-never-just-a-brain-disease"
+  },
+  {
+   "date": "2026-12-06",
+   "band": "easy",
+   "score": 36.7,
+   "title": "Fairuz in the morning and Umm Kulthum at night",
+   "url": "https://psyche.co/turning-points/my-grandparents-music-drove-me-mad-now-it-carries-me-home"
+  },
+  {
+   "date": "2026-12-06",
+   "band": "medium",
+   "score": 49.0,
+   "title": "The secret history behind the strategic islands Donald Trump refuses to relinquish",
+   "url": "https://theconversation.com/the-secret-history-behind-the-strategic-islands-donald-trump-refuses-to-relinquish-294247"
+  },
+  {
+   "date": "2026-12-06",
+   "band": "hard",
+   "score": 65.5,
+   "title": "Arrest of wildlife reserve head sparks debate over conservation in Kenya",
+   "url": "https://www.theguardian.com/environment/2026/dec/04/justin-heath-ol-pejeta-conservancy-kenya-arrested-rhino-deaths-aoe"
+  },
+  {
+   "date": "2026-12-07",
+   "band": "easy",
+   "score": 36.8,
+   "title": "A colossal oscillation",
+   "url": "https://aeon.co/essays/what-can-we-learn-from-the-past-experience-of-el-nino"
+  },
+  {
+   "date": "2026-12-07",
+   "band": "medium",
+   "score": 47.5,
+   "title": "Colombia’s peace deal is 10 years old. Its war economy never left",
+   "url": "https://theconversation.com/colombias-peace-deal-is-10-years-old-its-war-economy-never-left-297928"
+  },
+  {
+   "date": "2026-12-07",
+   "band": "hard",
+   "score": 64.4,
+   "title": "Detention of Nigerian journalists under cyberstalking law prompts outrage",
+   "url": "https://www.theguardian.com/world/2026/dec/03/detention-nigerian-journalists-cyberstalking-law-daniel-ojukwu-fisayo-soyombo"
+  }
+ ]
 }
