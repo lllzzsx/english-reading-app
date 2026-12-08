@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
 
+import 'deepgram_tts.dart';
+
 /// 文章朗读：走平台通道调 Android 系统 TTS（原生侧在 MainActivity 里
 /// 用 android.speech.tts.TextToSpeech 实现，通道名 reading_app/tts）。
 ///
@@ -32,6 +34,20 @@ import 'package:flutter/services.dart';
 /// 原生侧与真机行为等 M4 装机验（见 M3d 报告）。
 class TtsService {
   static const channelName = 'reading_app/tts';
+
+  /// Deepgram 高音质引擎的全局注入点（M17）：AppState 构造时挂上
+  /// （见 state.dart），Key 现读 AppState 的当前值，设置页改完
+  /// 立刻生效。做成静态是因为 TtsService 在朗读页/词卡/详情页里
+  /// 都是随手 new 的、没有统一注入通道（同 CoverImageLoader
+  /// .onResult 的先例）。没挂上或没填 Key 时，本类的所有朗读
+  /// 与发音照旧走系统 TTS，一行行为都不变。
+  ///
+  /// 路由口径（speak / speakWord 共用）：Deepgram 启用时先走
+  /// Deepgram（合成 mp3 本地播放，见 deepgram_tts.dart）；这条路
+  /// 任何一步失败（断网/接口报错）都安静回退到下面的系统 TTS，
+  /// 界面无感知。语速/音调/声音是系统引擎的概念，Deepgram 模式
+  /// 下不生效（本期声音固定 aura-2-thalia-en，见 deepgram_tts.dart）。
+  static DeepgramTtsService? deepgram;
 
   final MethodChannel _channel;
 
@@ -72,9 +88,13 @@ class TtsService {
     return _channel.invokeMethod(method, args);
   }
 
-  /// 系统 TTS 是否可用（没装引擎/初始化失败/英文语音缺失都算不可用）。
+  /// 朗读是否可用：Deepgram 已启用（填了 Key）时直接算可用——
+  /// 它不依赖系统引擎，朗读页不能因为系统引擎缺失就把高音质
+  /// 朗读也拦下来。没启用时仍查原生引擎（原口径）。
   /// 通道不存在（非 Android 环境）也归为不可用，不抛错。
   Future<bool> isAvailable() async {
+    final dg = deepgram;
+    if (dg != null && dg.isConfigured) return true;
     try {
       final r = await _invoke('isAvailable');
       return r == true;
@@ -92,6 +112,23 @@ class TtsService {
   /// 查词发音都不受影响）。
   Future<bool> speak(String id, String text,
       {double? rate, double? pitch, String? voiceName}) async {
+    // Deepgram 优先（M17）：分片进度经 onRangeStart 回传（分片级
+    // 高亮，偏移相对本次朗读文本，与原生范围事件同一口径）；
+    // 全程播完后照常发 onUtteranceDone，朗读页的推进逻辑无感知。
+    // 被 stop 打断时 dg.speak 也返回 true（接管成立），迟到的
+    // done 事件由朗读页按 id/在播状态自行丢弃（原有纪律）。
+    final dg = deepgram;
+    if (dg != null && dg.isConfigured) {
+      final ok = await dg.speak(
+        text,
+        onChunkStart: (start, end) => onRangeStart?.call(id, start, end),
+      );
+      if (ok) {
+        onUtteranceDone?.call(id);
+        return true;
+      }
+      // Deepgram 路失败：dg 内部已停播，安静落到系统 TTS 重读整段。
+    }
     try {
       final r = await _invoke('speak', {
         'id': id,
@@ -171,6 +208,15 @@ class TtsService {
   }
 
   Future<void> stop() async {
+    // Deepgram 与系统 TTS 一起停：只停一边，另一边还出声就是事故。
+    final dg = deepgram;
+    if (dg != null) {
+      try {
+        await dg.stop();
+      } catch (_) {
+        // 停不下来也不打扰用户（同下）。
+      }
+    }
     try {
       await _invoke('stop');
     } catch (_) {
@@ -183,6 +229,15 @@ class TtsService {
   /// 原生侧在所求口音没装语音数据时会退到另一种英语口音。
   /// 引擎不可用/通道缺失返回 false，不抛错（调用方决定提示文案）。
   Future<bool> speakWord(String word, {required bool american}) async {
+    // Deepgram 优先（M17）：声音固定 aura-2-thalia-en（美音），
+    // 所以英音（en-GB）请求在 Deepgram 模式下也出这个声音——
+    // 本期取舍（声音不做选择），失败仍回退下面的系统 TTS 按
+    // 所求口音念。单词合成有缓存，重复点词第二次起零请求。
+    final dg = deepgram;
+    if (dg != null && dg.isConfigured) {
+      final ok = await dg.speakWord(word);
+      if (ok) return true;
+    }
     try {
       final r = await _invoke('speakWord', {
         'text': word,

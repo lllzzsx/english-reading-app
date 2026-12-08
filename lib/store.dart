@@ -550,6 +550,14 @@ class AppStore {
     await _flush();
   }
 
+  /// Deepgram 的 API Key（M17 高音质朗读用，同样只存手机本地）。
+  /// 空 = 高音质朗读关闭，朗读全部走系统 TTS（原行为）。
+  String get deepgramApiKey => _doc['deepgram_api_key'] as String? ?? '';
+  Future<void> saveDeepgramApiKey(String v) async {
+    _doc['deepgram_api_key'] = v;
+    await _flush();
+  }
+
   /// 主引擎标识：'deepseek'（默认）/ 'zhipu'，存的是 translation.dart 里
   /// TranslationEngine 的 id；解析在 state.dart 做，这里只存字符串。
   String get primaryEngineId => _doc['primary_engine'] as String? ?? 'deepseek';

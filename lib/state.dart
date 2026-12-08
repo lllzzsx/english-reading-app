@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import 'appearance.dart';
+import 'deepgram_tts.dart';
 import 'feed.dart';
 import 'models.dart';
 import 'progress.dart';
@@ -12,6 +13,7 @@ import 'services.dart';
 import 'stats.dart' as stats;
 import 'store.dart';
 import 'translation.dart';
+import 'tts.dart';
 import 'widgets/cover_image.dart';
 import 'word_ai.dart';
 import 'word_meaning_ai.dart';
@@ -38,6 +40,11 @@ class AppState extends ChangeNotifier {
   })  : translator = translator ?? DeepSeekClient(),
         zhipuTranslator = zhipuTranslator ?? ZhipuClient(),
         feedFetcher = feedFetcher ?? FeedFetcher() {
+    // Deepgram 高音质朗读（M17）：引擎挂到 TtsService 的全局注入点
+    // （理由见 tts.dart 的 deepgram 字段说明）；Key 现读本对象的
+    // deepgramApiKey 字段，设置页改完不用重建引擎、立刻生效。
+    TtsService.deepgram =
+        DeepgramTtsService(keyProvider: () => deepgramApiKey);
     // 封面加载诊断（M5 阶段 C）：每轮加载结束累计一次并持久化。
     CoverImageLoader.onResult = (ok) {
       if (ok) {
@@ -74,6 +81,11 @@ class AppState extends ChangeNotifier {
 
   /// 智谱 GLM API Key（备用引擎，手机本地，设置页填写）。
   String zhipuApiKey = '';
+
+  /// Deepgram API Key（M17 高音质朗读，手机本地，设置页填写）。
+  /// 空 = 高音质朗读关闭；非空时朗读/查词发音优先走 Deepgram，
+  /// 失败自动回退系统 TTS（路由在 tts.dart）。
+  String deepgramApiKey = '';
 
   /// 主引擎（默认 DeepSeek）；主引擎失败自动切另一个，见 translation.dart。
   TranslationEngine primaryEngine = TranslationEngine.deepseek;
@@ -265,6 +277,7 @@ class AppState extends ChangeNotifier {
     }
     apiKey = store.apiKey;
     zhipuApiKey = store.zhipuApiKey;
+    deepgramApiKey = store.deepgramApiKey;
     primaryEngine = TranslationEngine.fromId(store.primaryEngineId);
     feedUrl = store.feedUrl;
     for (final f in store.loadWordFavs()) {
@@ -339,6 +352,12 @@ class AppState extends ChangeNotifier {
   Future<void> setZhipuApiKey(String key) async {
     zhipuApiKey = key.trim();
     await store.saveZhipuApiKey(zhipuApiKey);
+    notifyListeners();
+  }
+
+  Future<void> setDeepgramApiKey(String key) async {
+    deepgramApiKey = key.trim();
+    await store.saveDeepgramApiKey(deepgramApiKey);
     notifyListeners();
   }
 

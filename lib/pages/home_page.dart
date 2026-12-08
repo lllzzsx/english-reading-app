@@ -551,6 +551,7 @@ class _HomePageState extends State<HomePage> {
       TextEditingController();
   late final TextEditingController _apiKeyController;
   late final TextEditingController _zhipuKeyController;
+  late final TextEditingController _deepgramKeyController;
   late final TextEditingController _feedUrlController;
 
   @override
@@ -558,6 +559,8 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     _apiKeyController = TextEditingController(text: widget.state.apiKey);
     _zhipuKeyController = TextEditingController(text: widget.state.zhipuApiKey);
+    _deepgramKeyController =
+        TextEditingController(text: widget.state.deepgramApiKey);
     _feedUrlController = TextEditingController(text: widget.state.feedUrl);
     // 打开 App 补拉：今天还没拉到远程数据就联网拉一次（拉不到不挡阅读）。
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -569,6 +572,7 @@ class _HomePageState extends State<HomePage> {
   void dispose() {
     _apiKeyController.dispose();
     _zhipuKeyController.dispose();
+    _deepgramKeyController.dispose();
     _feedUrlController.dispose();
     _librarySearchController.dispose();
     super.dispose();
@@ -1823,6 +1827,65 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(height: 4),
                 Text(
                   '两个 Key 都只存手机本地，不上传；一段只翻一次，翻完缓存（不分引擎），重复点不重复扣费。',
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: theme.colorScheme.outline, height: 1.5),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        // 高音质朗读（M17）：Deepgram Key 卡，与翻译卡同款式。
+        Card(
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: theme.colorScheme.outlineVariant),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.graphic_eq),
+                    const SizedBox(width: 8),
+                    Text('高音质朗读 · Deepgram',
+                        style: theme.textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700)),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _deepgramKeyController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Deepgram API Key',
+                    hintText: '留空 = 只用系统朗读',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    FilledButton.tonal(
+                      onPressed: () async {
+                        await widget.state
+                            .setDeepgramApiKey(_deepgramKeyController.text);
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Deepgram Key 已保存在手机本地')),
+                          );
+                        }
+                      },
+                      child: const Text('保存 Key'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '填了 Key 后，朗读模式与查词发音改用 Deepgram 的 Aura 声音（合成音频按段缓存在手机里，同一段不重复扣费）；没填、断网或接口出错时自动退回系统朗读，不影响使用。Key 只存手机本地，不上传。',
                   style: theme.textTheme.bodySmall
                       ?.copyWith(color: theme.colorScheme.outline, height: 1.5),
                 ),
