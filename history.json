@@ -16,7 +16,10 @@
     "https://www.theguardian.com/world/2026/dec/03/canada-human-rights-museum-palestine",
     "https://psyche.co/ideas/the-neuroscience-of-how-gaslighting-makes-you-doubt-your-own-mind",
     "https://aeon.co/essays/why-dont-voters-elect-women-women-do-lead-and-lead-well",
-    "https://www.bbc.co.uk/news/articles/cmd71jr7p5qzo?at_medium=RSS&at_campaign=rss"
+    "https://www.bbc.co.uk/news/articles/cmd71jr7p5qzo?at_medium=RSS&at_campaign=rss",
+    "https://aeon.co/essays/what-altered-states-reveal-about-the-shape-of-the-mind",
+    "https://www.bbc.co.uk/news/articles/ckvg2zlnn99po?at_medium=RSS&at_campaign=rss",
+    "https://www.bbc.co.uk/news/articles/cr930x87qz7go?at_medium=RSS&at_campaign=rss"
   ],
   "log": [
     {
@@ -123,6 +126,27 @@
       "score": 66.2,
       "title": "New stained-glass windows unveiled in Notre-Dame Cathedral",
       "url": "https://www.bbc.co.uk/news/articles/cmd71jr7p5qzo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-09",
+      "band": "easy",
+      "score": 38.0,
+      "title": "When I vanished",
+      "url": "https://aeon.co/essays/what-altered-states-reveal-about-the-shape-of-the-mind"
+    },
+    {
+      "date": "2026-12-09",
+      "band": "medium",
+      "score": 46.4,
+      "title": "Estonia questions whether Nato ready to fend off Russian threat by 2030",
+      "url": "https://www.bbc.co.uk/news/articles/ckvg2zlnn99po?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-09",
+      "band": "hard",
+      "score": 64.6,
+      "title": "French right-winger Lisnard shakes up presidential race and challenges front-runners",
+      "url": "https://www.bbc.co.uk/news/articles/cr930x87qz7go?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
