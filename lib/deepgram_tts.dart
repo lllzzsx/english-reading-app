@@ -11,14 +11,20 @@ import 'translation.dart' show sanitizeApiKey;
 /// Deepgram 高音质朗读（M17）：填了 Deepgram API Key 后，朗读改走
 /// Deepgram 的 Aura 声音（REST /v1/speak 合成 mp3 本地播放），
 /// 没填 Key 或这条路任何一步失败时，调用方（tts.dart 的 TtsService）
-/// 安静回退系统 TTS——本文件只负责 Deepgram 这一条路本身。
+/// 安静回退系统 TTS——本文件只负责 Deepgram 这一路本身。
 ///
 /// 设计要点：
 /// - 声音固定 aura-2-thalia-en（本期不做声音选择，见任务书）。
-/// - Deepgram REST 单次合成上限 2000 字符：文本先按句切分
-///   （[chunkTextForSpeech]，朗读时一句一片、单句仍受
-///   ≤ [deepgramMaxChunkChars] 字符的硬上限约束），
-///   逐片合成、逐片播放；当前片播放时预取下一片，段落内不留静默。
+/// - Deepgram REST 单次合成上限 2000 字符：文本先按句切分再打包
+///   成片（[chunkTextForSpeech]：约 [deepgramTargetChunkChars]
+///   字符一片、硬上限 [deepgramMaxChunkChars]），逐片合成、逐片
+///   播放；当前片播放时预取下一片，段落内不留静默。合成粒度与
+///   高亮计时在 M22 解耦：片是多句的（一口气读完，语调连贯），
+///   片内的时间轴仍按句/词两级估算（[SpeechTimeline]），估算
+///   误差照样在每个句界清零。
+/// - 进入朗读页即整篇预缓存（[DeepgramTtsService.precacheTexts]，
+///   M22）：按播放顺序把全篇分片逐片落盘，播到哪片都已在本地，
+///   不再中途等网络；与播放共用同一份 sha1 缓存与在飞去重。
 /// - 合成结果按 sha1(model + 文本) 落盘缓存（[deepgramCacheFileName]）：
 ///   同一段/同一个词第二次读直接播缓存，不重复请求、不重复扣费。
 /// - Key 由调用方经 keyProvider 现读（设置页改完立刻生效），
@@ -29,9 +35,15 @@ import 'translation.dart' show sanitizeApiKey;
 /// 本期固定声音（Deepgram Aura 2 美音女声）。
 const deepgramModel = 'aura-2-thalia-en';
 
-/// 分片字符上限：Deepgram REST /v1/speak 的硬上限是 2000 字符，
+/// 分片字符硬上限：Deepgram REST /v1/speak 的硬上限是 2000 字符，
 /// 留 200 余量给标点/空白口径差异。
 const deepgramMaxChunkChars = 1800;
+
+/// 分片目标字符数（软上限，M22）：句子逐句打包，片长达到这个数
+/// 就收片——500~800 字符约合 40~60 秒朗读，Aura 一口气读完语调
+/// 连贯，又不至于长到片内估算漂移失控（漂移靠句级窗口兜底，
+/// 见 [SpeechTimeline]）。单句比目标长时自己成片（仍受硬上限）。
+const deepgramTargetChunkChars = 700;
 
 const _deepgramEndpoint = 'https://api.deepgram.com/v1/speak';
 
@@ -58,19 +70,29 @@ class SpeechChunk {
   String toString() => 'SpeechChunk($start..$end, ${text.length} chars)';
 }
 
-/// 纯函数：把整段文本按句切成 ≤ [maxChars] 字符的分片。
+/// 纯函数：把整段文本切成 ≤ [maxChars] 字符的分片（合成粒度）。
 ///
 /// 先按句末标点（. ! ? …，含其后的收尾引号/括号）+ 空白切出句界，
-/// 再贪心打包：整句放得下就整句进片；单句本身超限时在词界硬切。
-/// [singleSentence] 为 true 时不打包：一句一片（超限的单句仍按
-/// 上限硬切）——朗读走这条口径，词级时长估算的漂移每句清零，
-/// 浅高亮也正好是一句一段（M20）。
-/// 返回的分片 text 是原文的逐字子串（片间空白不重复计入任何一片），
-/// 偏移可直接映射回原文。空白文本返回空列表。
+/// 再逐句打包：往当前片里续句，直到片长达到 [targetChars] 就收片
+/// （软上限：已经攒够长了就别再塞下一句，片与片之间留给播放器
+/// 换气）；单句本身超过 [maxChars] 时在词界硬切。打包只在句界
+/// 断开，分片 text 是原文的逐字子串（片间空白不重复计入任何
+/// 一片），偏移可直接映射回原文。空白文本返回空列表。
+///
+/// M22 口径：一片 = 多句的自然朗读单元（目标约 700 字符）。
+/// M20 的一句一片是为了让词级估算的漂移每句清零，但每句单独
+/// 合成一遍，Aura 的语调在每个句界都重置，真机听感是逐句断裂
+/// （主人原话「每一句都断也太难受了」）——漂移改由片内的两级
+/// 时间轴（[SpeechTimeline]）在句界清零，合成粒度与高亮计时
+/// 从此解耦。[targetChars] ≥ [maxChars] 时退化成纯按硬上限贪心。
 List<SpeechChunk> chunkTextForSpeech(String text,
-    {int maxChars = 1800, bool singleSentence = false}) {
+    {int maxChars = deepgramMaxChunkChars,
+    int targetChars = deepgramTargetChunkChars}) {
   if (maxChars <= 0) {
     throw ArgumentError.value(maxChars, 'maxChars', 'must be positive');
+  }
+  if (targetChars <= 0) {
+    throw ArgumentError.value(targetChars, 'targetChars', 'must be positive');
   }
   final sentences = _sentenceSpans(text);
   final chunks = <SpeechChunk>[];
@@ -124,22 +146,17 @@ List<SpeechChunk> chunkTextForSpeech(String text,
       }
       continue;
     }
-    if (singleSentence) {
-      // 一句一片：先收掉手头攒的（防御性，单句模式下本不该有残留），
-      // 这句自己成片。
-      flush();
-      chunks.add(SpeechChunk(text: text.substring(s, e), start: s, end: e));
-      continue;
-    }
     if (curStart < 0) {
       curStart = s;
       curEnd = e;
-    } else if (e - curStart <= maxChars) {
-      curEnd = e; // 这句和前面攒的合起来还没超限，续上。
-    } else {
+    } else if (curEnd - curStart >= targetChars || e - curStart > maxChars) {
+      // 已攒到目标长度（软上限），或再续这句会冲破硬上限：收片，
+      // 这句另起一片。只在句界断，语调在片内保持连贯。
       flush();
       curStart = s;
       curEnd = e;
+    } else {
+      curEnd = e; // 还没攒够，续上。
     }
   }
   flush();
@@ -261,36 +278,138 @@ List<(int, int, double)> speechWordWeights(String text) {
   ];
 }
 
+/// 一片文本的两级时间轴（M22）：片内先按句、再按词分配时长。
+///
+/// 没有逐词时间戳时的近似估算。旧做法（M18/M20）是在整片上按
+/// 词权重一层摊时长，为了让漂移每句清零才把合成也切成一句
+/// 一片——听感逐句断裂。两级分配把「清零」搬进估算本身：
+/// 第一级按句权重（句内词权重之和，含句末停顿当量）把这片
+/// 音频的真实总时长切成句窗口，第二级在句窗口内按词权重落词。
+/// 于是估算误差无论在哪句出错，都被关在本句窗口里出不去，
+/// 而合成可以放心地按多句打包（见 [chunkTextForSpeech]）。
+///
+/// 权重口径与 [speechWordWeights] 一致：词长 + 词间一拍 +
+/// 词尾标点停顿当量。所有范围都是相对整片文本的字符偏移。
+class SpeechTimeline {
+  /// 句界跨度（相对整片文本），与 [sentenceSpansFor] 同口径。
+  final List<(int, int)> sentenceSpans;
+
+  /// 每句的词表：(起, 止, 权重)，偏移相对整片文本。
+  final List<List<(int, int, double)>> sentenceWords;
+
+  /// 每句的总权重（句内词权重之和）。
+  final List<double> sentenceWeights;
+
+  /// 整片总权重。
+  final double totalWeight;
+
+  SpeechTimeline._(
+      this.sentenceSpans, this.sentenceWords, this.sentenceWeights)
+      : totalWeight = sentenceWeights.fold(0.0, (a, b) => a + b);
+
+  factory SpeechTimeline(String text) {
+    final spans = _sentenceSpans(text);
+    final words = <List<(int, int, double)>>[];
+    final weights = <double>[];
+    for (final (s, e) in spans) {
+      final ws = [
+        for (final (ws, we, ww) in speechWordWeights(text.substring(s, e)))
+          (s + ws, s + we, ww),
+      ];
+      words.add(ws);
+      weights.add(ws.fold(0.0, (a, w) => a + w.$3));
+    }
+    return SpeechTimeline._(spans, words, weights);
+  }
+
+  bool get isEmpty => sentenceWords.every((ws) => ws.isEmpty);
+
+  /// 第一句与第一个词的范围（时长还没报出来时先点亮这两个，
+  /// 与时长无关）；无词时返回 null。
+  ((int, int), (int, int))? get first {
+    for (var i = 0; i < sentenceWords.length; i++) {
+      if (sentenceWords[i].isNotEmpty) {
+        final w = sentenceWords[i].first;
+        return ((w.$1, w.$2), sentenceSpans[i]);
+      }
+    }
+    return null;
+  }
+
+  /// 按已播时长定位：返回 (正在读的词范围, 所在句范围)。
+  ///
+  /// [total] 是这片音频的真实总时长，比例天然把估算缩放对齐到
+  /// 真实时长；[elapsed] 超过 [total] 时夹在末句末词，永远不会
+  /// 跑出本片。无词或 [total] 不可用（<= 0）时返回 null
+  /// （调用方降级为只亮分片/首词）。
+  ((int, int), (int, int))? locate(Duration elapsed, Duration? total) {
+    if (isEmpty) return null;
+    if (total == null || total <= Duration.zero) return null;
+    final frac = elapsed.inMicroseconds / total.inMicroseconds;
+    if (frac <= 0) return first;
+    if (frac >= 1) {
+      for (var i = sentenceWords.length - 1; i >= 0; i--) {
+        if (sentenceWords[i].isNotEmpty) {
+          final w = sentenceWords[i].last;
+          return ((w.$1, w.$2), sentenceSpans[i]);
+        }
+      }
+      return null;
+    }
+    // 第一级：按句权重份额落句。
+    final target = frac * totalWeight;
+    var acc = 0.0;
+    var si = sentenceWeights.length - 1;
+    var sentenceStartWeight = totalWeight - sentenceWeights[si];
+    for (var i = 0; i < sentenceWeights.length; i++) {
+      if (target < acc + sentenceWeights[i]) {
+        si = i;
+        sentenceStartWeight = acc;
+        break;
+      }
+      acc += sentenceWeights[i];
+    }
+    final words = sentenceWords[si];
+    if (words.isEmpty) {
+      // 落进一句无词的空窗（纯标点/空白句）：就近取后一句的首词，
+      // 再没有就取前一句的末词——高亮不停在虚空里。
+      for (var j = si + 1; j < sentenceWords.length; j++) {
+        if (sentenceWords[j].isNotEmpty) {
+          final w = sentenceWords[j].first;
+          return ((w.$1, w.$2), sentenceSpans[j]);
+        }
+      }
+      for (var j = si - 1; j >= 0; j--) {
+        if (sentenceWords[j].isNotEmpty) {
+          final w = sentenceWords[j].last;
+          return ((w.$1, w.$2), sentenceSpans[j]);
+        }
+      }
+      return null;
+    }
+    // 第二级：句窗口内按词权重落词。
+    final localTarget = target - sentenceStartWeight;
+    var wAcc = 0.0;
+    for (final w in words) {
+      wAcc += w.$3;
+      if (localTarget < wAcc) return ((w.$1, w.$2), sentenceSpans[si]);
+    }
+    final last = words.last;
+    return ((last.$1, last.$2), sentenceSpans[si]);
+  }
+}
+
 /// 纯函数：按已播时长估算「正在读的词」（M18 两级高亮的深色级）。
 ///
-/// 没有逐词时间戳时的近似：每个词的发音时长正比于其权重
-/// （词长 + 标点停顿，见 [speechWordWeights]）；elapsed/total
-/// 给出进度比例——total 是这片音频的真实总时长，比例天然把
-/// 估算缩放对齐到真实时长，elapsed 超过 total 时夹在末词上，
-/// 永远不会跑出本片。total 不可用（<= 0）或文本无词时返回
+/// M22 起走两级分配（[SpeechTimeline]：先落句窗、再落词），
+/// 签名与旧口径不变：total 不可用（<= 0）或文本无词时返回
 /// null（调用方降级为只亮分片）。
 (int, int)? estimateWordRangeAt(
   String text, {
   required Duration elapsed,
   required Duration? total,
 }) {
-  final words = speechWordWeights(text);
-  if (words.isEmpty) return null;
-  if (total == null || total <= Duration.zero) return null;
-  final frac = elapsed.inMicroseconds / total.inMicroseconds;
-  if (frac <= 0) return (words.first.$1, words.first.$2);
-  if (frac >= 1) return (words.last.$1, words.last.$2);
-  var totalWeight = 0.0;
-  for (final w in words) {
-    totalWeight += w.$3;
-  }
-  final target = frac * totalWeight;
-  var acc = 0.0;
-  for (final w in words) {
-    acc += w.$3;
-    if (target < acc) return (w.$1, w.$2);
-  }
-  return (words.last.$1, words.last.$2);
+  return SpeechTimeline(text).locate(elapsed, total)?.$1;
 }
 
 /// 纯函数：分片音频的缓存文件名 = sha1(model + '\n' + 文本) 的 hex + .mp3。
@@ -466,12 +585,24 @@ class DeepgramTtsService {
   /// 合成的，缓存里都是同一份文件。
   Future<List<int>> Function(String text)? relayFetch;
 
-  /// 分片上限（测试可调小以便造多片场景）。
+  /// 分片硬上限（测试可调小以便造多片场景）。
   final int maxChunkChars;
+
+  /// 分片目标长度（软上限，测试可调小以便造打包场景）。
+  final int targetChunkChars;
 
   int _generation = 0;
   int _tmpSeq = 0;
   Future<Directory>? _cacheDirFuture;
+
+  /// 预缓存代次（M22）：precacheTexts 每次调用 +1（新队列接管）、
+  /// cancelPrecache/stop +1（作废队列）；队列在每片之间核对，
+  /// 过期立刻收手。在飞的那一片允许写完落盘（下次就是缓存命中）。
+  int _precacheGen = 0;
+
+  /// 在飞合成去重（M22）：同一片同时被播放与预缓存盯上时共用
+  /// 一个 Future，只发一次请求——预缓存不许和播放抢同一片的合成。
+  final Map<String, Future<File?>> _inflightFiles = {};
 
   DeepgramTtsService({
     required this.keyProvider,
@@ -479,6 +610,7 @@ class DeepgramTtsService {
     SpeechAudioPlayer? player,
     this.cacheDirOverride,
     this.maxChunkChars = deepgramMaxChunkChars,
+    this.targetChunkChars = deepgramTargetChunkChars,
   }) : _player = player ?? AudioplayersSpeechPlayer();
 
   /// 中转可用（已登录）或填了（清洗后非空的）Key 才算启用；
@@ -494,24 +626,27 @@ class DeepgramTtsService {
   /// 新朗读打断——打断不是失败，调用方不要再用系统 TTS 重读）；
   /// 返回 false = Deepgram 路走不通（断网/接口报错/Key 无效），
   /// 调用方应整段回退系统 TTS。多片文本中途失败时前面的片已经
-  /// 播过、回退会整段重读——但朗读页是一段一 utterance、段落
-  /// 几乎都只有一片，这个代价实际基本不发生，换来的是不截断。
-  /// [onChunkStart] 在每片开口时回调该片在原文中的偏移范围，
-  /// 供朗读页做分片级（浅）高亮；被打断的会话不会再回调。
+  /// 播过、回退会整段重读——分片约 700 字符一片、朗读页又是一段
+  /// 一 utterance（段落多半一两片），这个代价实际基本不发生，
+  /// 换来的是不截断。
+  /// [onChunkStart] 在每片开口时回调该片在原文中的偏移范围。
+  /// [onSentenceRange] 在播放进入新一句时回调该句的偏移范围，
+  /// 供朗读页做句级（浅）高亮：合成片是多句的，句界由片内两级
+  /// 时间轴估算给出（[SpeechTimeline]），不再与分片边界绑死。
   /// [onWordRange] 在播放中按已播时长估算回调「正在读的词」的
-  /// 偏移范围（深高亮，见 [estimateWordRangeAt]）；估算不可用
-  /// （播放器报不出时长）时只报片头第一个词，朗读页靠分片级
-  /// 浅高亮兜底。
+  /// 偏移范围（深高亮）；估算不可用（播放器报不出时长）时只报
+  /// 每句的第一个词，朗读页靠句级浅高亮兜底。
   Future<bool> speak(
     String text, {
     void Function(int start, int end)? onChunkStart,
+    void Function(int start, int end)? onSentenceRange,
     void Function(int start, int end)? onWordRange,
   }) async {
     if (!isConfigured) return false;
-    // 一句一片（M20）：估算漂移每句清零，浅高亮也是一句一段；
-    // 单句超限仍按 maxChunkChars 硬切（见 chunkTextForSpeech）。
+    // 多句打包成片（M22）：目标约 targetChunkChars 字符一片，
+    // 硬上限 maxChunkChars；片内句/词时间轴见 SpeechTimeline。
     final chunks = chunkTextForSpeech(text,
-        maxChars: maxChunkChars, singleSentence: true);
+        maxChars: maxChunkChars, targetChars: targetChunkChars);
     if (chunks.isEmpty) return false;
     final gen = ++_generation;
 
@@ -540,12 +675,12 @@ class DeepgramTtsService {
         return false;
       }
       onChunkStart?.call(chunks[i].start, chunks[i].end);
-      // 词级进度跟踪：本片播放期间按位置流 + 插值估算当前词，
-      // 播完/出错立刻拆卸（迟到的回调靠其内部失效标志丢弃，
-      // 不会把下一片的高亮拽回本片——M20 修复）。
-      final stopTracking = onWordRange == null
+      // 词/句级进度跟踪：本片播放期间按两级时间轴估算当前句与
+      // 当前词，播完/出错立刻拆卸（迟到的回调靠其内部失效标志
+      // 丢弃，不会把下一片的高亮拽回本片——M20 修复）。
+      final stopTracking = (onWordRange == null && onSentenceRange == null)
           ? null
-          : _startWordTracking(chunks[i], gen, onWordRange);
+          : _startWordTracking(chunks[i], gen, onWordRange, onSentenceRange);
       try {
         await _player.playFile(file.path);
       } catch (_) {
@@ -560,31 +695,43 @@ class DeepgramTtsService {
     return true;
   }
 
-  /// 一片播放期间的词级进度跟踪（M20）：位置走播放器的位置流
-  /// （事件驱动、天然有序，取代旧版 120ms 轮询两个平台调用——
-  /// 轮询回调是 async 的，慢一拍返回时片已播完，迟到的旧位置
-  /// 会把高亮/恢复点拽回上一片），事件间隙用 80ms 定时器按
-  /// 「上次位置 + 已流逝时间」插值，让深高亮平滑推进而非台阶跳。
-  /// 片内单调纪律：估算只许向前，乱序/迟到的旧位置直接丢弃。
-  /// 返回拆卸函数：取消定时器与订阅，并让在飞回调全部失效。
+  /// 一片播放期间的句/词级进度跟踪（M20 建、M22 改两级时间轴）：
+  /// 位置走播放器的位置流（事件驱动、天然有序，取代旧版 120ms
+  /// 轮询两个平台调用——轮询回调是 async 的，慢一拍返回时片已
+  /// 播完，迟到的旧位置会把高亮/恢复点拽回上一片），事件间隙用
+  /// 80ms 定时器按「上次位置 + 已流逝时间」插值，让深高亮平滑
+  /// 推进而非台阶跳。定位走 [SpeechTimeline] 两级分配：先落句
+  /// （句变了先报句范围，朗读页据此换浅高亮并把恢复点推进到
+  /// 句首），再落词。片内单调纪律：句与词都只许向前，乱序/
+  /// 迟到的旧位置直接丢弃。返回拆卸函数：取消定时器与订阅，
+  /// 并让在飞回调全部失效。
   void Function() _startWordTracking(
     SpeechChunk chunk,
     int gen,
-    void Function(int start, int end) onWordRange,
+    void Function(int start, int end)? onWordRange,
+    void Function(int start, int end)? onSentenceRange,
   ) {
     var active = true;
+    final timeline = SpeechTimeline(chunk.text);
     Duration? knownTotal;
     var lastPos = Duration.zero;
     var lastPosAt = DateTime.now();
     (int, int)? lastWord;
+    (int, int)? lastSentence;
 
-    void report((int, int)? range) {
-      if (!active || gen != _generation || range == null) return;
+    void report(((int, int), (int, int))? loc) {
+      if (!active || gen != _generation || loc == null) return;
+      final (word, sentence) = loc;
       final lw = lastWord;
-      if (lw != null && range.$1 < lw.$1) return; // 只许向前
-      if (range == lw) return;
-      lastWord = range;
-      onWordRange(chunk.start + range.$1, chunk.start + range.$2);
+      if (lw != null && word.$1 < lw.$1) return; // 只许向前
+      if (sentence != lastSentence) {
+        lastSentence = sentence;
+        onSentenceRange?.call(
+            chunk.start + sentence.$1, chunk.start + sentence.$2);
+      }
+      if (word == lw) return;
+      lastWord = word;
+      onWordRange?.call(chunk.start + word.$1, chunk.start + word.$2);
     }
 
     void tick() {
@@ -593,16 +740,14 @@ class DeepgramTtsService {
       final total = knownTotal;
       if (total != null && est > total) est = total; // 不跑出本片
       if (est <= Duration.zero) {
-        final spans = speechWordSpans(chunk.text);
-        report(spans.isEmpty ? null : spans.first);
+        report(timeline.first);
         return;
       }
-      report(estimateWordRangeAt(chunk.text, elapsed: est, total: total));
+      report(timeline.locate(est, total));
     }
 
-    // 片头先点亮第一个词（位置确定，与时长无关）。
-    final spans = speechWordSpans(chunk.text);
-    if (spans.isNotEmpty) report(spans.first);
+    // 片头先点亮第一句与第一个词（位置确定，与时长无关）。
+    report(timeline.first);
 
     final posSub = _player.positionStream.listen((p) {
       lastPos = p;
@@ -654,15 +799,67 @@ class DeepgramTtsService {
   /// 停掉 Deepgram 播放并作废进行中的会话。
   /// 代次自增是第一条语句、同步执行：调用方（如朗读页）常常先
   /// stop() 再立刻 speak()，自增若排在任何 await 之后，新会话会
-  /// 被这次迟到的 stop 误杀。
+  /// 被这次迟到的 stop 误杀。预缓存队列一并作废（M22）：暂停/
+  /// 退页都经这里，队列没理由在没人听的时候继续烧合成额度；
+  /// 恢复播放时朗读页会重新踢一轮。
   Future<void> stop() async {
     _generation++;
+    _precacheGen++;
     await _player.stop();
+  }
+
+  /// 后台预缓存（M22）：按顺序把 [texts]（通常是整篇文章从当前
+  /// 位置起的剩余段落）的全部分片逐片备进本地缓存——进入朗读
+  /// 页就整篇提前备好，播放途中不再等网络合成。分片口径与
+  /// [speak] 完全一致、共用同一份 sha1 缓存，备好的文件正是
+  /// 播放时会查的那些。顺序逐片 await，不与播放抢合成（同一片
+  /// 的在飞合成会被 [_ensureFile] 去重共用）。
+  ///
+  /// 纪律：每次调用都作废上一轮队列（换文章/跳位置后旧队列
+  /// 自动过期）；[stop]/[cancelPrecache] 作废当前队列。在飞的
+  /// 一片允许写完落盘；失败的片只是没备上，播到时现取现合成，
+  /// 绝不冒泡成用户可见的错误、更不触发整段回退。
+  void precacheTexts(List<String> texts) {
+    final gen = ++_precacheGen;
+    unawaited(_runPrecache(gen, texts));
+  }
+
+  /// 作废当前预缓存队列（在飞的一片仍会写完落盘）。
+  void cancelPrecache() {
+    _precacheGen++;
+  }
+
+  Future<void> _runPrecache(int gen, List<String> texts) async {
+    if (!isConfigured) return;
+    for (final text in texts) {
+      final chunks = chunkTextForSpeech(text,
+          maxChars: maxChunkChars, targetChars: targetChunkChars);
+      for (final chunk in chunks) {
+        if (gen != _precacheGen) return;
+        await _ensureFile(chunk);
+        if (gen != _precacheGen) return;
+      }
+    }
   }
 
   /// 取一片的音频文件：缓存命中直接用；未命中才合成、落盘。
   /// 任何失败返回 null（由 speak 按「走不通」处理），不抛错。
-  Future<File?> _ensureFile(SpeechChunk chunk) async {
+  /// 同一片的并发请求（播放 + 预缓存）共用一个在飞 Future。
+  Future<File?> _ensureFile(SpeechChunk chunk) {
+    final name = deepgramCacheFileName(chunk.text);
+    final existing = _inflightFiles[name];
+    if (existing != null) return existing;
+    final future = _ensureFileInner(chunk);
+    _inflightFiles[name] = future;
+    unawaited(future.whenComplete(() {
+      if (identical(_inflightFiles[name], future)) {
+        _inflightFiles.remove(name);
+      }
+    }));
+    return future;
+  }
+
+  Future<File?> _ensureFileInner(SpeechChunk chunk) async {
     try {
       final dir = await _cacheDir();
       final file = File('${dir.path}/${deepgramCacheFileName(chunk.text)}');

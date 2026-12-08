@@ -69,10 +69,11 @@ class TtsService {
   /// 界面据此降级（见 listen_page.dart）。
   void Function(String utteranceId, int start, int end)? onRangeStart;
 
-  /// 朗读分段进度回调（M18）：Deepgram 路（一片 = 一段，通常是
-  /// 一到两句）在每片开口时回调该片的字符范围，朗读页据此画
-  /// 「浅高亮一段」；词级深高亮仍走 [onRangeStart]（Deepgram 路
-  /// 由播放时长估算，见 deepgram_tts.dart 的 estimateWordRangeAt）。
+  /// 朗读分段进度回调（M18）：Deepgram 路在每进入新一句时回调
+  /// 该句的字符范围，朗读页据此画「浅高亮一句」；词级深高亮仍走
+  /// [onRangeStart]（Deepgram 路由播放时长估算，见
+  /// deepgram_tts.dart 的 SpeechTimeline）。M22 起合成片是多句的，
+  /// 句界由片内两级时间轴估算给出，不再等同于分片边界。
   /// 系统 TTS 不发分段事件（它一段就是一整段朗读，当前句由
   /// 朗读页按词范围自行推导）。
   void Function(String utteranceId, int start, int end)? onSegmentStart;
@@ -127,8 +128,9 @@ class TtsService {
   /// 查词发音都不受影响）。
   Future<bool> speak(String id, String text,
       {double? rate, double? pitch, String? voiceName}) async {
-    // Deepgram 优先（M17；M18 起含中转路）：分片范围经
-    // onSegmentStart 回传（浅高亮一段）、片内词范围经 onRangeStart
+    // Deepgram 优先（M17；M18 起含中转路）：句范围经
+    // onSegmentStart 回传（浅高亮一句，M22 起由片内两级时间轴
+    // 按句估算，不再是分片范围）、片内词范围经 onRangeStart
     // 回传（深高亮当前词，时长估算）；全程播完后照常发
     // onUtteranceDone，朗读页的推进逻辑无感知。被 stop 打断时
     // dg.speak 也返回 true（接管成立），迟到的 done 事件由朗读页
@@ -138,7 +140,7 @@ class TtsService {
       final stopGenAtStart = _stopGen;
       final ok = await dg.speak(
         text,
-        onChunkStart: (start, end) => onSegmentStart?.call(id, start, end),
+        onSentenceRange: (start, end) => onSegmentStart?.call(id, start, end),
         onWordRange: (start, end) => onRangeStart?.call(id, start, end),
       );
       if (ok) {
@@ -163,6 +165,18 @@ class TtsService {
     } on PlatformException catch (e) {
       throw TtsUnavailable(e.message);
     }
+  }
+
+  /// 整篇预缓存（M22）：把 [texts]（整篇文章从当前位置起的剩余
+  /// 段落）交给 Deepgram 路在后台按顺序提前合成落盘，进朗读页
+  /// 就开备，播放途中不再等网络。系统 TTS 没有合成缓存这回事、
+  /// Deepgram 未启用时静默无操作。暂停/停播经 [stop] 自动作废
+  /// 队列（DeepgramTtsService.stop 的代次纪律），恢复播放时由
+  /// 朗读页重新踢一轮。
+  void precacheTexts(List<String> texts) {
+    final dg = deepgram;
+    if (dg == null || !dg.isConfigured) return;
+    dg.precacheTexts(texts);
   }
 
   /// 设语速（0.5–2.0）。引擎/通道不可用时静默失败返回 false。

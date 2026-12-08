@@ -24,7 +24,8 @@ import '../tts.dart';
 ///   进度滑条按段推进，不假装有词级精度。
 /// - 两级高亮（M18）：正在读的一段/句 = 浅高亮（整段连续覆盖、
 ///   词间不漏缝），正在读的词 = 深高亮。Deepgram 路（直连/中转）
-///   由分片事件给段、按播放时长估算给词；系统 TTS 由词范围事件
+///   由句事件给句、按播放时长估算给词（M22 起合成片是多句的，
+///   句界由片内两级时间轴估算）；系统 TTS 由词范围事件
 ///   给词、浅高亮取该词所在的整句。
 /// - 进度滑条按全文字符比例；拖动跳转 = 停掉、从目标词处重新起读。
 /// - 双击任意词 = 从该词处起读（无论之前是否在播）。
@@ -56,6 +57,17 @@ import '../tts.dart';
 /// - 进页先恢复存档位置（正文滚到该段、浅高亮落在该句），
 ///   第一帧画完后自动开口朗读——有存档从存档处，没有从头
 ///   （见 _restoreListenPoint 与 initState 的 post-frame 回调）。
+///
+/// M22 合成粒度与预缓存：
+/// - Deepgram 合成改回多句打包（约 700 字符一片），句/词高亮
+///   由片内两级时间轴估算（见 deepgram_tts.dart 的
+///   SpeechTimeline）：分段事件现在是逐句到达的（同一 utterance
+///   内多次），本页 _onSegmentStart 本来就按「新一段」处理，
+///   恢复点随之逐句推进，存档粒度仍是句；
+/// - 进页即整篇预缓存（见 _kickPrecache）：从恢复点起把剩余
+///   全文的分片按顺序提前合成落盘，与自动朗读同时开跑、首片
+///   最先备；暂停/退页经 _tts.stop 自动作废队列，恢复播放与
+///   跳转时从新位置重新踢。
 class ListenPage extends StatefulWidget {
   final Article article;
   final AppState state;
@@ -129,6 +141,10 @@ class _ListenPageState extends State<ListenPage> {
     // 走 _togglePlay 的正常播放路径（可用性检查、结尾复位都在
     // 那里），页面在这一帧间被退出时 mounted 守卫挡住。
     _restoreListenPoint();
+    // M22：进页即踢整篇预缓存——与下面的自动朗读同时开跑，
+    // 从恢复点起按顺序备，第一片最先。Deepgram 没启用时
+    // precacheTexts 是静默无操作，系统 TTS 用户零感知。
+    _kickPrecache();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && !_playing) _togglePlay();
     });
@@ -227,6 +243,23 @@ class _ListenPageState extends State<ListenPage> {
     });
   }
 
+  /// 踢一轮整篇预缓存（M22）：从当前位置（当前段的恢复点起，
+  /// 含本段后半 + 后面所有段）按播放顺序把剩余全文交给
+  /// Deepgram 路后台提前合成。文本口径与播放完全一致（播放读
+  /// 的就是当前段从 _resumeChar 起的子串 + 后续整段），备好的
+  /// 缓存文件正是播放时会查的那些。进页、恢复播放、跳转后
+  /// 位置变了都走这里重踢（旧队列由代次自动作废）。
+  void _kickPrecache() {
+    final paras = widget.article.paragraphs;
+    if (_para < 0 || _para >= paras.length) return;
+    final first = paras[_para];
+    final start = _resumeChar.clamp(0, first.length);
+    _tts.precacheTexts([
+      first.substring(start),
+      for (var i = _para + 1; i < paras.length; i++) paras[i],
+    ]);
+  }
+
   /// 把当前位置记成朗读存档（M21）：段 + 句序号 + 段内字符偏移
   /// （恢复点 _resumeChar，本来就是词/分片起点）。播放事件、切段、
   /// 跳转、暂停、退出都走这里；只改 state 内存，落盘由
@@ -292,6 +325,8 @@ class _ListenPageState extends State<ListenPage> {
       _recordListenPoint();
     }
     setState(() => _playing = true);
+    // M22：暂停时队列已被 stop 作废，恢复播放从当前点重踢预缓存。
+    _kickPrecache();
     await _speakFrom(_para, _resumeChar);
   }
 
@@ -420,7 +455,11 @@ class _ListenPageState extends State<ListenPage> {
     // M21：手动跳段也是朗读位置，记进存档（退出重进停在这里）。
     _recordListenPoint();
     _ensureParaVisible(para);
-    if (wasPlaying) _speakFrom(para, 0);
+    if (wasPlaying) {
+      // M22：位置变了，预缓存队列从新段重踢（旧队列代次作废）。
+      _kickPrecache();
+      _speakFrom(para, 0);
+    }
   }
 
   /// 跳到某个词处起读（滑条/双击共用）：停掉当前句，从该词开口。
@@ -443,6 +482,8 @@ class _ListenPageState extends State<ListenPage> {
     // M21：跳转落点即新存档点。
     _recordListenPoint();
     _ensureParaVisible(word.para);
+    // M22：位置变了，预缓存队列从这个词所在的段重踢。
+    _kickPrecache();
     await _speakFrom(word.para, word.start);
   }
 

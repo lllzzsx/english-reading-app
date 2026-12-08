@@ -152,37 +152,36 @@ void main() {
       }
     });
 
-    test('singleSentence：一句一片，不打包（M20 朗读口径）', () {
-      const text = 'One. Two. Three. Four.';
-      final chunks =
-          chunkTextForSpeech(text, maxChars: 12, singleSentence: true);
+    test('targetChars：一片装到目标长度才收片，一片多句（M22）', () {
+      // 五句各 10 字符（句界 0/11/22/33/44），目标 25：第 1 片攒到
+      // 第 3 句（长 32 ≥ 25）收片，第 2 片装剩下的两句。
+      const text = 'aaaaaaaaa. aaaaaaaaa. aaaaaaaaa. aaaaaaaaa. aaaaaaaaa.';
+      final chunks = chunkTextForSpeech(text, targetChars: 25);
       expect(chunks.map((c) => c.text).toList(),
-          ['One.', 'Two.', 'Three.', 'Four.']);
+          ['aaaaaaaaa. aaaaaaaaa. aaaaaaaaa.', 'aaaaaaaaa. aaaaaaaaa.']);
       expect(chunks.map((c) => (c.start, c.end)).toList(),
-          [(0, 4), (5, 9), (10, 16), (17, 22)]);
+          [(0, 32), (33, 54)]);
       for (final c in chunks) {
         expect(text.substring(c.start, c.end), c.text);
       }
     });
 
-    test('singleSentence：超限单句仍在词界硬切，不超上限', () {
-      const text = 'aaaa bbbb cccc dddd';
-      final chunks =
-          chunkTextForSpeech(text, maxChars: 10, singleSentence: true);
-      expect(chunks.map((c) => c.text).toList(), ['aaaa bbbb', 'cccc dddd']);
+    test('默认目标下短段落整段一片（M22 回归：不再一句一片）', () {
+      const text = 'Reading is a habit. It grows slowly. Every day counts.';
+      final chunks = chunkTextForSpeech(text);
+      expect(chunks.length, 1);
+      expect(chunks.single.text, text);
+      expect(chunks.single.start, 0);
+      expect(chunks.single.end, text.length);
     });
 
-    test('singleSentence：多句长段落片数 == 句数，偏移逐字对齐', () {
-      const text =
-          'Reading is a habit. It grows slowly, but it pays off. '
-          'Every day, students open a new article and meet new words.';
-      final chunks = chunkTextForSpeech(text, singleSentence: true);
-      expect(chunks.length, 3);
-      for (final c in chunks) {
-        expect(text.substring(c.start, c.end), c.text);
-        expect(c.text.length, lessThanOrEqualTo(deepgramMaxChunkChars));
-      }
-      expect(chunks.map((c) => c.text).join(' '), text);
+    test('单句比目标长时自己成片；超硬上限仍在词界硬切（M22）', () {
+      const text = 'aaaa bbbb. cc.';
+      final chunks = chunkTextForSpeech(text, targetChars: 5);
+      expect(chunks.map((c) => c.text).toList(), ['aaaa bbbb.', 'cc.']);
+      const long = 'aaaa bbbb cccc dddd';
+      final cut = chunkTextForSpeech(long, maxChars: 10, targetChars: 5);
+      expect(cut.map((c) => c.text).toList(), ['aaaa bbbb', 'cccc dddd']);
     });
   });
 
@@ -266,22 +265,23 @@ void main() {
       expect(player.played, isEmpty);
     });
 
-    test('speak 逐句播放并回调句偏移；同文本第二次全命中缓存（M20 一句一片）',
+    test('speak 多句打包逐片播放并回调片偏移；同文本第二次全命中缓存（M22）',
         () async {
       final svc = makeService(max: 12);
       final ranges = <(int, int)>[];
       final ok = await svc.speak('One. Two. Three. Four.',
           onChunkStart: (s, e) => ranges.add((s, e)));
       expect(ok, isTrue);
-      expect(player.played.length, 4);
-      expect(ranges, [(0, 4), (5, 9), (10, 16), (17, 22)]);
-      expect(fetchCount, 4);
+      // 硬上限 12 之内贪心打包：两句一片、两片播完（不再逐句合成）。
+      expect(player.played.length, 2);
+      expect(ranges, [(0, 9), (10, 22)]);
+      expect(fetchCount, 2);
 
       player.played.clear();
       final ok2 = await svc.speak('One. Two. Three. Four.');
       expect(ok2, isTrue);
-      expect(player.played.length, 4);
-      expect(fetchCount, 4, reason: '缓存命中后不许再发请求');
+      expect(player.played.length, 2);
+      expect(fetchCount, 2, reason: '缓存命中后不许再发请求');
     });
 
     test('缓存文件真的落盘且文件名是 sha1 口径', () async {
@@ -364,9 +364,9 @@ void main() {
       if (await tmp.exists()) await tmp.delete(recursive: true);
     });
 
-    test('speak 走 Deepgram：不碰原生通道，done 照常回传；分片范围走 '
-        'onSegmentStart（M18 浅高亮），词范围走 onRangeStart（深高亮）',
-        () async {
+    test('speak 走 Deepgram：不碰原生通道，done 照常回传；句范围走 '
+        'onSegmentStart（M18 浅高亮，M22 起为句级估算），词范围走 '
+        'onRangeStart（深高亮）', () async {
       final svc = makeTts();
       String? doneId;
       final segments = <(int, int)>[];

@@ -5,12 +5,16 @@ import 'dart:io';
 import 'package:english_reading_app/deepgram_tts.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// M20 测试：朗读事故修复的端到端映射钉死——多句段落经
-/// DeepgramTtsService（一句一片）朗读时，分片偏移必须与句界
-/// 完全一致，词级深高亮的全局字符范围必须落在「当前句」内、
-/// 单调不倒退、最后一句的末词正好收在段尾。这是主人反馈
-/// 「单词高亮有时候和声音不符」的回归防线：映射错位一格，
-/// 这里就会红。
+/// M20/M22 测试：朗读高亮映射的端到端钉死。
+///
+/// M20 时合成是一句一片，这里钉「分片偏移 == 句界」；M22 合成
+/// 改回多句打包（一片 = 整段）后，句界改由片内两级时间轴
+/// （SpeechTimeline）在播放中逐句报出——这里钉的是新口径：
+/// 整段只合成一次、只播一个文件；句事件依次 == 三个句界；
+/// 词级深高亮的全局字符范围始终落在「当前句」内、单调不倒退、
+/// 最后一句的末词正好收在段尾。这是主人反馈「单词高亮有时候
+/// 和声音不符」「每一句都断也太难受了」的共同回归防线：
+/// 映射错位一格、或合成又退回逐句，这里就会红。
 
 class FakeSpeechPlayer implements SpeechAudioPlayer {
   final List<String> played = [];
@@ -30,7 +34,7 @@ class FakeSpeechPlayer implements SpeechAudioPlayer {
     await c.future;
   }
 
-  /// 手动放行当前挂起的播放（模拟这一句自然播完）。
+  /// 手动放行当前挂起的播放（模拟这一片自然播完）。
   void completeCurrent() {
     final pending = [..._pending];
     _pending.clear();
@@ -69,12 +73,12 @@ Future<void> _until(bool Function() cond, {int tries = 200}) async {
 }
 
 void main() {
-  group('M20 多句段落：分片=句界，词高亮全局映射不错位', () {
+  group('M22 多句段落：整段一片合成，句/词高亮在片内不错位', () {
     late Directory tmp;
     late FakeSpeechPlayer player;
 
     setUp(() async {
-      tmp = await Directory.systemTemp.createTemp('m20_map_test');
+      tmp = await Directory.systemTemp.createTemp('m22_map_test');
       player = FakeSpeechPlayer();
       player.durationValue = const Duration(seconds: 4);
     });
@@ -83,7 +87,8 @@ void main() {
       if (await tmp.exists()) await tmp.delete(recursive: true);
     });
 
-    test('三句段落逐句播：分片偏移==句界，词范围落在当前句内且单调', () async {
+    test('三句整段一播：分片==整段，句事件==句界，词范围落在当前句内且单调',
+        () async {
       const para = 'Reading is a habit. It grows slowly. Every day counts.';
       final svc = DeepgramTtsService(
         keyProvider: () => 'test-key',
@@ -95,48 +100,52 @@ void main() {
       expect(sentences, [(0, 19), (20, 36), (37, 54)]);
 
       final chunkStarts = <(int, int)>[];
+      final segments = <(int, int)>[];
       final words = <(int, int)>[];
       final done = svc.speak(
         para,
         onChunkStart: (s, e) => chunkStarts.add((s, e)),
+        onSentenceRange: (s, e) => segments.add((s, e)),
         onWordRange: (s, e) => words.add((s, e)),
       );
 
-      // 第一句：分片范围 == 第一句句界；片头先亮第一个词。
+      // 整段只有一片：分片范围 == 整段；开口先亮第一句与第一个词。
       await _until(() => player.played.length == 1);
-      expect(chunkStarts, [(0, 19)]);
+      expect(chunkStarts, [(0, 54)]);
+      expect(segments, [(0, 19)]);
       expect(words.first, (0, 7)); // Reading
 
-      // 位置推到 3.9s / 总 4s：估算夹在本片内，末词正好是本句末词。
-      player.pushPosition(const Duration(milliseconds: 3900));
+      // 句权重 26/23/24（总 73），4 秒里第一句窗口约 [0, 1.42s)。
+      // 位置推到 1.0s：仍在第一句，末词正好是本句末词 habit.。
+      player.pushPosition(const Duration(milliseconds: 1000));
       await Future<void>.delayed(const Duration(milliseconds: 300));
       expect(words.last, (13, 19)); // habit.
+      expect(segments, [(0, 19)], reason: '还在第一句窗口内，不许提前跳句');
       for (final w in words) {
         expect(w.$1, greaterThanOrEqualTo(0));
         expect(w.$2, lessThanOrEqualTo(19),
             reason: '第一句的词高亮不许越界到下一句');
       }
 
-      // 第二句：分片范围 == 第二句句界；首词全局偏移 = 句首。
-      player.completeCurrent();
-      await _until(() => player.played.length == 2);
-      expect(chunkStarts, [(0, 19), (20, 36)]);
-      expect(words.last, (20, 22)); // It（全局偏移，不是片内偏移）
+      // 第二句窗口约 [1.41s, 2.65s)：推到 2.0s，句事件切到第二句，
+      // 词落在 slowly.（全局偏移，不是片内偏移）。
       player.pushPosition(const Duration(seconds: 2));
       await Future<void>.delayed(const Duration(milliseconds: 250));
-      expect(words.last, (29, 36)); // slowly.（全局 20 + 片内 (9,16)）
+      expect(segments.last, (20, 36));
+      expect(words.last, (29, 36)); // slowly.
 
-      // 第三句：末词收在段尾。
-      player.completeCurrent();
-      await _until(() => player.played.length == 3);
-      expect(chunkStarts, [(0, 19), (20, 36), (37, 54)]);
+      // 第三句：推到 3.9s（插值夹在总时长内），末词收在段尾。
       player.pushPosition(const Duration(milliseconds: 3900));
       await Future<void>.delayed(const Duration(milliseconds: 300));
+      expect(segments.last, (37, 54));
       expect(words.last, (37 + 10, 54)); // counts.
 
       player.completeCurrent();
       expect(await done, isTrue);
-      expect(player.played.length, 3, reason: '一句一片，三句三播');
+      expect(player.played.length, 1,
+          reason: '三句只合成一片、只播一个文件（M22 解耦回归）');
+      expect(segments, [(0, 19), (20, 36), (37, 54)],
+          reason: '句事件依次报齐三个句界');
 
       // 全程：每个词范围都被某句完整包含，且所属句序号单调不倒退。
       var lastSentence = -1;
@@ -158,7 +167,8 @@ void main() {
       }
     });
 
-    test('utf8 请求正文是当前句原文（合成内容与高亮口径一致）', () async {
+    test('utf8 请求正文是整段原文（一片合成，合成内容与高亮口径一致）',
+        () async {
       final fetched = <String>[];
       final svc = DeepgramTtsService(
         keyProvider: () => 'test-key',
@@ -172,12 +182,9 @@ void main() {
       final done = svc.speak('One here. Two there.');
       await _until(() => player.played.length == 1);
       player.completeCurrent();
-      await _until(() => player.played.length == 2);
-      player.completeCurrent();
       expect(await done, isTrue);
-      expect(fetched.length, 2);
-      expect(fetched[0], contains('One here.'));
-      expect(fetched[1], contains('Two there.'));
+      expect(fetched.length, 1, reason: '两句打包成一片，只发一次合成请求');
+      expect(fetched.single, contains('One here. Two there.'));
     });
   });
 }
