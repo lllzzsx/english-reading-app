@@ -555,6 +555,7 @@ class _HomePageState extends State<HomePage> {
   late final TextEditingController _feedUrlController;
   late final TextEditingController _cloudUrlController;
   late final TextEditingController _cloudUserController;
+  late final TextEditingController _cloudProxyController;
   final TextEditingController _cloudPassController = TextEditingController();
   bool _cloudBusy = false;
 
@@ -570,6 +571,8 @@ class _HomePageState extends State<HomePage> {
         TextEditingController(text: widget.state.cloudServerUrl);
     _cloudUserController =
         TextEditingController(text: widget.state.cloudUsername);
+    _cloudProxyController =
+        TextEditingController(text: widget.state.cloudProxy);
     // 打开 App 补拉：今天还没拉到远程数据就联网拉一次（拉不到不挡阅读）。
     WidgetsBinding.instance.addPostFrameCallback((_) {
       widget.state.checkDailyFeed(widget.data);
@@ -584,6 +587,7 @@ class _HomePageState extends State<HomePage> {
     _feedUrlController.dispose();
     _cloudUrlController.dispose();
     _cloudUserController.dispose();
+    _cloudProxyController.dispose();
     _cloudPassController.dispose();
     _librarySearchController.dispose();
     super.dispose();
@@ -1606,6 +1610,18 @@ class _HomePageState extends State<HomePage> {
               ),
               const SizedBox(height: 10),
               TextField(
+                controller: _cloudProxyController,
+                keyboardType: TextInputType.url,
+                decoration: const InputDecoration(
+                  labelText: '代理（可空）',
+                  hintText: '127.0.0.1:7890',
+                  helperText: '挂代理软件时浏览器能开、App 连不上，多半是这里要填',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
                 controller: _cloudUserController,
                 decoration: const InputDecoration(
                   labelText: '用户名',
@@ -1631,11 +1647,15 @@ class _HomePageState extends State<HomePage> {
                         setState(() => _cloudBusy = true);
                         await state
                             .setCloudServerUrl(_cloudUrlController.text);
+                        await state.setCloudProxy(_cloudProxyController.text);
                         final err = await state.cloudLogin(
                           _cloudUserController.text,
                           _cloudPassController.text,
                         );
                         _cloudPassController.clear();
+                        // 登录时可能自动换了备用地址并落盘：
+                        // 输入框回显实际在用的地址。
+                        _cloudUrlController.text = state.cloudServerUrl;
                         if (!mounted) return;
                         setState(() => _cloudBusy = false);
                         ScaffoldMessenger.of(context).showSnackBar(
@@ -1689,6 +1709,17 @@ class _HomePageState extends State<HomePage> {
                 style: theme.textTheme.bodySmall
                     ?.copyWith(color: theme.colorScheme.error),
               ),
+              if (state.cloudErrorDetail != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  state.cloudErrorDetail!,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontSize: 10,
+                    height: 1.4,
+                    color: theme.colorScheme.outline,
+                  ),
+                ),
+              ],
             ],
             const SizedBox(height: 4),
             Text(

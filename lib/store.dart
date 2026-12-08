@@ -578,6 +578,15 @@ class AppStore {
   String get cloudSaltB64 => _doc['cloud_salt'] as String? ?? '';
   String get cloudKeyB64 => _doc['cloud_key'] as String? ?? '';
 
+  /// 云端请求的手填代理（原始字符串，如 `127.0.0.1:7890`；空 = 直连）。
+  /// 这是本机网络设置、不是会话数据：退出登录不清它（clearCloudSession
+  /// 不动这个键），解析在 cloud_sync.dart 的 parseCloudProxy。
+  String get cloudProxy => _doc['cloud_proxy'] as String? ?? '';
+  Future<void> saveCloudProxy(String v) async {
+    _doc['cloud_proxy'] = v;
+    await _flush();
+  }
+
   Future<void> saveCloudSession({
     required String serverUrl,
     required String username,

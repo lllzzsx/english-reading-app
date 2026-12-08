@@ -171,11 +171,68 @@ typedef CloudHttpOverride = Future<CloudHttpResponse> Function(
     CloudHttpRequest request);
 
 /// 云端请求失败：带状态码（网络层失败时为 null），界面据此给人话。
+/// [detail] 是底层异常的诊断原文（异常消息 + 试过的 URL），设置页
+/// 以小字展示——截图就能分清是 DNS 查不到、超时、连接被拒、
+/// TLS 握手失败还是服务器回了 HTTP 状态码（0.9.16 诊断版加）。
 class CloudException implements Exception {
   final int? statusCode;
-  const CloudException(this.statusCode);
+  final String? detail;
+  const CloudException(this.statusCode, {this.detail});
   @override
-  String toString() => 'CloudException($statusCode)';
+  String toString() => detail == null
+      ? 'CloudException($statusCode)'
+      : 'CloudException($statusCode, $detail)';
+}
+
+/// 已知服务器地址互为备胎：HTTPS Funnel 入口 <-> 明文 HTTP 公网
+/// 端口。登录时连接层失败（压根没连上）自动换另一个试；传进来的
+/// 地址不是这两个已知地址之一（用户自改的）返回 null，不乱换。
+String? alternateCloudServerUrl(String url) {
+  final u = _base(url.trim());
+  if (u == defaultCloudServerUrl) return legacyCloudServerUrl;
+  if (u == legacyCloudServerUrl) return defaultCloudServerUrl;
+  return null;
+}
+
+/// 连接层失败 = 没拿到任何 HTTP 响应（DNS/超时/被拒/TLS 都算）。
+/// 只有这种失败才值得换地址重试；401/500 是服务器明确回话了，
+/// 换个地址也是同一台服务器，没意义。
+bool isConnectionLevelFailure(CloudException e) => e.statusCode == null;
+
+/// 解析用户填的代理（云端账号卡片「代理（可空）」）：接受
+/// `127.0.0.1:7890`、`http://127.0.0.1:7890`、带尾随斜杠等写法，
+/// 归一成 `host:port`；空或格式不对返回 null（= 直连）。
+/// 存在的原因：手机浏览器吃系统代理、Flutter 不吃——挂着
+/// FlClash 之类代理时浏览器能开的地址 App 直连未必通，这时把
+/// 代理地址（如 127.0.0.1:7890）填进来让云端请求也走代理。
+String? parseCloudProxy(String raw) {
+  var s = raw.trim();
+  if (s.isEmpty) return null;
+  final scheme = RegExp(r'^[a-zA-Z][a-zA-Z0-9+.-]*://').firstMatch(s);
+  if (scheme != null) s = s.substring(scheme.end);
+  final slash = s.indexOf('/');
+  if (slash >= 0) s = s.substring(0, slash);
+  final at = s.lastIndexOf('@');
+  if (at >= 0) s = s.substring(at + 1);
+  final m = RegExp(r'^(.+):(\d{1,5})$').firstMatch(s);
+  if (m == null) return null;
+  final host = m.group(1)!.trim();
+  final port = int.parse(m.group(2)!);
+  if (host.isEmpty || port <= 0 || port > 65535) return null;
+  return '$host:$port';
+}
+
+/// HttpClient.findProxy 的返回值：没代理 = DIRECT，有 = PROXY。
+String cloudFindProxyValue(String? normalizedProxy) =>
+    (normalizedProxy == null || normalizedProxy.isEmpty)
+        ? 'DIRECT'
+        : 'PROXY $normalizedProxy';
+
+/// 把底层异常翻成一行诊断细节：异常原文（压掉换行、截断）+ URL。
+String describeCloudError(Object error, Uri url) {
+  var msg = error.toString().replaceAll('\n', ' ');
+  if (msg.length > 300) msg = '${msg.substring(0, 300)}…';
+  return '$msg @ $url';
 }
 
 String _base(String baseUrl) =>
@@ -240,17 +297,26 @@ CloudHttpRequest buildRelayTtsRequest(
 class CloudClient {
   final String baseUrl;
   final String token;
+
+  /// 用户手填的代理（原始字符串，`parseCloudProxy` 归一后生效）；
+  /// null/空 = 直连。作用于全部云端请求（auth/sync/tts 中转）。
+  final String? proxy;
   final CloudHttpOverride? httpOverride;
 
   const CloudClient({
     required this.baseUrl,
     this.token = '',
+    this.proxy,
     this.httpOverride,
   });
 
   Future<CloudHttpResponse> _send(CloudHttpRequest request) async {
     if (httpOverride != null) return httpOverride!(request);
     final client = HttpClient();
+    final normalizedProxy = parseCloudProxy(proxy ?? '');
+    if (normalizedProxy != null) {
+      client.findProxy = (uri) => cloudFindProxyValue(normalizedProxy);
+    }
     client.connectionTimeout = const Duration(seconds: 10);
     try {
       final req = await client.openUrl(request.method, request.url);
@@ -262,6 +328,9 @@ class CloudClient {
         return acc;
       });
       return CloudHttpResponse(resp.statusCode, bytes);
+    } catch (e) {
+      // 网络层失败：把底层异常原文带出去，设置页小字展示可诊断。
+      throw CloudException(null, detail: describeCloudError(e, request.url));
     } finally {
       client.close();
     }
@@ -269,13 +338,19 @@ class CloudClient {
 
   /// 登录/注册：成功返回令牌；401 = 用户名或密码不对。
   Future<String> auth(String username, String password) async {
+    final request = buildAuthRequest(baseUrl, username, password);
     final CloudHttpResponse resp;
     try {
-      resp = await _send(buildAuthRequest(baseUrl, username, password));
-    } catch (_) {
-      throw const CloudException(null);
+      resp = await _send(request);
+    } on CloudException {
+      rethrow;
+    } catch (e) {
+      throw CloudException(null, detail: describeCloudError(e, request.url));
     }
-    if (resp.statusCode != 200) throw CloudException(resp.statusCode);
+    if (resp.statusCode != 200) {
+      throw CloudException(resp.statusCode,
+          detail: 'HTTP ${resp.statusCode} @ ${request.url}');
+    }
     try {
       final decoded = jsonDecode(resp.body);
       final token = (decoded as Map)['token'];
@@ -283,18 +358,24 @@ class CloudClient {
     } catch (_) {
       // 响应坏了当失败。
     }
-    throw const CloudException(null);
+    throw CloudException(null, detail: '服务器响应里没有令牌 @ ${request.url}');
   }
 
   /// 拉云端 blob：blob 为空串 = 云端还没有任何同步数据。
   Future<({String blob, int updatedAt})> fetchSync() async {
+    final request = buildFetchSyncRequest(baseUrl, token);
     final CloudHttpResponse resp;
     try {
-      resp = await _send(buildFetchSyncRequest(baseUrl, token));
-    } catch (_) {
-      throw const CloudException(null);
+      resp = await _send(request);
+    } on CloudException {
+      rethrow;
+    } catch (e) {
+      throw CloudException(null, detail: describeCloudError(e, request.url));
     }
-    if (resp.statusCode != 200) throw CloudException(resp.statusCode);
+    if (resp.statusCode != 200) {
+      throw CloudException(resp.statusCode,
+          detail: 'HTTP ${resp.statusCode} @ ${request.url}');
+    }
     try {
       final decoded = jsonDecode(resp.body) as Map;
       return (
@@ -302,19 +383,25 @@ class CloudClient {
         updatedAt: (decoded['updated_at'] as num?)?.toInt() ?? 0,
       );
     } catch (_) {
-      throw const CloudException(null);
+      throw CloudException(null, detail: '服务器响应解析失败 @ ${request.url}');
     }
   }
 
   /// 推本地 blob：返回服务器最终存下的 updated_at（LWW 裁决后）。
   Future<int> pushSync(String blob, int updatedAt) async {
+    final request = buildPushSyncRequest(baseUrl, token, blob, updatedAt);
     final CloudHttpResponse resp;
     try {
-      resp = await _send(buildPushSyncRequest(baseUrl, token, blob, updatedAt));
-    } catch (_) {
-      throw const CloudException(null);
+      resp = await _send(request);
+    } on CloudException {
+      rethrow;
+    } catch (e) {
+      throw CloudException(null, detail: describeCloudError(e, request.url));
     }
-    if (resp.statusCode != 200) throw CloudException(resp.statusCode);
+    if (resp.statusCode != 200) {
+      throw CloudException(resp.statusCode,
+          detail: 'HTTP ${resp.statusCode} @ ${request.url}');
+    }
     try {
       final decoded = jsonDecode(resp.body) as Map;
       return (decoded['updated_at'] as num?)?.toInt() ?? updatedAt;
@@ -326,14 +413,18 @@ class CloudClient {
   /// 中转朗读：把一段文本（App 侧已按 ≤1800 字符切好）交给服务器
   /// 合成，返回 mp3 字节。失败抛 [CloudException]，调用方回退直连。
   Future<List<int>> fetchTtsAudio(String text, String deepgramKey) async {
+    final request = buildRelayTtsRequest(baseUrl, token, deepgramKey, text);
     final CloudHttpResponse resp;
     try {
-      resp = await _send(buildRelayTtsRequest(baseUrl, token, deepgramKey, text));
-    } catch (_) {
-      throw const CloudException(null);
+      resp = await _send(request);
+    } on CloudException {
+      rethrow;
+    } catch (e) {
+      throw CloudException(null, detail: describeCloudError(e, request.url));
     }
     if (resp.statusCode != 200 || resp.bodyBytes.isEmpty) {
-      throw CloudException(resp.statusCode);
+      throw CloudException(resp.statusCode,
+          detail: 'HTTP ${resp.statusCode} @ ${request.url}');
     }
     return resp.bodyBytes;
   }

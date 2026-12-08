@@ -103,6 +103,10 @@ class AppState extends ChangeNotifier {
   String cloudToken = '';
   bool get cloudLoggedIn => cloudToken.isNotEmpty;
 
+  /// 云端请求的手填代理（原始字符串，空 = 直连；设置页填写，
+  /// 本地 store 持久化，退出登录不清除——是本机网络设置）。
+  String cloudProxy = '';
+
   /// 同步版本戳（epoch ms）：同步范围内的本地改动会把它顶到
   /// 当前时间，与云端 updated_at 比大小定方向（last-write-wins）。
   int syncUpdatedAt = 0;
@@ -112,6 +116,10 @@ class AppState extends ChangeNotifier {
 
   /// 云端账号最近一次错误（人话，设置页展示）；null = 没错误。
   String? cloudError;
+
+  /// 错误的诊断细节（底层异常原文 + 试过的 URL，0.9.16 加）：
+  /// 设置页在 cloudError 下面以小字展示，截图即可定位失败原因。
+  String? cloudErrorDetail;
 
   /// 同步派生密钥与盐（只存内存 + 本地 store，绝不上传明文）。
   List<int>? _cloudKeyBytes;
@@ -348,6 +356,7 @@ class AppState extends ChangeNotifier {
         : store.cloudServerUrl;
     cloudUsername = store.cloudUsername;
     cloudToken = store.cloudToken;
+    cloudProxy = store.cloudProxy;
     if (store.cloudSaltB64.isNotEmpty && store.cloudKeyB64.isNotEmpty) {
       try {
         _cloudSalt = base64Decode(store.cloudSaltB64);
@@ -454,17 +463,34 @@ class AppState extends ChangeNotifier {
     });
   }
 
+  /// 云端客户端的统一构建点：地址/令牌/手填代理一处带齐，
+  /// auth/sync/tts 中转所有请求都从这里出（代理对全部生效）。
+  CloudClient _cloudClient({String? baseUrl, String token = ''}) =>
+      CloudClient(
+        baseUrl: baseUrl ?? cloudServerUrl,
+        token: token,
+        proxy: cloudProxy,
+      );
+
   /// 中转朗读的挂载状态跟登录态走：登录后 Deepgram 路先走自家
   /// 服务器（relayFetch 现读当前地址/令牌/Key），退出即摘掉。
   void _refreshRelay() {
     if (cloudLoggedIn) {
-      deepgramService.relayFetch = (text) => CloudClient(
-            baseUrl: cloudServerUrl,
-            token: cloudToken,
-          ).fetchTtsAudio(text, deepgramApiKey);
+      deepgramService.relayFetch =
+          (text) => _cloudClient(token: cloudToken)
+              .fetchTtsAudio(text, deepgramApiKey);
     } else {
       deepgramService.relayFetch = null;
     }
+  }
+
+  /// 手填代理（云端账号卡片）：原始字符串原样存，解析在请求时做；
+  /// 改完立刻对中转朗读生效（同步/登录下次请求自动带上）。
+  Future<void> setCloudProxy(String v) async {
+    cloudProxy = v.trim();
+    await store.saveCloudProxy(cloudProxy);
+    _refreshRelay();
+    notifyListeners();
   }
 
   Future<void> setCloudServerUrl(String url) async {
@@ -580,14 +606,15 @@ class AppState extends ChangeNotifier {
     await store.saveCloudLastSyncAt(cloudLastSyncAt);
   }
 
-  /// 把本地 payload 加密推上云端。失败静默（本地是主本）。
+  /// 把本地 payload 加密推上云端。失败不回滚本地（本地是主本），
+  /// 但把失败细节记进 cloudErrorDetail 给设置页看（0.9.16 诊断）。
   Future<void> _pushSync() async {
     final key = _cloudKeyBytes;
     final salt = _cloudSalt;
     if (!cloudLoggedIn || key == null || salt == null) return;
     try {
       final blob = await SyncCrypto.encryptBytes(key, salt, buildSyncPayload());
-      final client = CloudClient(baseUrl: cloudServerUrl, token: cloudToken);
+      final client = _cloudClient(token: cloudToken);
       final stored = await client.pushSync(blob, syncUpdatedAt);
       if (stored > syncUpdatedAt) {
         // 本地这版被 LWW 拒收（另一台设备先推了更新的）：只对齐
@@ -595,21 +622,27 @@ class AppState extends ChangeNotifier {
         syncUpdatedAt = stored;
         await store.saveSyncUpdatedAt(stored);
       }
+      cloudErrorDetail = null;
       await _noteSyncSuccess();
       notifyListeners();
+    } on CloudException catch (e) {
+      cloudErrorDetail = e.detail;
+      notifyListeners();
     } catch (_) {
-      // 同步失败静默：下次改动/启动还会再试。
+      // 其他失败同样不打扰使用：下次改动/启动还会再试。
     }
   }
 
   /// 启动时拉一次 + 设置页「立即同步」：按版本戳裁决方向。
-  /// 全程静默失败；云端数据解不开时只记 cloudError 给设置页看，
+  /// 网络失败不回滚本地，但把失败细节记进 cloudErrorDetail
+  /// 给设置页看（0.9.16 诊断）；云端数据解不开时记 cloudError，
   /// 本地数据不动。
   Future<void> cloudSyncNow() async {
     if (!cloudLoggedIn || _cloudKeyBytes == null) return;
-    final client = CloudClient(baseUrl: cloudServerUrl, token: cloudToken);
+    final client = _cloudClient(token: cloudToken);
     try {
       final r = await client.fetchSync();
+      cloudErrorDetail = null;
       if (r.blob.isEmpty) {
         if (syncUpdatedAt > 0) await _pushSync();
         return;
@@ -634,9 +667,15 @@ class AppState extends ChangeNotifier {
       }
     } on SyncDecryptException {
       cloudError = '云端数据解不开（密码与云端数据不匹配），本地数据未改动';
+      cloudErrorDetail = null;
+      notifyListeners();
+    } on CloudException catch (e) {
+      // 同步没通：人话 + 诊断细节都记下，设置页能看到真因。
+      cloudError = '同步失败，连不上服务器';
+      cloudErrorDetail = e.detail;
       notifyListeners();
     } catch (_) {
-      // 静默：离线优先。
+      // 其他失败不打扰使用：离线优先，本地照常用。
     }
   }
 
@@ -650,16 +689,41 @@ class AppState extends ChangeNotifier {
     final name = username.trim();
     if (name.isEmpty || password.isEmpty) return '用户名和密码都要填';
     cloudError = null;
-    final String token;
+    cloudErrorDetail = null;
+    // 非 final：连接层失败时会在 catch 里换备用地址再赋值一次。
+    String token;
     try {
-      token = await CloudClient(baseUrl: cloudServerUrl).auth(name, password);
+      token = await _cloudClient().auth(name, password);
     } on CloudException catch (e) {
-      cloudError =
-          e.statusCode == 401 ? '用户名或密码不对' : '连不上服务器，检查网络或服务器地址';
-      notifyListeners();
-      return cloudError;
+      if (!isConnectionLevelFailure(e)) {
+        // 服务器明确回话了（如 401）：换地址也是同一台，没意义。
+        cloudError =
+            e.statusCode == 401 ? '用户名或密码不对' : '连不上服务器，检查网络或服务器地址';
+        cloudErrorDetail = e.detail;
+        notifyListeners();
+        return cloudError;
+      }
+      // 连接层失败（压根没连上）：已知地址之间自动换一个重试，
+      // 成功就把能通的地址落盘（0.9.16 连通性修复）。
+      final alt = alternateCloudServerUrl(cloudServerUrl);
+      if (alt == null) {
+        cloudError = '连不上服务器，检查网络或服务器地址';
+        cloudErrorDetail = e.detail;
+        notifyListeners();
+        return cloudError;
+      }
+      try {
+        token = await _cloudClient(baseUrl: alt).auth(name, password);
+      } on CloudException catch (e2) {
+        cloudError = '连不上服务器，检查网络或服务器地址';
+        cloudErrorDetail =
+            '$cloudServerUrl → ${e.detail ?? e}\n$alt → ${e2.detail ?? e2}';
+        notifyListeners();
+        return cloudError;
+      }
+      cloudServerUrl = alt;
     }
-    final authed = CloudClient(baseUrl: cloudServerUrl, token: token);
+    final authed = _cloudClient(token: token);
     var blob = '';
     var remoteAt = 0;
     var hasRemote = false;
@@ -678,6 +742,7 @@ class AppState extends ChangeNotifier {
       final envSalt = SyncCrypto.envelopeSalt(blob);
       if (envSalt == null) {
         cloudError = '云端数据格式不对，本地数据未改动';
+        cloudErrorDetail = null;
         notifyListeners();
         return cloudError;
       }
@@ -688,6 +753,7 @@ class AppState extends ChangeNotifier {
         payload = await SyncCrypto.decryptBytes(keyBytes, blob);
       } on SyncDecryptException {
         cloudError = '云端数据解不开（密码与云端数据不匹配），本地数据未改动';
+        cloudErrorDetail = null;
         notifyListeners();
         return cloudError;
       }
@@ -736,6 +802,7 @@ class AppState extends ChangeNotifier {
     _cloudSalt = null;
     cloudLastSyncAt = 0;
     cloudError = null;
+    cloudErrorDetail = null;
     await store.clearCloudSession();
     _refreshRelay();
     notifyListeners();
