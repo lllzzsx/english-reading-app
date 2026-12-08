@@ -338,6 +338,11 @@ class AppState extends ChangeNotifier {
     readingLog.addAll(store.loadReadingLog());
     // 云端账号会话恢复（M18）：地址/用户名/令牌/盐/派生密钥都在
     // 本地 store 里，恢复后中转朗读与同步立刻可用，不必重登。
+    // 一次性迁移（0.9.15）：存量地址恰好是 0.9.14 的旧默认（明文
+    // HTTP）时换成新默认（HTTPS Funnel）并写回；用户手改过的不动。
+    if (store.cloudServerUrl == legacyCloudServerUrl) {
+      await store.saveCloudServerUrl(defaultCloudServerUrl);
+    }
     cloudServerUrl = store.cloudServerUrl.isEmpty
         ? defaultCloudServerUrl
         : store.cloudServerUrl;

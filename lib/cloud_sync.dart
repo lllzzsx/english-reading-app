@@ -18,8 +18,14 @@ import 'package:cryptography/cryptography.dart';
 /// 放在 X-Deepgram-Key 头里带给服务器，服务器只用于这一次上游
 /// 调用、不落库（见后端 server.py 的 /tts）。
 
-/// 设置页预置的服务器地址（Altare 公网端口，1:1 转发到后端）。
-const defaultCloudServerUrl = 'http://sg-sgp01.altare.global:25977';
+/// 设置页预置的服务器地址：0.9.15 起改走 Tailscale Funnel 的 HTTPS
+/// 入口（手机实测不挂梯子可达）；老的明文 HTTP 公网端口仍在服务，
+/// 用户可在设置里手动改回（清单里只为该主机放行了 cleartext）。
+const defaultCloudServerUrl = 'https://altare-1.tail831798.ts.net:8443';
+
+/// 0.9.14 的旧默认地址（明文 HTTP）。存量安装里存的地址恰好等于它
+/// 时，加载时迁移到新默认；用户手改过的任何其他地址一律不动。
+const legacyCloudServerUrl = 'http://sg-sgp01.altare.global:25977';
 
 /// PBKDF2 迭代轮数（与后端存密码摘要的量级对齐，手机上派生一次
 /// 约百毫秒级，只在登录时发生）。

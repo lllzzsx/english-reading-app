@@ -566,6 +566,13 @@ class AppStore {
   // 退出登录时整组清空，收藏/设置等本地数据一概不动。
 
   String get cloudServerUrl => _doc['cloud_server_url'] as String? ?? '';
+
+  /// 只改服务器地址（0.9.15 默认地址迁移用；完整会话仍走
+  /// saveCloudSession 一次写完）。
+  Future<void> saveCloudServerUrl(String v) async {
+    _doc['cloud_server_url'] = v;
+    await _flush();
+  }
   String get cloudUsername => _doc['cloud_username'] as String? ?? '';
   String get cloudToken => _doc['cloud_token'] as String? ?? '';
   String get cloudSaltB64 => _doc['cloud_salt'] as String? ?? '';
