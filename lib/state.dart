@@ -7,6 +7,7 @@ import 'appearance.dart';
 import 'cloud_sync.dart';
 import 'deepgram_tts.dart';
 import 'feed.dart';
+import 'listen.dart';
 import 'models.dart';
 import 'progress.dart';
 import 'review.dart';
@@ -177,6 +178,13 @@ class AppState extends ChangeNotifier {
   /// 内容变化时的校验与兜底，见 progress.dart 的 restoreScrollOffset）。
   final Map<String, int> readOffsets = {};
 
+  /// 朗读进度表（M21）：key 与 [readProgress] 同口径（dedupeKey），
+  /// value = 上次朗读停在的存档点（段/句/段内字符偏移，见
+  /// listen.dart 的 ListenProgress）。与阅读进度分开：朗读位置
+  /// 可进可退、听完即清；且只存本机、不进云端同步 payload
+  /// （见 [buildSyncPayload]——同步只管设置与收藏）。
+  final Map<String, ListenProgress> listenProgress = {};
+
   /// 朗读设置（M10）：语速 0.5–2.0 与选定的声音名（空 = 引擎默认）。
   /// 音调（M10b）：0.5–2.0，默认 1.0。
   double ttsRate = 1.0;
@@ -330,6 +338,7 @@ class AppState extends ChangeNotifier {
     readArticles.addAll(store.readArticles);
     readProgress.addAll(store.loadReadProgress());
     readOffsets.addAll(store.loadReadOffsets());
+    listenProgress.addAll(store.loadListenProgress());
     ttsRate = store.ttsRate;
     ttsPitch = store.ttsPitch;
     ttsVoiceName = store.ttsVoiceName;
@@ -876,11 +885,31 @@ class AppState extends ChangeNotifier {
   }
 
   /// 把进度表落盘并通知一次（阅读页退出/滚动停止/朗读暂停时调用）。
-  /// M10b 起连滚动位置表一起落盘（同一次 flush 时机，口径一致）。
+  /// M10b 起连滚动位置表一起落盘（同一次 flush 时机，口径一致）；
+  /// M21 起再连朗读进度表一起（朗读页的暂停/退出走的也是这里）。
   Future<void> persistProgress() async {
     await store.saveReadProgress(readProgress);
     await store.saveReadOffsets(readOffsets);
+    await store.saveListenProgress(listenProgress);
     notifyListeners();
+  }
+
+  /// 某篇文章的朗读存档点；没存过返回 null（与存了开头区分：
+  /// 开头是 ListenProgress(0, 0, 0)，null 是「从没听过这篇」）。
+  ListenProgress? listenProgressFor(Article a) =>
+      listenProgress[a.dedupeKey];
+
+  /// 记一次朗读位置（朗读页在范围/分段事件、切段、跳转时高频调用）：
+  /// 只改内存不落盘不通知，落盘时机与阅读进度一致（[persistProgress]）。
+  /// 不调 _markSyncDirty：朗读进度不进云端同步（见 [listenProgress]）。
+  void recordListenProgress(Article a, ListenProgress point) {
+    listenProgress[a.dedupeKey] = point;
+  }
+
+  /// 清掉一篇文章的朗读存档（一篇听到结尾时调用，朗读页收尾处）：
+  /// 下次进朗读页从头开始。只改内存，落盘随 [persistProgress]。
+  void clearListenProgress(Article a) {
+    listenProgress.remove(a.dedupeKey);
   }
 
   /// 某篇文章上次的滚动像素偏移；没存过返回 null（与存了 0 区分：

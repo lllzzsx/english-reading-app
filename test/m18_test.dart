@@ -18,6 +18,10 @@ class FakeSpeechPlayer implements SpeechAudioPlayer {
   bool stopCalled = false;
   final List<Duration?> positionScript = [];
   Duration? durationValue;
+  final StreamController<Duration> _posCtrl =
+      StreamController<Duration>.broadcast();
+  final StreamController<Duration> _durCtrl =
+      StreamController<Duration>.broadcast();
 
   @override
   Future<void> playFile(String path) async {
@@ -44,6 +48,15 @@ class FakeSpeechPlayer implements SpeechAudioPlayer {
 
   @override
   Future<Duration?> duration() async => durationValue;
+
+  @override
+  Stream<Duration> get positionStream => _posCtrl.stream;
+
+  @override
+  Stream<Duration> get durationStream => _durCtrl.stream;
+
+  void pushPosition(Duration d) => _posCtrl.add(d);
+  void pushDuration(Duration d) => _durCtrl.add(d);
 }
 
 void main() {
@@ -344,28 +357,36 @@ void main() {
       expect(player.played, isEmpty);
     });
 
-    test('词级进度：播放中按时长估算推进深高亮词范围', () async {
+    test('词级进度：位置流驱动按时长估算推进深高亮词范围（M20）', () async {
       player.autoComplete = false;
       player.durationValue = const Duration(seconds: 10);
-      player.positionScript.addAll(const [
-        Duration(seconds: 1),
-        Duration(seconds: 5),
-        Duration(seconds: 9),
-      ]);
       final svc = makeService(relay: (text) async => <int>[1]);
       final words = <(int, int)>[];
       final done = svc.speak(
         'aaaa bbbb cccc dddd eeee',
         onWordRange: (s, e) => words.add((s, e)),
       );
-      // 等轮询定时器至少转三轮（120ms 一轮）。
-      await Future<void>.delayed(const Duration(milliseconds: 600));
+      // 等第一句真的开始播。
+      for (var i = 0; i < 200 && player.played.isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      expect(player.played.length, 1);
+      // 片头先报第一个词（位置确定，与时长无关）。
+      expect(words.first, (0, 4));
+      // 五词权重各 5、总 25：50% 落第三词，90% 落第五词；
+      // 插值只会把位置往前推一点点，不许越过这两个落点。
+      player.pushPosition(const Duration(seconds: 5));
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+      expect(words, contains((10, 14)));
+      player.pushPosition(const Duration(seconds: 9));
+      await Future<void>.delayed(const Duration(milliseconds: 250));
       await svc.stop();
       expect(await done, isTrue);
-      // 片头先报第一个词，随后按 10%/50%/90% 推进到第 1/3/5 个词。
-      expect(words.first, (0, 4));
-      expect(words, contains((10, 14)));
-      expect(words, contains((20, 24)));
+      expect(words.last, (20, 24));
+      // 全程单调不倒退（迟到/乱序的旧位置不许把高亮拽回去）。
+      for (var i = 1; i < words.length; i++) {
+        expect(words[i].$1, greaterThanOrEqualTo(words[i - 1].$1));
+      }
     });
   });
 
@@ -410,6 +431,56 @@ void main() {
             elapsed: const Duration(seconds: 3),
             total: const Duration(seconds: 10)),
         (2, 12),
+      );
+    });
+
+    test('逗号停顿计入权重：逗号前的词占时更久（M20）', () {
+      // 'go,' 权重 = 3 词长 + 1 词间拍 + 3 逗号停顿 = 7；
+      // 'stop' 5、'now' 4，总 16。40% -> 6.4 仍在第一个词里
+      // （纯词长口径下 40% 早已落到 stop 上）。
+      const t3 = 'go, stop now';
+      expect(speechWordWeights(t3), [(0, 3, 7.0), (4, 8, 5.0), (9, 12, 4.0)]);
+      expect(
+        estimateWordRangeAt(t3,
+            elapsed: const Duration(seconds: 4),
+            total: const Duration(seconds: 10)),
+        (0, 3),
+      );
+    });
+
+    test('句末停顿计入权重：句号前的词占时最久（M20）', () {
+      // 'End.' 权重 = 4 + 1 + 6 = 11；'Go' 3、'on' 3、'now' 4，总 21。
+      // 50% -> 10.5 仍在 'End.'；60% -> 12.6 越过它落到 'Go'。
+      const t4 = 'End. Go on now';
+      expect(speechPauseWeight('End.'), 6.0);
+      expect(speechPauseWeight('go,'), 3.0);
+      expect(speechPauseWeight('plain'), 0.0);
+      expect(
+        estimateWordRangeAt(t4,
+            elapsed: const Duration(seconds: 5),
+            total: const Duration(seconds: 10)),
+        (0, 4),
+      );
+      expect(
+        estimateWordRangeAt(t4,
+            elapsed: const Duration(seconds: 6),
+            total: const Duration(seconds: 10)),
+        (5, 7),
+      );
+    });
+
+    test('收尾引号先剥掉再看标点："Stop." 按句末算（M20）', () {
+      expect(speechPauseWeight('"Stop."'), 6.0);
+      expect(speechPauseWeight('(wait,)'), 3.0);
+      expect(speechPauseWeight('”'), 0.0);
+    });
+
+    test('elapsed 超过 total 夹在末词，永不跑出本片（M20）', () {
+      expect(
+        estimateWordRangeAt(text,
+            elapsed: const Duration(seconds: 9),
+            total: const Duration(seconds: 4)),
+        (15, 19),
       );
     });
 

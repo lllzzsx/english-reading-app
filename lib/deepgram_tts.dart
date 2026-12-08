@@ -15,8 +15,9 @@ import 'translation.dart' show sanitizeApiKey;
 ///
 /// 设计要点：
 /// - 声音固定 aura-2-thalia-en（本期不做声音选择，见任务书）。
-/// - Deepgram REST 单次合成上限 2000 字符：文本先按句切成
-///   ≤ [deepgramMaxChunkChars] 字符的分片（[chunkTextForSpeech]），
+/// - Deepgram REST 单次合成上限 2000 字符：文本先按句切分
+///   （[chunkTextForSpeech]，朗读时一句一片、单句仍受
+///   ≤ [deepgramMaxChunkChars] 字符的硬上限约束），
 ///   逐片合成、逐片播放；当前片播放时预取下一片，段落内不留静默。
 /// - 合成结果按 sha1(model + 文本) 落盘缓存（[deepgramCacheFileName]）：
 ///   同一段/同一个词第二次读直接播缓存，不重复请求、不重复扣费。
@@ -61,9 +62,13 @@ class SpeechChunk {
 ///
 /// 先按句末标点（. ! ? …，含其后的收尾引号/括号）+ 空白切出句界，
 /// 再贪心打包：整句放得下就整句进片；单句本身超限时在词界硬切。
+/// [singleSentence] 为 true 时不打包：一句一片（超限的单句仍按
+/// 上限硬切）——朗读走这条口径，词级时长估算的漂移每句清零，
+/// 浅高亮也正好是一句一段（M20）。
 /// 返回的分片 text 是原文的逐字子串（片间空白不重复计入任何一片），
 /// 偏移可直接映射回原文。空白文本返回空列表。
-List<SpeechChunk> chunkTextForSpeech(String text, {int maxChars = 1800}) {
+List<SpeechChunk> chunkTextForSpeech(String text,
+    {int maxChars = 1800, bool singleSentence = false}) {
   if (maxChars <= 0) {
     throw ArgumentError.value(maxChars, 'maxChars', 'must be positive');
   }
@@ -117,6 +122,13 @@ List<SpeechChunk> chunkTextForSpeech(String text, {int maxChars = 1800}) {
           pos++;
         }
       }
+      continue;
+    }
+    if (singleSentence) {
+      // 一句一片：先收掉手头攒的（防御性，单句模式下本不该有残留），
+      // 这句自己成片。
+      flush();
+      chunks.add(SpeechChunk(text: text.substring(s, e), start: s, end: e));
       continue;
     }
     if (curStart < 0) {
@@ -219,34 +231,66 @@ List<(int, int)> speechWordSpans(String text) {
   return spans;
 }
 
+/// 纯函数：一个词尾标点带来的停顿当量（折成「假字符数」）。
+///
+/// 真人/Aura 朗读在标点处是真停的：句末停最久，逗号次之。
+/// 纯按词长摊时长会把这些停顿摊没，估算的词界越读越偏
+/// （M20 主人反馈「高亮有时候和声音不符」的一半成因）。
+/// 收尾引号/括号是标点的「衣服」（如 "Stop." 的尾引号），
+/// 先剥掉再看最后一个字符；缩写 U.S. 的点按句末算——它在
+/// 朗读时本来也带一点停顿，可接受。
+double speechPauseWeight(String word) {
+  var w = word;
+  while (w.isNotEmpty && '"\'”’）)」』】'.contains(w[w.length - 1])) {
+    w = w.substring(0, w.length - 1);
+  }
+  if (w.isEmpty) return 0;
+  final last = w[w.length - 1];
+  if (last == '.' || last == '!' || last == '?' || last == '…') return 6;
+  if (last == ',' || last == ';' || last == ':') return 3;
+  if (last == '—' || last == '–') return 2;
+  return 0;
+}
+
+/// 纯函数：文本里每个词的 (起, 止, 发音权重)。
+/// 权重 = 词长 + 词间一拍 + 词尾停顿当量（见 [speechPauseWeight]）。
+List<(int, int, double)> speechWordWeights(String text) {
+  return [
+    for (final (s, e) in speechWordSpans(text))
+      (s, e, (e - s) + 1 + speechPauseWeight(text.substring(s, e))),
+  ];
+}
+
 /// 纯函数：按已播时长估算「正在读的词」（M18 两级高亮的深色级）。
 ///
-/// 没有逐词时间戳时的近似：每个词的发音时长与其字符数成正比，
-/// 词后空格算 1 个字符的停顿份额。elapsed/total 给出进度比例，
-/// 落进哪个词的累计份额就返回哪个词的字符范围。total 不可用
-/// （<= 0）或文本无词时返回 null（调用方降级为只亮分片）。
+/// 没有逐词时间戳时的近似：每个词的发音时长正比于其权重
+/// （词长 + 标点停顿，见 [speechWordWeights]）；elapsed/total
+/// 给出进度比例——total 是这片音频的真实总时长，比例天然把
+/// 估算缩放对齐到真实时长，elapsed 超过 total 时夹在末词上，
+/// 永远不会跑出本片。total 不可用（<= 0）或文本无词时返回
+/// null（调用方降级为只亮分片）。
 (int, int)? estimateWordRangeAt(
   String text, {
   required Duration elapsed,
   required Duration? total,
 }) {
-  final words = speechWordSpans(text);
+  final words = speechWordWeights(text);
   if (words.isEmpty) return null;
   if (total == null || total <= Duration.zero) return null;
   final frac = elapsed.inMicroseconds / total.inMicroseconds;
-  if (frac <= 0) return words.first;
-  if (frac >= 1) return words.last;
-  var totalWeight = 0;
-  for (final (s, e) in words) {
-    totalWeight += (e - s) + 1;
+  if (frac <= 0) return (words.first.$1, words.first.$2);
+  if (frac >= 1) return (words.last.$1, words.last.$2);
+  var totalWeight = 0.0;
+  for (final w in words) {
+    totalWeight += w.$3;
   }
   final target = frac * totalWeight;
   var acc = 0.0;
-  for (final (s, e) in words) {
-    acc += (e - s) + 1;
-    if (target < acc) return (s, e);
+  for (final w in words) {
+    acc += w.$3;
+    if (target < acc) return (w.$1, w.$2);
   }
-  return words.last;
+  return (words.last.$1, words.last.$2);
 }
 
 /// 纯函数：分片音频的缓存文件名 = sha1(model + '\n' + 文本) 的 hex + .mp3。
@@ -310,6 +354,14 @@ abstract class SpeechAudioPlayer {
 
   /// 当前音频总时长；没在播/拿不到返回 null。
   Future<Duration?> duration();
+
+  /// 播放位置事件流（M20）：播放器原生推送，比定时轮询
+  /// position() 更及时且天然有序；词级进度跟踪订阅它，
+  /// 事件间隙再按时间插值推进（见 _startWordTracking）。
+  Stream<Duration> get positionStream;
+
+  /// 总时长事件流（M20）：一片开口后总时长一确定就推一次。
+  Stream<Duration> get durationStream;
 }
 
 /// [SpeechAudioPlayer] 的真实实现：一个 audioplayers 播放器实例，
@@ -384,6 +436,12 @@ class AudioplayersSpeechPlayer implements SpeechAudioPlayer {
       return null;
     }
   }
+
+  @override
+  Stream<Duration> get positionStream => _player.onPositionChanged;
+
+  @override
+  Stream<Duration> get durationStream => _player.onDurationChanged;
 }
 
 /// Deepgram 朗读服务：合成 + 缓存 + 逐片播放的状态机。
@@ -412,6 +470,7 @@ class DeepgramTtsService {
   final int maxChunkChars;
 
   int _generation = 0;
+  int _tmpSeq = 0;
   Future<Directory>? _cacheDirFuture;
 
   DeepgramTtsService({
@@ -441,14 +500,18 @@ class DeepgramTtsService {
   /// 供朗读页做分片级（浅）高亮；被打断的会话不会再回调。
   /// [onWordRange] 在播放中按已播时长估算回调「正在读的词」的
   /// 偏移范围（深高亮，见 [estimateWordRangeAt]）；估算不可用
-  /// （播放器报不出时长）时不回调，朗读页只亮分片。
+  /// （播放器报不出时长）时只报片头第一个词，朗读页靠分片级
+  /// 浅高亮兜底。
   Future<bool> speak(
     String text, {
     void Function(int start, int end)? onChunkStart,
     void Function(int start, int end)? onWordRange,
   }) async {
     if (!isConfigured) return false;
-    final chunks = chunkTextForSpeech(text, maxChars: maxChunkChars);
+    // 一句一片（M20）：估算漂移每句清零，浅高亮也是一句一段；
+    // 单句超限仍按 maxChunkChars 硬切（见 chunkTextForSpeech）。
+    final chunks = chunkTextForSpeech(text,
+        maxChars: maxChunkChars, singleSentence: true);
     if (chunks.isEmpty) return false;
     final gen = ++_generation;
 
@@ -477,47 +540,96 @@ class DeepgramTtsService {
         return false;
       }
       onChunkStart?.call(chunks[i].start, chunks[i].end);
-      // 词级进度轮询：本片播放期间按位置估算当前词，播完即停。
-      Timer? wordTimer;
-      if (onWordRange != null) {
-        (int, int)? lastWord;
-        void report(Duration? elapsed, Duration? total) {
-          if (gen != _generation) return;
-          (int, int)? est;
-          if ((elapsed ?? Duration.zero) <= Duration.zero) {
-            // 片头位置是确定的：第一个词（与时长无关）。
-            final spans = speechWordSpans(chunks[i].text);
-            est = spans.isEmpty ? null : spans.first;
-          } else {
-            est = estimateWordRangeAt(chunks[i].text,
-                elapsed: elapsed ?? Duration.zero, total: total);
-          }
-          if (est == null || est == lastWord) return;
-          lastWord = est;
-          onWordRange(chunks[i].start + est.$1, chunks[i].start + est.$2);
-        }
-
-        report(Duration.zero, null);
-        wordTimer = Timer.periodic(const Duration(milliseconds: 120),
-            (_) async {
-          if (gen != _generation) return;
-          final pos = await _player.position();
-          final dur = await _player.duration();
-          report(pos, dur);
-        });
-      }
+      // 词级进度跟踪：本片播放期间按位置流 + 插值估算当前词，
+      // 播完/出错立刻拆卸（迟到的回调靠其内部失效标志丢弃，
+      // 不会把下一片的高亮拽回本片——M20 修复）。
+      final stopTracking = onWordRange == null
+          ? null
+          : _startWordTracking(chunks[i], gen, onWordRange);
       try {
         await _player.playFile(file.path);
       } catch (_) {
-        wordTimer?.cancel();
+        stopTracking?.call();
         if (gen != _generation) return true;
         await _player.stop();
         return false;
       }
-      wordTimer?.cancel();
+      stopTracking?.call();
       if (gen != _generation) return true;
     }
     return true;
+  }
+
+  /// 一片播放期间的词级进度跟踪（M20）：位置走播放器的位置流
+  /// （事件驱动、天然有序，取代旧版 120ms 轮询两个平台调用——
+  /// 轮询回调是 async 的，慢一拍返回时片已播完，迟到的旧位置
+  /// 会把高亮/恢复点拽回上一片），事件间隙用 80ms 定时器按
+  /// 「上次位置 + 已流逝时间」插值，让深高亮平滑推进而非台阶跳。
+  /// 片内单调纪律：估算只许向前，乱序/迟到的旧位置直接丢弃。
+  /// 返回拆卸函数：取消定时器与订阅，并让在飞回调全部失效。
+  void Function() _startWordTracking(
+    SpeechChunk chunk,
+    int gen,
+    void Function(int start, int end) onWordRange,
+  ) {
+    var active = true;
+    Duration? knownTotal;
+    var lastPos = Duration.zero;
+    var lastPosAt = DateTime.now();
+    (int, int)? lastWord;
+
+    void report((int, int)? range) {
+      if (!active || gen != _generation || range == null) return;
+      final lw = lastWord;
+      if (lw != null && range.$1 < lw.$1) return; // 只许向前
+      if (range == lw) return;
+      lastWord = range;
+      onWordRange(chunk.start + range.$1, chunk.start + range.$2);
+    }
+
+    void tick() {
+      if (!active || gen != _generation) return;
+      var est = lastPos + DateTime.now().difference(lastPosAt);
+      final total = knownTotal;
+      if (total != null && est > total) est = total; // 不跑出本片
+      if (est <= Duration.zero) {
+        final spans = speechWordSpans(chunk.text);
+        report(spans.isEmpty ? null : spans.first);
+        return;
+      }
+      report(estimateWordRangeAt(chunk.text, elapsed: est, total: total));
+    }
+
+    // 片头先点亮第一个词（位置确定，与时长无关）。
+    final spans = speechWordSpans(chunk.text);
+    if (spans.isNotEmpty) report(spans.first);
+
+    final posSub = _player.positionStream.listen((p) {
+      lastPos = p;
+      lastPosAt = DateTime.now();
+      tick();
+    });
+    final durSub = _player.durationStream.listen((d) {
+      if (d > Duration.zero) {
+        knownTotal = d;
+        tick();
+      }
+    });
+    // 时长流可能迟到：开口时先问一次现成的；流里先到则以流为准。
+    unawaited(_player.duration().then((d) {
+      if (d != null && d > Duration.zero && knownTotal == null) {
+        knownTotal = d;
+        tick();
+      }
+    }).catchError((_) {}));
+    final timer =
+        Timer.periodic(const Duration(milliseconds: 80), (_) => tick());
+    return () {
+      active = false;
+      timer.cancel();
+      unawaited(posSub.cancel());
+      unawaited(durSub.cancel());
+    };
   }
 
   /// 念单个词/短语（查词发音）：合成（多半命中缓存）后播完即返回。
@@ -558,7 +670,10 @@ class DeepgramTtsService {
       final bytes = await _fetchAudio(chunk.text);
       if (bytes.isEmpty) return null;
       // 先写临时名再改名：写一半被杀的残文件不会被当成缓存命中。
-      final tmp = File('${file.path}.tmp');
+      // 临时名带自增序号：旧会话的在飞预取与新会话可能同时给同一
+      // 片写缓存，同名临时文件会互相踩（改名失败 → 整片误判失败
+      // → 整段回退重读，M20 修复）。
+      final tmp = File('${file.path}.tmp${++_tmpSeq}');
       await tmp.writeAsBytes(bytes, flush: true);
       await tmp.rename(file.path);
       return file;

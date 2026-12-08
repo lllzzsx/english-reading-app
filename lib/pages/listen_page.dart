@@ -41,6 +41,21 @@ import '../tts.dart';
 /// - 控制栏改三行：段控+进度 / 语速|音调并排 / 声音独占一行
 ///   （见 _controlBar 内的事故说明）；
 /// - 新增音调（pitch）调节，与语速同链路（状态→通道→引擎）。
+///
+/// M20 朗读事故修复：
+/// - 暂停先落状态并作废 utterance id 再停引擎，防迟到的 done
+///   被误判成读完、自动跳段接着播（见 _togglePlay）；
+/// - 高亮跟随滚动：深高亮滚出可视带时正文轻轻跟上
+///   （见 _ensureWordVisible）。
+///
+/// M21 朗读进度与自动朗读：
+/// - 朗读位置（段/句/段内字符偏移）随播放事件记进
+///   state.listenProgress，暂停/退出时随 persistProgress 落盘；
+///   听到结尾即清存档，下次从头（见 _recordListenPoint /
+///   _advanceFrom 的收尾分支）；
+/// - 进页先恢复存档位置（正文滚到该段、浅高亮落在该句），
+///   第一帧画完后自动开口朗读——有存档从存档处，没有从头
+///   （见 _restoreListenPoint 与 initState 的 post-frame 回调）。
 class ListenPage extends StatefulWidget {
   final Article article;
   final AppState state;
@@ -59,6 +74,10 @@ class _ListenPageState extends State<ListenPage> {
     (_) => GlobalKey(),
   );
   final ScrollController _scroll = ScrollController();
+
+  /// 正文 ListView 的锚点：算高亮词在不在可视区内用（见
+  /// _ensureWordVisible）。
+  final GlobalKey _listKey = GlobalKey();
 
   /// 当前段与「恢复点」：_resumeChar 是段内字符偏移，暂停后恢复、
   /// 跳转、换声音都从这里起读。
@@ -105,6 +124,14 @@ class _ListenPageState extends State<ListenPage> {
     _tts.onRangeStart = _onRangeStart;
     _tts.onSegmentStart = _onSegmentStart;
     _loadVoices();
+    // M21：先恢复上次的朗读存档（段/恢复点/浅高亮），再在第一帧
+    // 画完后自动开口——有存档从存档处续听，没有从头。自动朗读
+    // 走 _togglePlay 的正常播放路径（可用性检查、结尾复位都在
+    // 那里），页面在这一帧间被退出时 mounted 守卫挡住。
+    _restoreListenPoint();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_playing) _togglePlay();
+    });
   }
 
   @override
@@ -115,6 +142,9 @@ class _ListenPageState extends State<ListenPage> {
     _tts.stop();
     // 朗读进度同步回阅读进度并落盘（徽标靠这次通知刷新）。
     widget.state.recordProgress(widget.article, _progressFraction);
+    // M21：退出时把当前朗读位置记成存档（听到结尾的位置不记，
+    // 见 _recordListenPoint 的结尾守卫——结尾存档已在收尾时清掉）。
+    _recordListenPoint();
     unawaited(widget.state.persistProgress());
     _scroll.dispose();
     super.dispose();
@@ -169,21 +199,84 @@ class _ListenPageState extends State<ListenPage> {
     _segFromEngine = false;
   }
 
+  /// 进页恢复（M21）：有朗读存档就把当前段/恢复点/浅高亮设到
+  /// 存档位置（映射与容错在 listen.dart 的 listenResumePoint），
+  /// 正文随后滚到该段；没有存档保持从头。initState 里调用，
+  /// 字段直改即可（首帧还没画，不需要 setState）。
+  void _restoreListenPoint() {
+    final saved = widget.state.listenProgressFor(widget.article);
+    if (saved == null) return;
+    final spans = [
+      for (final p in widget.article.paragraphs) sentenceSpansFor(p),
+    ];
+    final (para, char) = listenResumePoint(
+      saved: saved,
+      paraLengths: _index.paraLengths,
+      sentenceSpans: spans,
+    );
+    _para = para;
+    _resumeChar = char;
+    final (s, e) = _sentenceSpanAt(para, char);
+    if (s >= 0) {
+      _segStart = s;
+      _segEnd = e;
+    }
+    // 段落要等布局完才有渲染对象，滚动推迟到第一帧后。
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _ensureParaVisible(para);
+    });
+  }
+
+  /// 把当前位置记成朗读存档（M21）：段 + 句序号 + 段内字符偏移
+  /// （恢复点 _resumeChar，本来就是词/分片起点）。播放事件、切段、
+  /// 跳转、暂停、退出都走这里；只改 state 内存，落盘由
+  /// persistProgress 在暂停/退出时统一做。
+  /// 全文结尾的位置不记：听到结尾时存档已清（见 _advanceFrom），
+  /// 退出时若把段尾位置再记回去，下次进来会停在空白段尾而不是
+  /// 从头——结尾守卫与 _togglePlay 的「读完再播从头来」同口径。
+  void _recordListenPoint() {
+    final paras = widget.article.paragraphs;
+    if (paras.isEmpty) return;
+    if (_para >= paras.length - 1 && _resumeChar >= paras[_para].length) {
+      return;
+    }
+    widget.state.recordListenProgress(
+      widget.article,
+      ListenProgress(
+        para: _para,
+        sentence:
+            sentenceIndexAtChar(sentenceSpansFor(paras[_para]), _resumeChar),
+        charOffset: _resumeChar,
+      ),
+    );
+  }
+
   // ---------- 朗读控制 ----------
 
   Future<void> _togglePlay() async {
     if (_playing) {
+      // 先作废当前 utterance 并落「已暂停」，再停引擎（M20 修复）：
+      // stop 是异步的，Deepgram 的合成 done、系统 TTS stop 后经
+      // onError 转发的 done 都会在这期间迟到——若 _playing 还挂着
+      // true 且 id 没作废，它们会被误判成「这段读完了」，页面
+      // 自动跳到下一段接着播，暂停直接变跳段（真机事故）。
+      _currentId = '';
+      setState(() => _playing = false);
       await _tts.stop();
       if (!mounted) return;
-      setState(() => _playing = false);
+      // M21：暂停即存档——恢复点此刻就是 _resumeChar（当前词处），
+      // 记完随 persistProgress 一起落盘。
+      _recordListenPoint();
       unawaited(widget.state.persistProgress());
       return;
     }
     if (_available != true) {
       _available = await _tts.isAvailable();
     }
+    // 自动朗读（M21）是异步进来的：等可用性检查期间页面可能
+    // 已被退出，先确认还活着再 setState。
+    if (!mounted) return;
     if (_available != true) {
-      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(TtsUnavailable().message)),
       );
@@ -194,6 +287,9 @@ class _ListenPageState extends State<ListenPage> {
         _resumeChar >= widget.article.paragraphs[_para].length) {
       _para = 0;
       _resumeChar = 0;
+      // 位置已复位到开头：把存档一并改到开头，别让退出时的旧
+      // 结尾存档（若有残留）下次又把人带回段尾。
+      _recordListenPoint();
     }
     setState(() => _playing = true);
     await _speakFrom(_para, _resumeChar);
@@ -248,6 +344,9 @@ class _ListenPageState extends State<ListenPage> {
       });
       widget.state.recordProgress(widget.article, 1.0);
       widget.state.markRead(widget.article.id);
+      // M21：整篇听完即清朗读存档——下次进这篇从头开始，
+      // 不停在段尾。随下面这次 persistProgress 落盘。
+      widget.state.clearListenProgress(widget.article);
       unawaited(widget.state.persistProgress());
       return;
     }
@@ -256,6 +355,8 @@ class _ListenPageState extends State<ListenPage> {
       _resumeChar = 0;
       _clearHighlights();
     });
+    // M21：切段即更新存档点（新段段首），中途被杀也不回退太多。
+    _recordListenPoint();
     _ensureParaVisible(next);
     if (_playing) _speakFrom(next, 0);
   }
@@ -284,6 +385,8 @@ class _ListenPageState extends State<ListenPage> {
       }
     });
     widget.state.recordProgress(widget.article, _progressFraction);
+    _recordListenPoint();
+    _ensureWordVisible();
   }
 
   /// 分段事件（Deepgram 路）：浅高亮换到新一段，深高亮先清掉，
@@ -300,23 +403,31 @@ class _ListenPageState extends State<ListenPage> {
       _resumeChar = _utterStartChar + start;
     });
     widget.state.recordProgress(widget.article, _progressFraction);
+    _recordListenPoint();
+    _ensureWordVisible();
   }
 
   void _jumpToPara(int para) {
     if (para < 0 || para >= widget.article.paragraphs.length) return;
     final wasPlaying = _playing;
+    _currentId = ''; // 同 _togglePlay：先作废，迟到的旧事件按 id 丢弃。
     _tts.stop();
     setState(() {
       _para = para;
       _resumeChar = 0;
       _clearHighlights();
     });
+    // M21：手动跳段也是朗读位置，记进存档（退出重进停在这里）。
+    _recordListenPoint();
     _ensureParaVisible(para);
     if (wasPlaying) _speakFrom(para, 0);
   }
 
   /// 跳到某个词处起读（滑条/双击共用）：停掉当前句，从该词开口。
   Future<void> _jumpToWord(ListenWord word) async {
+    // 先作废当前 utterance 再 await stop：停旧句期间迟到的 done
+    // 若被误判成读完，会抢先把下一段开口（同 _togglePlay 的事故）。
+    _currentId = '';
     await _tts.stop();
     final (segS, segE) = _sentenceSpanAt(word.para, word.start);
     setState(() {
@@ -329,6 +440,8 @@ class _ListenPageState extends State<ListenPage> {
       _segFromEngine = false;
       _playing = true;
     });
+    // M21：跳转落点即新存档点。
+    _recordListenPoint();
     _ensureParaVisible(word.para);
     await _speakFrom(word.para, word.start);
   }
@@ -343,6 +456,45 @@ class _ListenPageState extends State<ListenPage> {
         alignment: 0.15,
       );
     }
+  }
+
+  /// 朗读跟随滚动（M20）：切段只保证整段可见，段内读到后半时
+  /// 深高亮会一路走到屏外——不高跟的话等于后半段没高亮。
+  /// 高亮词（无词时用浅高亮段）真的滚出可视带才轻轻跟上，
+  /// 词还在带内就绝不动，避免和用户手动滚动打架。
+  void _ensureWordVisible() {
+    if (!_playing) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_playing || _para < 0) return;
+      final start = _hlStart >= 0 ? _hlStart : _segStart;
+      final end = _hlStart >= 0 ? _hlEnd : _segEnd;
+      if (start < 0 || end <= start) return;
+      final ro = _paraKeys[_para].currentContext?.findRenderObject();
+      if (ro is! RenderParagraph) return;
+      final boxes = ro.getBoxesForSelection(
+        TextSelection(baseOffset: start, extentOffset: end),
+      );
+      if (boxes.isEmpty) return;
+      final listBox = _listKey.currentContext?.findRenderObject();
+      if (listBox is! RenderBox) return;
+      final listTop = listBox.localToGlobal(Offset.zero).dy;
+      final listBottom = listTop + listBox.size.height;
+      final wordTop = ro.localToGlobal(Offset(0, boxes.first.top)).dy;
+      final wordBottom = ro.localToGlobal(Offset(0, boxes.last.bottom)).dy;
+      // 可视带上下各留 60px 边距：词在带内就不滚。
+      if (wordTop >= listTop + 60 && wordBottom <= listBottom - 60) return;
+      if (!_scroll.hasClients) return;
+      final target = (_scroll.offset +
+              (wordTop - listTop) -
+              listBox.size.height * 0.3)
+          .clamp(0.0, _scroll.position.maxScrollExtent);
+      if ((target - _scroll.offset).abs() < 2) return;
+      _scroll.animateTo(
+        target,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    });
   }
 
   // ---------- 双击定位 ----------
@@ -415,6 +567,7 @@ class _ListenPageState extends State<ListenPage> {
           _titleHeader(context),
           Expanded(
             child: ListView(
+              key: _listKey,
               controller: _scroll,
               padding: const EdgeInsets.fromLTRB(22, 10, 22, 24),
               children: [
@@ -584,7 +737,10 @@ class _ListenPageState extends State<ListenPage> {
                           if (_playing) {
                             _jumpToWord(word);
                           } else {
-                            // 没在播时拖滑条只定位不起读。
+                            // 没在播时拖滑条只定位不起读。先作废旧
+                            // utterance，防迟到的范围事件把刚定位好
+                            // 的高亮覆盖掉。
+                            _currentId = '';
                             _tts.stop();
                             final (segS, segE) =
                                 _sentenceSpanAt(para, word.start);
@@ -597,6 +753,8 @@ class _ListenPageState extends State<ListenPage> {
                               _segEnd = segE;
                               _segFromEngine = false;
                             });
+                            // M21：滑条定位也是朗读位置，记进存档。
+                            _recordListenPoint();
                             _ensureParaVisible(para);
                           }
                         }

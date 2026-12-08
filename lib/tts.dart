@@ -51,6 +51,13 @@ class TtsService {
 
   final MethodChannel _channel;
 
+  /// stop 代次（M20）：stop() 的第一条语句就同步自增。Deepgram 路
+  /// 被 stop 打断时 dg.speak 以「接管成立」返回 true，若 [speak]
+  /// 照常补发 onUtteranceDone，朗读页会误判这段读完、自动跳到
+  /// 下一段接着播——暂停变跳段（真机事故）。speak 开口前记下
+  /// 代次，返回后代次变了就不发 done。
+  int _stopGen = 0;
+
   /// 测试注入点：替换通道调用实现（方法名, 参数）-> 返回值。
   final Future<dynamic> Function(String method, dynamic args)? invokeOverride;
 
@@ -128,13 +135,16 @@ class TtsService {
     // 按 id/在播状态自行丢弃（原有纪律）。
     final dg = deepgram;
     if (dg != null && dg.isConfigured) {
+      final stopGenAtStart = _stopGen;
       final ok = await dg.speak(
         text,
         onChunkStart: (start, end) => onSegmentStart?.call(id, start, end),
         onWordRange: (start, end) => onRangeStart?.call(id, start, end),
       );
       if (ok) {
-        onUtteranceDone?.call(id);
+        // 被 stop 打断的会话不许补发 done（见 _stopGen 的说明）；
+        // 自然读完的照常发，朗读页据此推进。
+        if (_stopGen == stopGenAtStart) onUtteranceDone?.call(id);
         return true;
       }
       // Deepgram 路失败：dg 内部已停播，安静落到系统 TTS 重读整段。
@@ -218,6 +228,9 @@ class TtsService {
   }
 
   Future<void> stop() async {
+    // 代次自增必须同步发生在任何 await 之前（同 DeepgramTtsService
+    // .stop 的纪律）：迟到的 done 判断靠它区分「读完」与「被停」。
+    _stopGen++;
     // Deepgram 与系统 TTS 一起停：只停一边，另一边还出声就是事故。
     final dg = deepgram;
     if (dg != null) {

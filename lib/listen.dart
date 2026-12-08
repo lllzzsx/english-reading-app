@@ -155,3 +155,81 @@ ListenIndex buildListenIndex(List<String> paragraphs) {
   }
   return ListenIndex(words: allWords, paraLengths: lengths);
 }
+
+/// 一篇文章的朗读存档点（M21）：上次听到哪一段的哪一句、从段内
+/// 哪个字符恢复。粒度到句：朗读页的恢复点（_resumeChar）本来就是
+/// 词/分片起点，存下它 + 它所在的句序号，进页时既能精确续听，
+/// 文章微改稿时又能退到句首兜底（见 [listenResumePoint]）。
+class ListenProgress {
+  /// 段序号（0 起）。
+  final int para;
+
+  /// 段内句序号（0 起，句跨度口径见 sentenceSpansFor）。
+  final int sentence;
+
+  /// 段内字符偏移（恢复起读点，与 [ListenWord.start] 同口径）。
+  final int charOffset;
+
+  const ListenProgress({
+    required this.para,
+    required this.sentence,
+    required this.charOffset,
+  });
+
+  @override
+  bool operator ==(Object other) =>
+      other is ListenProgress &&
+      other.para == para &&
+      other.sentence == sentence &&
+      other.charOffset == charOffset;
+
+  @override
+  int get hashCode => Object.hash(para, sentence, charOffset);
+
+  @override
+  String toString() =>
+      'ListenProgress(p$para s$sentence c$charOffset)';
+}
+
+/// 段内字符偏移 [charPos] 落在第几句（纯函数）：落在句内取该句；
+/// 落在句间空隙取前一句（刚读完的那句）；在首句之前取第 0 句；
+/// 越过末句取末句。没有句跨度时返回 0。
+int sentenceIndexAtChar(List<(int, int)> spans, int charPos) {
+  if (spans.isEmpty) return 0;
+  var result = 0;
+  for (var i = 0; i < spans.length; i++) {
+    if (charPos < spans[i].$1) break;
+    result = i;
+    if (charPos < spans[i].$2) break;
+  }
+  return result;
+}
+
+/// 存档朗读点 -> 本次进入朗读页的恢复点（纯函数）：
+/// 返回 (段序号, 段内起读字符偏移)。
+///
+/// 文章可能被重新供稿（段数/内容变了），恢复必须容错：
+/// - 段越界 → 夹到最后一段；
+/// - 字符偏移还落在该段内（0..段长）→ 原样用（精确续听）；
+/// - 字符偏移已越过段尾（内容变短/改稿）→ 退到存档句的句首
+///   （[sentenceSpans] 是按段分组的句跨度，口径见 sentenceSpansFor）；
+/// - 句跨度也没有 → 夹到段尾（起读逻辑会把段尾当本段读完推进）。
+(int, int) listenResumePoint({
+  required ListenProgress saved,
+  required List<int> paraLengths,
+  required List<List<(int, int)>> sentenceSpans,
+}) {
+  if (paraLengths.isEmpty) return (0, 0);
+  final para = saved.para.clamp(0, paraLengths.length - 1);
+  final len = paraLengths[para];
+  if (saved.charOffset >= 0 && saved.charOffset <= len) {
+    return (para, saved.charOffset);
+  }
+  final spans =
+      para < sentenceSpans.length ? sentenceSpans[para] : const <(int, int)>[];
+  if (spans.isNotEmpty) {
+    final s = saved.sentence.clamp(0, spans.length - 1);
+    return (para, spans[s].$1.clamp(0, len));
+  }
+  return (para, len);
+}

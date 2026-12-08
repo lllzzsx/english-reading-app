@@ -12,8 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// 假播放器：记录播放顺序；autoComplete=false 时播放挂起，
 /// 由测试手动 complete 或 stop() 放行（与真实实现的语义一致：
 /// stop 会让进行中的 playFile 完成）。
-/// position/duration 可脚本化（M18 词级进度估算测试用）：
-/// positionScript 非空时 position() 依次弹出脚本值。
+/// position/duration 可脚本化；M20 起词级进度走位置/时长流，
+/// 测试用 pushPosition/pushDuration 往流里喂事件。
 class FakeSpeechPlayer implements SpeechAudioPlayer {
   final List<String> played = [];
   final List<Completer<void>> _pending = [];
@@ -21,6 +21,10 @@ class FakeSpeechPlayer implements SpeechAudioPlayer {
   bool stopCalled = false;
   final List<Duration?> positionScript = [];
   Duration? durationValue;
+  final StreamController<Duration> _posCtrl =
+      StreamController<Duration>.broadcast();
+  final StreamController<Duration> _durCtrl =
+      StreamController<Duration>.broadcast();
 
   @override
   Future<void> playFile(String path) async {
@@ -31,9 +35,8 @@ class FakeSpeechPlayer implements SpeechAudioPlayer {
     await c.future;
   }
 
-  @override
-  Future<void> stop() async {
-    stopCalled = true;
+  /// 手动放行当前挂起的播放（模拟自然播完一片）。
+  void completeCurrent() {
     final pending = [..._pending];
     _pending.clear();
     for (final c in pending) {
@@ -42,11 +45,26 @@ class FakeSpeechPlayer implements SpeechAudioPlayer {
   }
 
   @override
+  Future<void> stop() async {
+    stopCalled = true;
+    completeCurrent();
+  }
+
+  @override
   Future<Duration?> position() async =>
       positionScript.isEmpty ? null : positionScript.removeAt(0);
 
   @override
   Future<Duration?> duration() async => durationValue;
+
+  @override
+  Stream<Duration> get positionStream => _posCtrl.stream;
+
+  @override
+  Stream<Duration> get durationStream => _durCtrl.stream;
+
+  void pushPosition(Duration d) => _posCtrl.add(d);
+  void pushDuration(Duration d) => _durCtrl.add(d);
 }
 
 void main() {
@@ -133,6 +151,39 @@ void main() {
         expect(c.text.length, lessThanOrEqualTo(deepgramMaxChunkChars));
       }
     });
+
+    test('singleSentence：一句一片，不打包（M20 朗读口径）', () {
+      const text = 'One. Two. Three. Four.';
+      final chunks =
+          chunkTextForSpeech(text, maxChars: 12, singleSentence: true);
+      expect(chunks.map((c) => c.text).toList(),
+          ['One.', 'Two.', 'Three.', 'Four.']);
+      expect(chunks.map((c) => (c.start, c.end)).toList(),
+          [(0, 4), (5, 9), (10, 16), (17, 22)]);
+      for (final c in chunks) {
+        expect(text.substring(c.start, c.end), c.text);
+      }
+    });
+
+    test('singleSentence：超限单句仍在词界硬切，不超上限', () {
+      const text = 'aaaa bbbb cccc dddd';
+      final chunks =
+          chunkTextForSpeech(text, maxChars: 10, singleSentence: true);
+      expect(chunks.map((c) => c.text).toList(), ['aaaa bbbb', 'cccc dddd']);
+    });
+
+    test('singleSentence：多句长段落片数 == 句数，偏移逐字对齐', () {
+      const text =
+          'Reading is a habit. It grows slowly, but it pays off. '
+          'Every day, students open a new article and meet new words.';
+      final chunks = chunkTextForSpeech(text, singleSentence: true);
+      expect(chunks.length, 3);
+      for (final c in chunks) {
+        expect(text.substring(c.start, c.end), c.text);
+        expect(c.text.length, lessThanOrEqualTo(deepgramMaxChunkChars));
+      }
+      expect(chunks.map((c) => c.text).join(' '), text);
+    });
   });
 
   group('deepgramCacheFileName（缓存键）', () {
@@ -215,21 +266,22 @@ void main() {
       expect(player.played, isEmpty);
     });
 
-    test('speak 逐片播放并回调分片偏移；同文本第二次全命中缓存', () async {
+    test('speak 逐句播放并回调句偏移；同文本第二次全命中缓存（M20 一句一片）',
+        () async {
       final svc = makeService(max: 12);
       final ranges = <(int, int)>[];
       final ok = await svc.speak('One. Two. Three. Four.',
           onChunkStart: (s, e) => ranges.add((s, e)));
       expect(ok, isTrue);
-      expect(player.played.length, 2);
-      expect(ranges, [(0, 9), (10, 22)]);
-      expect(fetchCount, 2);
+      expect(player.played.length, 4);
+      expect(ranges, [(0, 4), (5, 9), (10, 16), (17, 22)]);
+      expect(fetchCount, 4);
 
       player.played.clear();
       final ok2 = await svc.speak('One. Two. Three. Four.');
       expect(ok2, isTrue);
-      expect(player.played.length, 2);
-      expect(fetchCount, 2, reason: '缓存命中后不许再发请求');
+      expect(player.played.length, 4);
+      expect(fetchCount, 4, reason: '缓存命中后不许再发请求');
     });
 
     test('缓存文件真的落盘且文件名是 sha1 口径', () async {
@@ -359,6 +411,32 @@ void main() {
       await svc.stop();
       expect(player.stopCalled, isTrue);
       expect(nativeCalls, ['stop']);
+    });
+
+    test('暂停打断 Deepgram 朗读时不许补发 onUtteranceDone（M20 回归：'
+        '补发会被朗读页误判成读完、自动跳段接着播）', () async {
+      player.autoComplete = false;
+      final svc = makeTts();
+      var doneCount = 0;
+      svc.onUtteranceDone = (_) => doneCount++;
+      final speakFuture = svc.speak('utt-pause', 'Hello world.');
+      // 等第一句真的开始播（中间隔着真实的缓存文件 IO，轮询等它）。
+      for (var i = 0; i < 200 && player.played.isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      expect(player.played.length, 1);
+      await svc.stop();
+      expect(await speakFuture, isTrue,
+          reason: '被打断仍算 Deepgram 接管成立，不许回退系统 TTS 重读');
+      expect(doneCount, 0, reason: '被停掉的朗读不许冒充读完');
+    });
+
+    test('Deepgram 自然读完照常发 onUtteranceDone（推进靠它）', () async {
+      final svc = makeTts();
+      String? doneId;
+      svc.onUtteranceDone = (id) => doneId = id;
+      expect(await svc.speak('utt-done', 'Hello world.'), isTrue);
+      expect(doneId, 'utt-done');
     });
   });
 

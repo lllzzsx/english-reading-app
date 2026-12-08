@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 
+import 'listen.dart';
 import 'models.dart';
 import 'review.dart';
 
@@ -265,6 +266,41 @@ Map<String, int> decodeReadOffsets(Object? raw) {
 Map<String, int> encodeReadOffsets(Map<String, int> offsets) =>
     Map.of(offsets);
 
+/// 纯函数：朗读进度表 <-> JSON 对象（M21）。键与阅读进度表同口径
+/// （文章 dedupeKey），值 = {p: 段序号, s: 段内句序号, c: 段内字符
+/// 偏移}（结构见 listen.dart 的 ListenProgress）。坏条目（非对象）
+/// 跳过、坏字段归零、负数归零，老数据无此表按空表处理。
+/// 与 read_progress 分开存：阅读进度是「读到几成」（只涨不跌），
+/// 朗读进度是「停在哪一句」（可进可退、听完即清），口径完全不同。
+Map<String, ListenProgress> decodeListenProgress(Object? raw) {
+  if (raw is! Map) return {};
+  int nonNeg(Object? v) {
+    final n = (v as num?)?.toInt() ?? 0;
+    return n < 0 ? 0 : n;
+  }
+
+  final out = <String, ListenProgress>{};
+  for (final e in raw.entries) {
+    final v = e.value;
+    if (v is Map) {
+      out[e.key.toString()] = ListenProgress(
+        para: nonNeg(v['p']),
+        sentence: nonNeg(v['s']),
+        charOffset: nonNeg(v['c']),
+      );
+    }
+  }
+  return out;
+}
+
+Map<String, dynamic> encodeListenProgress(
+        Map<String, ListenProgress> progress) =>
+    progress.map((k, v) => MapEntry(k, {
+          'p': v.para,
+          's': v.sentence,
+          'c': v.charOffset,
+        }));
+
 /// 纯函数：译文缓存瘦身——超过上限时按时间戳丢最旧的，保留 [max] 条。
 Map<String, Map<String, dynamic>> pruneTranslationCache(
   Map<String, Map<String, dynamic>> cache, [
@@ -441,6 +477,18 @@ class AppStore {
 
   Future<void> saveReadOffsets(Map<String, int> offsets) async {
     _doc['read_offsets'] = encodeReadOffsets(offsets);
+    await _flush();
+  }
+
+  /// 朗读进度表（M21）：dedupeKey -> 朗读存档点。本地独存，
+  /// 不进云端同步 payload（朗读位置是本机高频过程量，口径见
+  /// state.dart 的 buildSyncPayload 注释）。
+  Map<String, ListenProgress> loadListenProgress() =>
+      decodeListenProgress(_doc['listen_progress']);
+
+  Future<void> saveListenProgress(
+      Map<String, ListenProgress> progress) async {
+    _doc['listen_progress'] = encodeListenProgress(progress);
     await _flush();
   }
 
