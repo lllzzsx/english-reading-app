@@ -12,11 +12,15 @@ import 'package:flutter_test/flutter_test.dart';
 /// 假播放器：记录播放顺序；autoComplete=false 时播放挂起，
 /// 由测试手动 complete 或 stop() 放行（与真实实现的语义一致：
 /// stop 会让进行中的 playFile 完成）。
+/// position/duration 可脚本化（M18 词级进度估算测试用）：
+/// positionScript 非空时 position() 依次弹出脚本值。
 class FakeSpeechPlayer implements SpeechAudioPlayer {
   final List<String> played = [];
   final List<Completer<void>> _pending = [];
   bool autoComplete = true;
   bool stopCalled = false;
+  final List<Duration?> positionScript = [];
+  Duration? durationValue;
 
   @override
   Future<void> playFile(String path) async {
@@ -36,6 +40,13 @@ class FakeSpeechPlayer implements SpeechAudioPlayer {
       if (!c.isCompleted) c.complete();
     }
   }
+
+  @override
+  Future<Duration?> position() async =>
+      positionScript.isEmpty ? null : positionScript.removeAt(0);
+
+  @override
+  Future<Duration?> duration() async => durationValue;
 }
 
 void main() {
@@ -301,18 +312,24 @@ void main() {
       if (await tmp.exists()) await tmp.delete(recursive: true);
     });
 
-    test('speak 走 Deepgram：不碰原生通道，done 与分片 range 照常回传', () async {
+    test('speak 走 Deepgram：不碰原生通道，done 照常回传；分片范围走 '
+        'onSegmentStart（M18 浅高亮），词范围走 onRangeStart（深高亮）',
+        () async {
       final svc = makeTts();
       String? doneId;
+      final segments = <(int, int)>[];
       final ranges = <(int, int)>[];
       svc.onUtteranceDone = (id) => doneId = id;
+      svc.onSegmentStart = (id, s, e) => segments.add((s, e));
       svc.onRangeStart = (id, s, e) => ranges.add((s, e));
       final ok = await svc.speak('utt-1', 'Hello world.');
       expect(ok, isTrue);
       expect(nativeCalls, isEmpty);
       expect(player.played.length, 1);
       expect(doneId, 'utt-1');
-      expect(ranges, [(0, 12)]);
+      expect(segments, [(0, 12)]);
+      // 片头词级估算先点亮第一个词（假播放器无时长，后续不推进）。
+      expect(ranges, [(0, 5)]);
     });
 
     test('Deepgram 失败时 speak 安静回退原生 speak', () async {

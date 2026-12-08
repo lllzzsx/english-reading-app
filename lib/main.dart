@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'appearance.dart';
@@ -25,6 +27,9 @@ Future<void> main() async {
   // 文章库播种：当前文章（内置样例或缓存的远程数据）先收进库，
   // 保证第一次打开就有文章库，收藏的文章从此长期有原文可回。
   state.mergeIntoLibrary(data.articles);
+  // 云端同步启动拉取（M18）：登录过才有动作；全程静默失败
+  // （离线优先，本地是主本），不挡首屏。
+  unawaited(state.cloudSyncNow());
   runApp(ReadingApp(data: data, state: state));
 }
 

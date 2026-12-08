@@ -62,6 +62,14 @@ class TtsService {
   /// 界面据此降级（见 listen_page.dart）。
   void Function(String utteranceId, int start, int end)? onRangeStart;
 
+  /// 朗读分段进度回调（M18）：Deepgram 路（一片 = 一段，通常是
+  /// 一到两句）在每片开口时回调该片的字符范围，朗读页据此画
+  /// 「浅高亮一段」；词级深高亮仍走 [onRangeStart]（Deepgram 路
+  /// 由播放时长估算，见 deepgram_tts.dart 的 estimateWordRangeAt）。
+  /// 系统 TTS 不发分段事件（它一段就是一整段朗读，当前句由
+  /// 朗读页按词范围自行推导）。
+  void Function(String utteranceId, int start, int end)? onSegmentStart;
+
   TtsService({MethodChannel? channel, this.invokeOverride})
       : _channel = channel ?? const MethodChannel(channelName) {
     if (invokeOverride == null) {
@@ -112,16 +120,18 @@ class TtsService {
   /// 查词发音都不受影响）。
   Future<bool> speak(String id, String text,
       {double? rate, double? pitch, String? voiceName}) async {
-    // Deepgram 优先（M17）：分片进度经 onRangeStart 回传（分片级
-    // 高亮，偏移相对本次朗读文本，与原生范围事件同一口径）；
-    // 全程播完后照常发 onUtteranceDone，朗读页的推进逻辑无感知。
-    // 被 stop 打断时 dg.speak 也返回 true（接管成立），迟到的
-    // done 事件由朗读页按 id/在播状态自行丢弃（原有纪律）。
+    // Deepgram 优先（M17；M18 起含中转路）：分片范围经
+    // onSegmentStart 回传（浅高亮一段）、片内词范围经 onRangeStart
+    // 回传（深高亮当前词，时长估算）；全程播完后照常发
+    // onUtteranceDone，朗读页的推进逻辑无感知。被 stop 打断时
+    // dg.speak 也返回 true（接管成立），迟到的 done 事件由朗读页
+    // 按 id/在播状态自行丢弃（原有纪律）。
     final dg = deepgram;
     if (dg != null && dg.isConfigured) {
       final ok = await dg.speak(
         text,
-        onChunkStart: (start, end) => onRangeStart?.call(id, start, end),
+        onChunkStart: (start, end) => onSegmentStart?.call(id, start, end),
+        onWordRange: (start, end) => onRangeStart?.call(id, start, end),
       );
       if (ok) {
         onUtteranceDone?.call(id);

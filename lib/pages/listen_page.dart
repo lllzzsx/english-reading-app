@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 
 import '../appearance.dart';
+import '../deepgram_tts.dart' show sentenceSpansFor;
 import '../listen.dart';
 import '../models.dart';
 import '../sentence.dart';
@@ -21,6 +22,10 @@ import '../tts.dart';
 ///   词。**不是所有引擎都发范围事件**：本页第一次范围事件到达前、
 ///   以及整段都等不到时，高亮降级为段落级（当前段整段底纹），
 ///   进度滑条按段推进，不假装有词级精度。
+/// - 两级高亮（M18）：正在读的一段/句 = 浅高亮（整段连续覆盖、
+///   词间不漏缝），正在读的词 = 深高亮。Deepgram 路（直连/中转）
+///   由分片事件给段、按播放时长估算给词；系统 TTS 由词范围事件
+///   给词、浅高亮取该词所在的整句。
 /// - 进度滑条按全文字符比例；拖动跳转 = 停掉、从目标词处重新起读。
 /// - 双击任意词 = 从该词处起读（无论之前是否在播）。
 /// - 语速（0.5–2.0）与声音（引擎英文声音枚举）在本页调、存设置，
@@ -60,9 +65,19 @@ class _ListenPageState extends State<ListenPage> {
   int _para = 0;
   int _resumeChar = 0;
 
-  /// 当前高亮范围（段内字符口径）；-1 = 无词级高亮（降级看段底纹）。
+  /// 当前深高亮范围（正在读的词，段内字符口径）；-1 = 无词级高亮。
   int _hlStart = -1;
   int _hlEnd = -1;
+
+  /// 当前浅高亮范围（正在读的这一段/句，段内字符口径，M18 两级
+  /// 高亮）；-1 = 无。Deepgram 路由分片事件给出（一段），系统 TTS
+  /// 由当前词所在的句子推导（见 _onRangeStart）。
+  int _segStart = -1;
+  int _segEnd = -1;
+
+  /// 本次 utterance 的浅高亮是否由引擎分段事件给出（Deepgram 路）：
+  /// 是则词事件只管深高亮，不再按句推导覆盖分段范围。
+  bool _segFromEngine = false;
 
   bool _playing = false;
   bool? _available;
@@ -88,6 +103,7 @@ class _ListenPageState extends State<ListenPage> {
     super.initState();
     _tts.onUtteranceDone = _onUtteranceDone;
     _tts.onRangeStart = _onRangeStart;
+    _tts.onSegmentStart = _onSegmentStart;
     _loadVoices();
   }
 
@@ -126,11 +142,31 @@ class _ListenPageState extends State<ListenPage> {
     setState(() => _voices = voices);
   }
 
-  /// 全文进度比例（0–1）：当前位置 = 当前段之前字符 + 段内位置。
+  /// 全文进度比例（0–1）：当前位置 = 当前段之前字符 + 段内位置
+  /// （深高亮词优先，其次浅高亮段头，再次恢复点）。
   double get _progressFraction {
     if (_index.totalChars <= 0) return 0;
-    final inPara = _hlStart >= 0 ? _hlStart : _resumeChar;
+    final inPara = _hlStart >= 0
+        ? _hlStart
+        : (_segStart >= 0 ? _segStart : _resumeChar);
     return _index.progressAt(_para, inPara);
+  }
+
+  /// 某段里包含字符 [charPos] 的句子范围；找不到返回 (-1, -1)。
+  (int, int) _sentenceSpanAt(int para, int charPos) {
+    for (final (s, e) in sentenceSpansFor(widget.article.paragraphs[para])) {
+      if (charPos >= s && charPos < e) return (s, e);
+    }
+    return (-1, -1);
+  }
+
+  /// 清空两级高亮（切段/停播时统一走这里，防漏清一层）。
+  void _clearHighlights() {
+    _hlStart = -1;
+    _hlEnd = -1;
+    _segStart = -1;
+    _segEnd = -1;
+    _segFromEngine = false;
   }
 
   // ---------- 朗读控制 ----------
@@ -178,8 +214,7 @@ class _ListenPageState extends State<ListenPage> {
     _utterStartChar = start;
     _para = para;
     _resumeChar = start;
-    _hlStart = -1;
-    _hlEnd = -1;
+    _clearHighlights();
     try {
       final ok = await _tts.speak(
         id,
@@ -209,8 +244,7 @@ class _ListenPageState extends State<ListenPage> {
       setState(() {
         _playing = false;
         _resumeChar = widget.article.paragraphs[_para].length;
-        _hlStart = -1;
-        _hlEnd = -1;
+        _clearHighlights();
       });
       widget.state.recordProgress(widget.article, 1.0);
       widget.state.markRead(widget.article.id);
@@ -220,8 +254,7 @@ class _ListenPageState extends State<ListenPage> {
     setState(() {
       _para = next;
       _resumeChar = 0;
-      _hlStart = -1;
-      _hlEnd = -1;
+      _clearHighlights();
     });
     _ensureParaVisible(next);
     if (_playing) _speakFrom(next, 0);
@@ -235,9 +268,35 @@ class _ListenPageState extends State<ListenPage> {
   void _onRangeStart(String id, int start, int end) {
     if (!mounted || id != _currentId) return;
     _hasRange = true;
+    final absStart = _utterStartChar + start;
+    final absEnd = _utterStartChar + end;
     setState(() {
-      _hlStart = _utterStartChar + start;
-      _hlEnd = _utterStartChar + end;
+      _hlStart = absStart;
+      _hlEnd = absEnd;
+      _resumeChar = absStart;
+      if (!_segFromEngine) {
+        // 系统 TTS 没有分段事件：浅高亮 = 当前词所在的整句。
+        final (s, e) = _sentenceSpanAt(_para, absStart);
+        if (s >= 0) {
+          _segStart = s;
+          _segEnd = e;
+        }
+      }
+    });
+    widget.state.recordProgress(widget.article, _progressFraction);
+  }
+
+  /// 分段事件（Deepgram 路）：浅高亮换到新一段，深高亮先清掉，
+  /// 等这一段的词估算事件来再点亮；两级都算「有进度事件」。
+  void _onSegmentStart(String id, int start, int end) {
+    if (!mounted || id != _currentId) return;
+    _hasRange = true;
+    setState(() {
+      _segFromEngine = true;
+      _segStart = _utterStartChar + start;
+      _segEnd = _utterStartChar + end;
+      _hlStart = -1;
+      _hlEnd = -1;
       _resumeChar = _utterStartChar + start;
     });
     widget.state.recordProgress(widget.article, _progressFraction);
@@ -250,8 +309,7 @@ class _ListenPageState extends State<ListenPage> {
     setState(() {
       _para = para;
       _resumeChar = 0;
-      _hlStart = -1;
-      _hlEnd = -1;
+      _clearHighlights();
     });
     _ensureParaVisible(para);
     if (wasPlaying) _speakFrom(para, 0);
@@ -260,11 +318,15 @@ class _ListenPageState extends State<ListenPage> {
   /// 跳到某个词处起读（滑条/双击共用）：停掉当前句，从该词开口。
   Future<void> _jumpToWord(ListenWord word) async {
     await _tts.stop();
+    final (segS, segE) = _sentenceSpanAt(word.para, word.start);
     setState(() {
       _para = word.para;
       _resumeChar = word.start;
       _hlStart = word.start;
       _hlEnd = word.end;
+      _segStart = segS;
+      _segEnd = segE;
+      _segFromEngine = false;
       _playing = true;
     });
     _ensureParaVisible(word.para);
@@ -440,18 +502,32 @@ class _ListenPageState extends State<ListenPage> {
     final ordinals = wordOrdinalsOf(tokens);
     final words = _index.words[para];
     final spans = <TextSpan>[];
+    var pos = 0;
     for (var i = 0; i < tokens.length; i++) {
       final tok = tokens[i];
+      final tokStart = pos;
+      pos += tok.length;
+      final tokEnd = pos;
       final ord = ordinals[i];
       var style = baseStyle;
-      if (para == _para && ord >= 0 && _hlStart >= 0) {
-        final w = words[ord];
-        // 与高亮字符范围有交叠的词 = 正在读的词（karaoke 高亮）。
-        if (w.start < _hlEnd && w.end > _hlStart) {
+      if (para == _para) {
+        // 浅高亮（正在读的这一段/句）：与范围有交叠的 token 全部
+        // 上底色——词间空格也是 token，交叠判定让整段连续覆盖、
+        // 不漏缝（M18 主人要求）。
+        if (_segStart >= 0 && tokStart < _segEnd && tokEnd > _segStart) {
           style = style.copyWith(
-            backgroundColor: theme.colorScheme.primary.withOpacity(0.28),
-            fontWeight: FontWeight.w700,
+            backgroundColor: theme.colorScheme.primary.withOpacity(0.13),
           );
+        }
+        // 深高亮（正在读的词）：盖在浅高亮之上，更深一档 + 加粗。
+        if (ord >= 0 && _hlStart >= 0) {
+          final w = words[ord];
+          if (w.start < _hlEnd && w.end > _hlStart) {
+            style = style.copyWith(
+              backgroundColor: theme.colorScheme.primary.withOpacity(0.32),
+              fontWeight: FontWeight.w700,
+            );
+          }
         }
       }
       spans.add(TextSpan(text: tok, style: style));
@@ -510,11 +586,16 @@ class _ListenPageState extends State<ListenPage> {
                           } else {
                             // 没在播时拖滑条只定位不起读。
                             _tts.stop();
+                            final (segS, segE) =
+                                _sentenceSpanAt(para, word.start);
                             setState(() {
                               _para = para;
                               _resumeChar = word.start;
                               _hlStart = word.start;
                               _hlEnd = word.end;
+                              _segStart = segS;
+                              _segEnd = segE;
+                              _segFromEngine = false;
                             });
                             _ensureParaVisible(para);
                           }

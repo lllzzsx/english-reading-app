@@ -553,6 +553,10 @@ class _HomePageState extends State<HomePage> {
   late final TextEditingController _zhipuKeyController;
   late final TextEditingController _deepgramKeyController;
   late final TextEditingController _feedUrlController;
+  late final TextEditingController _cloudUrlController;
+  late final TextEditingController _cloudUserController;
+  final TextEditingController _cloudPassController = TextEditingController();
+  bool _cloudBusy = false;
 
   @override
   void initState() {
@@ -562,6 +566,10 @@ class _HomePageState extends State<HomePage> {
     _deepgramKeyController =
         TextEditingController(text: widget.state.deepgramApiKey);
     _feedUrlController = TextEditingController(text: widget.state.feedUrl);
+    _cloudUrlController =
+        TextEditingController(text: widget.state.cloudServerUrl);
+    _cloudUserController =
+        TextEditingController(text: widget.state.cloudUsername);
     // 打开 App 补拉：今天还没拉到远程数据就联网拉一次（拉不到不挡阅读）。
     WidgetsBinding.instance.addPostFrameCallback((_) {
       widget.state.checkDailyFeed(widget.data);
@@ -574,6 +582,9 @@ class _HomePageState extends State<HomePage> {
     _zhipuKeyController.dispose();
     _deepgramKeyController.dispose();
     _feedUrlController.dispose();
+    _cloudUrlController.dispose();
+    _cloudUserController.dispose();
+    _cloudPassController.dispose();
     _librarySearchController.dispose();
     super.dispose();
   }
@@ -1554,6 +1565,148 @@ class _HomePageState extends State<HomePage> {
   }
 
   // ---------- 我的 ----------
+  /// 云端账号卡片（M18）：未登录 = 地址/用户名/密码 + 登录/注册；
+  /// 已登录 = 账号、上次同步时间、立即同步、退出。同步内容在
+  /// 手机上加密后才上传（口径写在卡片说明里，见 cloud_sync.dart）。
+  Widget _cloudAccountCard(ThemeData theme) {
+    final state = widget.state;
+    final noteStyle = theme.textTheme.bodySmall
+        ?.copyWith(color: theme.colorScheme.outline, height: 1.5);
+    return Card(
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.cloud_sync_outlined),
+                const SizedBox(width: 8),
+                Text('云端账号',
+                    style: theme.textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w700)),
+              ],
+            ),
+            const SizedBox(height: 10),
+            if (!state.cloudLoggedIn) ...[
+              TextField(
+                controller: _cloudUrlController,
+                keyboardType: TextInputType.url,
+                decoration: const InputDecoration(
+                  labelText: '服务器地址',
+                  hintText: 'http://…:25977',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _cloudUserController,
+                decoration: const InputDecoration(
+                  labelText: '用户名',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _cloudPassController,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: '密码（首次登录即注册并设置）',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                ),
+              ),
+              const SizedBox(height: 10),
+              FilledButton.tonal(
+                onPressed: _cloudBusy
+                    ? null
+                    : () async {
+                        setState(() => _cloudBusy = true);
+                        await state
+                            .setCloudServerUrl(_cloudUrlController.text);
+                        final err = await state.cloudLogin(
+                          _cloudUserController.text,
+                          _cloudPassController.text,
+                        );
+                        _cloudPassController.clear();
+                        if (!mounted) return;
+                        setState(() => _cloudBusy = false);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(err ?? '登录成功，已同步')),
+                        );
+                      },
+                child: Text(_cloudBusy ? '登录中…' : '登录 / 注册'),
+              ),
+            ] else ...[
+              Text('已登录：${state.cloudUsername}',
+                  style: theme.textTheme.bodyMedium),
+              const SizedBox(height: 4),
+              Text(
+                state.cloudLastSyncAt > 0
+                    ? '上次同步：${_formatSyncTime(state.cloudLastSyncAt)}'
+                    : '还没成功同步过',
+                style: noteStyle,
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  FilledButton.tonal(
+                    onPressed: _cloudBusy
+                        ? null
+                        : () async {
+                            setState(() => _cloudBusy = true);
+                            await state.cloudSyncNow();
+                            if (!mounted) return;
+                            setState(() => _cloudBusy = false);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('同步完成')),
+                            );
+                          },
+                    child: const Text('立即同步'),
+                  ),
+                  const SizedBox(width: 8),
+                  TextButton(
+                    onPressed: () async {
+                      await state.cloudLogout();
+                      if (mounted) setState(() {});
+                    },
+                    child: const Text('退出登录'),
+                  ),
+                ],
+              ),
+            ],
+            if (state.cloudError != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                state.cloudError!,
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: theme.colorScheme.error),
+              ),
+            ],
+            const SizedBox(height: 4),
+            Text(
+              '同步内容（设置含三个 API Key + 全部收藏）在手机上用你的密码加密后才上传，服务器只存密文、读不到内容；换手机用同一账号密码登录即可恢复。登录后朗读优先走自家服务器中转合成，手机不挂梯子也能用 Deepgram 的声音。退出登录不删本地数据。',
+              style: noteStyle,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _formatSyncTime(int epochMs) {
+    final t = DateTime.fromMillisecondsSinceEpoch(epochMs);
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${t.month}月${t.day}日 ${two(t.hour)}:${two(t.minute)}';
+  }
+
   Widget _settingsTab(BuildContext context) {
     final theme = Theme.of(context);
     return ListView(
@@ -1885,7 +2038,7 @@ class _HomePageState extends State<HomePage> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '填了 Key 后，朗读模式与查词发音改用 Deepgram 的 Aura 声音（合成音频按段缓存在手机里，同一段不重复扣费）；没填、断网或接口出错时自动退回系统朗读，不影响使用。Key 只存手机本地，不上传。',
+                  '填了 Key 后，朗读模式与查词发音改用 Deepgram 的 Aura 声音（合成音频按段缓存在手机里，同一段不重复扣费）；没填、断网或接口出错时自动退回系统朗读，不影响使用。Key 存在手机本地；登录下方云端账号后，会随同步内容一起加密上传（服务器读不到明文）。',
                   style: theme.textTheme.bodySmall
                       ?.copyWith(color: theme.colorScheme.outline, height: 1.5),
                 ),
@@ -1893,6 +2046,7 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
         ),
+        _cloudAccountCard(theme),
         const SizedBox(height: 14),
         Card(
           elevation: 0,

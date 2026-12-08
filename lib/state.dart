@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
 import 'appearance.dart';
+import 'cloud_sync.dart';
 import 'deepgram_tts.dart';
 import 'feed.dart';
 import 'models.dart';
@@ -43,8 +45,11 @@ class AppState extends ChangeNotifier {
     // Deepgram 高音质朗读（M17）：引擎挂到 TtsService 的全局注入点
     // （理由见 tts.dart 的 deepgram 字段说明）；Key 现读本对象的
     // deepgramApiKey 字段，设置页改完不用重建引擎、立刻生效。
-    TtsService.deepgram =
-        DeepgramTtsService(keyProvider: () => deepgramApiKey);
+    // M18 起本对象自己也留一份引用：登录云端账号后要往它上面
+    // 挂/摘中转朗读（relayFetch，见 _refreshRelay）。
+    final dg = DeepgramTtsService(keyProvider: () => deepgramApiKey);
+    deepgramService = dg;
+    TtsService.deepgram = dg;
     // 封面加载诊断（M5 阶段 C）：每轮加载结束累计一次并持久化。
     CoverImageLoader.onResult = (ok) {
       if (ok) {
@@ -55,6 +60,9 @@ class AppState extends ChangeNotifier {
       unawaited(store.saveCoverStats(coverOk, coverFail));
     };
   }
+
+  /// Deepgram 朗读服务本体（构造时建好并挂到 TtsService.deepgram）。
+  late final DeepgramTtsService deepgramService;
 
   /// 封面加载累计：成功轮次 / 失败轮次（设置页「关于」展示）。
   int coverOk = 0;
@@ -86,6 +94,33 @@ class AppState extends ChangeNotifier {
   /// 空 = 高音质朗读关闭；非空时朗读/查词发音优先走 Deepgram，
   /// 失败自动回退系统 TTS（路由在 tts.dart）。
   String deepgramApiKey = '';
+
+  // ---------- 云端账号（M18） ----------
+
+  /// 同步/中转服务器地址（预置 Altare 公网地址，设置页可改）。
+  String cloudServerUrl = defaultCloudServerUrl;
+  String cloudUsername = '';
+  String cloudToken = '';
+  bool get cloudLoggedIn => cloudToken.isNotEmpty;
+
+  /// 同步版本戳（epoch ms）：同步范围内的本地改动会把它顶到
+  /// 当前时间，与云端 updated_at 比大小定方向（last-write-wins）。
+  int syncUpdatedAt = 0;
+
+  /// 上次成功同步时刻（epoch ms，0 = 从没同步过）。
+  int cloudLastSyncAt = 0;
+
+  /// 云端账号最近一次错误（人话，设置页展示）；null = 没错误。
+  String? cloudError;
+
+  /// 同步派生密钥与盐（只存内存 + 本地 store，绝不上传明文）。
+  List<int>? _cloudKeyBytes;
+  List<int>? _cloudSalt;
+
+  /// 正在应用云端数据时置位：各 setter 的 _markSyncDirty 跳过，
+  /// 免得「应用云端」反而把版本戳顶过云端、又把旧数据推回去。
+  bool _applyingSync = false;
+  Timer? _syncPushTimer;
 
   /// 主引擎（默认 DeepSeek）；主引擎失败自动切另一个，见 translation.dart。
   TranslationEngine primaryEngine = TranslationEngine.deepseek;
@@ -301,6 +336,25 @@ class AppState extends ChangeNotifier {
     aiWordMeanings.addAll(store.loadAiWordMeanings());
     reviewRecords.addAll(store.loadReviewRecords());
     readingLog.addAll(store.loadReadingLog());
+    // 云端账号会话恢复（M18）：地址/用户名/令牌/盐/派生密钥都在
+    // 本地 store 里，恢复后中转朗读与同步立刻可用，不必重登。
+    cloudServerUrl = store.cloudServerUrl.isEmpty
+        ? defaultCloudServerUrl
+        : store.cloudServerUrl;
+    cloudUsername = store.cloudUsername;
+    cloudToken = store.cloudToken;
+    if (store.cloudSaltB64.isNotEmpty && store.cloudKeyB64.isNotEmpty) {
+      try {
+        _cloudSalt = base64Decode(store.cloudSaltB64);
+        _cloudKeyBytes = base64Decode(store.cloudKeyB64);
+      } catch (_) {
+        _cloudSalt = null;
+        _cloudKeyBytes = null;
+      }
+    }
+    syncUpdatedAt = store.syncUpdatedAt;
+    cloudLastSyncAt = store.cloudLastSyncAt;
+    _refreshRelay();
     ready = true;
     notifyListeners();
   }
@@ -313,6 +367,7 @@ class AppState extends ChangeNotifier {
 
   void _persistAppearance() {
     unawaited(store.saveAppearanceJson(appearance.toJson()));
+    _markSyncDirty();
   }
 
   void setTheme(AppThemeId theme) {
@@ -340,30 +395,344 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> persistAppearance() =>
-      store.saveAppearanceJson(appearance.toJson());
+  Future<void> persistAppearance() async {
+    await store.saveAppearanceJson(appearance.toJson());
+    _markSyncDirty();
+  }
 
   Future<void> setApiKey(String key) async {
     apiKey = key.trim();
     await store.saveApiKey(apiKey);
+    _markSyncDirty();
     notifyListeners();
   }
 
   Future<void> setZhipuApiKey(String key) async {
     zhipuApiKey = key.trim();
     await store.saveZhipuApiKey(zhipuApiKey);
+    _markSyncDirty();
     notifyListeners();
   }
 
   Future<void> setDeepgramApiKey(String key) async {
     deepgramApiKey = key.trim();
     await store.saveDeepgramApiKey(deepgramApiKey);
+    _markSyncDirty();
     notifyListeners();
   }
 
   Future<void> setPrimaryEngine(TranslationEngine engine) async {
     primaryEngine = engine;
     await store.savePrimaryEngineId(engine.id);
+    _markSyncDirty();
+    notifyListeners();
+  }
+
+  // ---------- 云端账号：同步与中转（M18） ----------
+
+  /// 同步范围内的本地改动统一走这里：把版本戳顶到当前时间并
+  /// 防抖推送。应用云端数据期间（_applyingSync）跳过，理由见
+  /// _applyingSync 字段说明。
+  void _markSyncDirty() {
+    if (_applyingSync) return;
+    syncUpdatedAt = DateTime.now().millisecondsSinceEpoch;
+    unawaited(store.saveSyncUpdatedAt(syncUpdatedAt));
+    _scheduleSyncPush();
+  }
+
+  /// 改动后 2 秒防抖推送：连续改设置只推最后一版。
+  void _scheduleSyncPush() {
+    if (!cloudLoggedIn || _cloudKeyBytes == null) return;
+    _syncPushTimer?.cancel();
+    _syncPushTimer = Timer(const Duration(seconds: 2), () {
+      unawaited(_pushSync());
+    });
+  }
+
+  /// 中转朗读的挂载状态跟登录态走：登录后 Deepgram 路先走自家
+  /// 服务器（relayFetch 现读当前地址/令牌/Key），退出即摘掉。
+  void _refreshRelay() {
+    if (cloudLoggedIn) {
+      deepgramService.relayFetch = (text) => CloudClient(
+            baseUrl: cloudServerUrl,
+            token: cloudToken,
+          ).fetchTtsAudio(text, deepgramApiKey);
+    } else {
+      deepgramService.relayFetch = null;
+    }
+  }
+
+  Future<void> setCloudServerUrl(String url) async {
+    cloudServerUrl = url.trim().isEmpty ? defaultCloudServerUrl : url.trim();
+    await store.saveCloudSession(
+      serverUrl: cloudServerUrl,
+      username: cloudUsername,
+      token: cloudToken,
+      saltB64: _cloudSalt == null ? '' : base64Encode(_cloudSalt!),
+      keyB64: _cloudKeyBytes == null ? '' : base64Encode(_cloudKeyBytes!),
+    );
+    _refreshRelay();
+    notifyListeners();
+  }
+
+  /// 同步 payload 的明文形态（加密在 cloud_sync.dart）：
+  /// 设置（含三个 API Key）+ 收藏（生词/文章/句子）。
+  Map<String, dynamic> buildSyncPayload() => {
+        'settings': {
+          'deepseek_api_key': apiKey,
+          'zhipu_api_key': zhipuApiKey,
+          'deepgram_api_key': deepgramApiKey,
+          'primary_engine': primaryEngine.id,
+          'appearance': appearance.toJson(),
+          'tts_rate': ttsRate,
+          'tts_pitch': ttsPitch,
+          'tts_voice': ttsVoiceName,
+          'highlight_favs': highlightFavs,
+          'auto_speak_word': autoSpeakWord,
+          'feed_url': feedUrl,
+        },
+        'favourites': {
+          'words': favWordList.map((f) => f.toJson()).toList(),
+          'articles': favArticles.toList(),
+          'sentences': favSentences.map((f) => f.toJson()).toList(),
+        },
+      };
+
+  /// 把一份云端 payload 应用到本地：设置逐项走现成 setter 落盘，
+  /// 三类收藏整体替换。只在云端版本戳更新时调用。
+  Future<void> applySyncPayload(Map<String, dynamic> payload) async {
+    _applyingSync = true;
+    try {
+      final s = payload['settings'];
+      if (s is Map) {
+        final settings = s.cast<String, dynamic>();
+        await setApiKey((settings['deepseek_api_key'] as String?) ?? '');
+        await setZhipuApiKey((settings['zhipu_api_key'] as String?) ?? '');
+        await setDeepgramApiKey(
+            (settings['deepgram_api_key'] as String?) ?? '');
+        final engineId = settings['primary_engine'] as String?;
+        if (engineId != null) {
+          await setPrimaryEngine(TranslationEngine.fromId(engineId));
+        }
+        final ap = settings['appearance'];
+        if (ap is Map) {
+          appearance = AppAppearance.fromJson(ap.cast<String, dynamic>());
+          _persistAppearance();
+        }
+        final rate = (settings['tts_rate'] as num?)?.toDouble();
+        if (rate != null) await setTtsRate(rate);
+        final pitch = (settings['tts_pitch'] as num?)?.toDouble();
+        if (pitch != null) await setTtsPitch(pitch);
+        await setTtsVoiceName((settings['tts_voice'] as String?) ?? '');
+        await setHighlightFavs(settings['highlight_favs'] as bool? ?? true);
+        await setAutoSpeakWord(settings['auto_speak_word'] as bool? ?? false);
+        await setFeedUrl((settings['feed_url'] as String?) ?? '');
+      }
+      final f = payload['favourites'];
+      if (f is Map) {
+        final favs = f.cast<String, dynamic>();
+        favWordMap.clear();
+        final words = favs['words'];
+        if (words is List) {
+          for (final w in words.whereType<Map<String, dynamic>>()) {
+            try {
+              final fav = WordFav.fromJson(w);
+              favWordMap[fav.lemma] = fav;
+            } catch (_) {
+              // 单条坏数据跳过，别拖垮整份收藏。
+            }
+          }
+        }
+        _persistWords();
+        final articles = favs['articles'];
+        favArticles
+          ..clear()
+          ..addAll(articles is List
+              ? articles.whereType<String>()
+              : const <String>[]);
+        unawaited(store.saveArticleFavs(favArticles.toList()));
+        favSentences.clear();
+        final sentences = favs['sentences'];
+        if (sentences is List) {
+          for (final item in sentences.whereType<Map<String, dynamic>>()) {
+            try {
+              favSentences.add(SentenceFav.fromJson(item));
+            } catch (_) {
+              // 同上：单条跳过。
+            }
+          }
+        }
+        unawaited(store.saveSentenceFavs(favSentences));
+      }
+    } finally {
+      _applyingSync = false;
+    }
+    notifyListeners();
+  }
+
+  Future<void> _noteSyncSuccess() async {
+    cloudLastSyncAt = DateTime.now().millisecondsSinceEpoch;
+    await store.saveCloudLastSyncAt(cloudLastSyncAt);
+  }
+
+  /// 把本地 payload 加密推上云端。失败静默（本地是主本）。
+  Future<void> _pushSync() async {
+    final key = _cloudKeyBytes;
+    final salt = _cloudSalt;
+    if (!cloudLoggedIn || key == null || salt == null) return;
+    try {
+      final blob = await SyncCrypto.encryptBytes(key, salt, buildSyncPayload());
+      final client = CloudClient(baseUrl: cloudServerUrl, token: cloudToken);
+      final stored = await client.pushSync(blob, syncUpdatedAt);
+      if (stored > syncUpdatedAt) {
+        // 本地这版被 LWW 拒收（另一台设备先推了更新的）：只对齐
+        // 版本戳，内容差异留给下一次拉取按 LWW 裁决，不回滚本地。
+        syncUpdatedAt = stored;
+        await store.saveSyncUpdatedAt(stored);
+      }
+      await _noteSyncSuccess();
+      notifyListeners();
+    } catch (_) {
+      // 同步失败静默：下次改动/启动还会再试。
+    }
+  }
+
+  /// 启动时拉一次 + 设置页「立即同步」：按版本戳裁决方向。
+  /// 全程静默失败；云端数据解不开时只记 cloudError 给设置页看，
+  /// 本地数据不动。
+  Future<void> cloudSyncNow() async {
+    if (!cloudLoggedIn || _cloudKeyBytes == null) return;
+    final client = CloudClient(baseUrl: cloudServerUrl, token: cloudToken);
+    try {
+      final r = await client.fetchSync();
+      if (r.blob.isEmpty) {
+        if (syncUpdatedAt > 0) await _pushSync();
+        return;
+      }
+      final decision = decideSync(
+        localUpdatedAt: syncUpdatedAt,
+        remoteUpdatedAt: r.updatedAt,
+        hasRemoteBlob: true,
+      );
+      if (decision == SyncDecision.applyRemote) {
+        final payload = await SyncCrypto.decryptBytes(_cloudKeyBytes!, r.blob);
+        await applySyncPayload(payload);
+        syncUpdatedAt = r.updatedAt;
+        await store.saveSyncUpdatedAt(r.updatedAt);
+        await _noteSyncSuccess();
+        notifyListeners();
+      } else if (decision == SyncDecision.pushLocal) {
+        await _pushSync();
+      } else {
+        await _noteSyncSuccess();
+        notifyListeners();
+      }
+    } on SyncDecryptException {
+      cloudError = '云端数据解不开（密码与云端数据不匹配），本地数据未改动';
+      notifyListeners();
+    } catch (_) {
+      // 静默：离线优先。
+    }
+  }
+
+  /// 登录/注册云端账号：成功返回 null，失败返回给用户看的人话。
+  /// 服务器口径是首次登录即注册并设密码。这里的顺序是：
+  /// /auth 拿令牌 -> 拉云端 blob -> 有 blob 就按信封里的盐用
+  /// 输入密码派生密钥试解密（解不开 = 这份云端数据不是这个
+  /// 密码加密的：不落会话、本地数据原样不动、明确报错）；
+  /// 版本戳更新的一方赢；最后落会话并挂上中转朗读。
+  Future<String?> cloudLogin(String username, String password) async {
+    final name = username.trim();
+    if (name.isEmpty || password.isEmpty) return '用户名和密码都要填';
+    cloudError = null;
+    final String token;
+    try {
+      token = await CloudClient(baseUrl: cloudServerUrl).auth(name, password);
+    } on CloudException catch (e) {
+      cloudError =
+          e.statusCode == 401 ? '用户名或密码不对' : '连不上服务器，检查网络或服务器地址';
+      notifyListeners();
+      return cloudError;
+    }
+    final authed = CloudClient(baseUrl: cloudServerUrl, token: token);
+    var blob = '';
+    var remoteAt = 0;
+    var hasRemote = false;
+    try {
+      final r = await authed.fetchSync();
+      blob = r.blob;
+      remoteAt = r.updatedAt;
+      hasRemote = blob.isNotEmpty;
+    } catch (_) {
+      // 拉不到云端数据：当作云端还没有，登录后把本地推上去。
+    }
+    final List<int> salt;
+    final List<int> keyBytes;
+    var appliedRemote = false;
+    if (hasRemote) {
+      final envSalt = SyncCrypto.envelopeSalt(blob);
+      if (envSalt == null) {
+        cloudError = '云端数据格式不对，本地数据未改动';
+        notifyListeners();
+        return cloudError;
+      }
+      salt = envSalt;
+      keyBytes = await SyncCrypto.deriveKeyBytes(password, salt);
+      final Map<String, dynamic> payload;
+      try {
+        payload = await SyncCrypto.decryptBytes(keyBytes, blob);
+      } on SyncDecryptException {
+        cloudError = '云端数据解不开（密码与云端数据不匹配），本地数据未改动';
+        notifyListeners();
+        return cloudError;
+      }
+      if (decideSync(
+            localUpdatedAt: syncUpdatedAt,
+            remoteUpdatedAt: remoteAt,
+            hasRemoteBlob: true,
+          ) ==
+          SyncDecision.applyRemote) {
+        await applySyncPayload(payload);
+        syncUpdatedAt = remoteAt;
+        await store.saveSyncUpdatedAt(remoteAt);
+        appliedRemote = true;
+      }
+    } else {
+      salt = SyncCrypto.newSalt();
+      keyBytes = await SyncCrypto.deriveKeyBytes(password, salt);
+    }
+    cloudUsername = name;
+    cloudToken = token;
+    _cloudSalt = salt;
+    _cloudKeyBytes = keyBytes;
+    await store.saveCloudSession(
+      serverUrl: cloudServerUrl,
+      username: name,
+      token: token,
+      saltB64: base64Encode(salt),
+      keyB64: base64Encode(keyBytes),
+    );
+    _refreshRelay();
+    if (appliedRemote) {
+      await _noteSyncSuccess();
+    } else {
+      await _pushSync();
+    }
+    notifyListeners();
+    return null;
+  }
+
+  /// 退出登录：只清会话五件套，收藏/设置等本地数据一概不动。
+  Future<void> cloudLogout() async {
+    _syncPushTimer?.cancel();
+    cloudToken = '';
+    cloudUsername = '';
+    _cloudKeyBytes = null;
+    _cloudSalt = null;
+    cloudLastSyncAt = 0;
+    cloudError = null;
+    await store.clearCloudSession();
+    _refreshRelay();
     notifyListeners();
   }
 
@@ -394,12 +763,14 @@ class AppState extends ChangeNotifier {
       );
     }
     _persistWords();
+    _markSyncDirty();
     notifyListeners();
   }
 
   void toggleArticle(String id) {
     favArticles.contains(id) ? favArticles.remove(id) : favArticles.add(id);
     unawaited(store.saveArticleFavs(favArticles.toList()));
+    _markSyncDirty();
     notifyListeners();
   }
 
@@ -455,18 +826,21 @@ class AppState extends ChangeNotifier {
   Future<void> setTtsRate(double rate) async {
     ttsRate = rate.clamp(0.5, 2.0);
     await store.saveTtsRate(ttsRate);
+    _markSyncDirty();
     notifyListeners();
   }
 
   Future<void> setTtsPitch(double pitch) async {
     ttsPitch = pitch.clamp(0.5, 2.0);
     await store.saveTtsPitch(ttsPitch);
+    _markSyncDirty();
     notifyListeners();
   }
 
   Future<void> setTtsVoiceName(String name) async {
     ttsVoiceName = name;
     await store.saveTtsVoiceName(name);
+    _markSyncDirty();
     notifyListeners();
   }
 
@@ -475,6 +849,7 @@ class AppState extends ChangeNotifier {
   Future<void> setHighlightFavs(bool v) async {
     highlightFavs = v;
     await store.saveHighlightFavs(v);
+    _markSyncDirty();
     notifyListeners();
   }
 
@@ -483,6 +858,7 @@ class AppState extends ChangeNotifier {
   Future<void> setAutoSpeakWord(bool v) async {
     autoSpeakWord = v;
     await store.saveAutoSpeakWord(v);
+    _markSyncDirty();
     notifyListeners();
   }
 
@@ -504,11 +880,13 @@ class AppState extends ChangeNotifier {
     if (idx >= 0) {
       favSentences.removeAt(idx);
       unawaited(store.saveSentenceFavs(favSentences));
+      _markSyncDirty();
       notifyListeners();
       return false;
     }
     favSentences.add(fav);
     unawaited(store.saveSentenceFavs(favSentences));
+    _markSyncDirty();
     notifyListeners();
     return true;
   }
@@ -519,6 +897,7 @@ class AppState extends ChangeNotifier {
     if (idx < 0) return;
     favSentences.removeAt(idx);
     unawaited(store.saveSentenceFavs(favSentences));
+    _markSyncDirty();
     notifyListeners();
   }
 
@@ -748,6 +1127,7 @@ class AppState extends ChangeNotifier {
   Future<void> setFeedUrl(String url) async {
     feedUrl = url.trim();
     await store.saveFeedUrl(feedUrl);
+    _markSyncDirty();
     notifyListeners();
   }
 

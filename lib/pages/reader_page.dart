@@ -1186,12 +1186,35 @@ class _TappableParagraphState extends State<_TappableParagraph> {
 
     final tokens = tokenizeParagraph(widget.text);
     final ordinals = wordOrdinalsOf(tokens);
+    // 选句/跳回高亮的字符范围（M18 整片连续覆盖）：词与词之间的
+    // 空格、紧贴的标点也要盖上底色，不再一词一方块中间漏缝。
+    final charSpans = tokenCharSpans(tokens);
+    final pickChars = widget.pickRange == null
+        ? null
+        : wordRangeToCharRange(tokens, ordinals, widget.pickRange!);
+    final jumpChars = widget.jumpRange == null
+        ? null
+        : wordRangeToCharRange(tokens, ordinals, widget.jumpRange!);
+    bool coveredByHighlight(int i) {
+      final (s, e) = charSpans[i];
+      // 交叠即算覆盖：句末标点与空格是同一个 token（如 '. ')，
+      // 字符范围切在标点处，全包含判定会把这个 token 漏掉、
+      // 句尾又出现一个小缺口；交叠判定宁可多盖它带的那个空格。
+      bool overlaps((int, int)? r) => r != null && s < r.$2 && e > r.$1;
+      return overlaps(pickChars) || overlaps(jumpChars);
+    }
+
     final spans = <TextSpan>[];
     for (var i = 0; i < tokens.length; i++) {
       final tok = tokens[i];
       final ord = ordinals[i];
       if (ord < 0) {
-        spans.add(TextSpan(text: tok, style: widget.baseStyle));
+        spans.add(TextSpan(
+          text: tok,
+          style: coveredByHighlight(i)
+              ? widget.baseStyle.copyWith(backgroundColor: widget.pickBg)
+              : widget.baseStyle,
+        ));
         continue;
       }
       final tapped = ord == widget.selectedWord;

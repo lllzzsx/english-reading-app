@@ -204,6 +204,51 @@ List<(int, int)> _sentenceSpans(String text) {
 
 bool _isDigit(int codeUnit) => codeUnit >= 0x30 && codeUnit <= 0x39;
 
+/// 句界跨度（公开版）：朗读页算「当前句」浅高亮范围用，
+/// 与分片共用同一套句界口径。
+List<(int, int)> sentenceSpansFor(String text) => _sentenceSpans(text);
+
+/// 纯函数：文本里每个词的字符跨度（最大非空白串，含标点——
+/// 朗读计时估算只求大致落点，标点跟着前词走正合适）。
+List<(int, int)> speechWordSpans(String text) {
+  final spans = <(int, int)>[];
+  final re = RegExp(r'\S+');
+  for (final m in re.allMatches(text)) {
+    spans.add((m.start, m.end));
+  }
+  return spans;
+}
+
+/// 纯函数：按已播时长估算「正在读的词」（M18 两级高亮的深色级）。
+///
+/// 没有逐词时间戳时的近似：每个词的发音时长与其字符数成正比，
+/// 词后空格算 1 个字符的停顿份额。elapsed/total 给出进度比例，
+/// 落进哪个词的累计份额就返回哪个词的字符范围。total 不可用
+/// （<= 0）或文本无词时返回 null（调用方降级为只亮分片）。
+(int, int)? estimateWordRangeAt(
+  String text, {
+  required Duration elapsed,
+  required Duration? total,
+}) {
+  final words = speechWordSpans(text);
+  if (words.isEmpty) return null;
+  if (total == null || total <= Duration.zero) return null;
+  final frac = elapsed.inMicroseconds / total.inMicroseconds;
+  if (frac <= 0) return words.first;
+  if (frac >= 1) return words.last;
+  var totalWeight = 0;
+  for (final (s, e) in words) {
+    totalWeight += (e - s) + 1;
+  }
+  final target = frac * totalWeight;
+  var acc = 0.0;
+  for (final (s, e) in words) {
+    acc += (e - s) + 1;
+    if (target < acc) return (s, e);
+  }
+  return words.last;
+}
+
 /// 纯函数：分片音频的缓存文件名 = sha1(model + '\n' + 文本) 的 hex + .mp3。
 /// 同文本同声音永远同名（命中缓存），换文本/换声音必然不同名。
 String deepgramCacheFileName(String text, {String model = deepgramModel}) =>
@@ -259,6 +304,12 @@ abstract class SpeechAudioPlayer {
 
   /// 停掉当前播放；没有在播时是空操作。
   Future<void> stop();
+
+  /// 当前播放位置（词级进度估算用）；没在播/拿不到返回 null。
+  Future<Duration?> position();
+
+  /// 当前音频总时长；没在播/拿不到返回 null。
+  Future<Duration?> duration();
 }
 
 /// [SpeechAudioPlayer] 的真实实现：一个 audioplayers 播放器实例，
@@ -313,6 +364,26 @@ class AudioplayersSpeechPlayer implements SpeechAudioPlayer {
       // 停不下来也不打扰用户（同 TtsService.stop 的口径）。
     }
   }
+
+  @override
+  Future<Duration?> position() async {
+    if (_playerInstance == null) return null;
+    try {
+      return await _player.getCurrentPosition();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<Duration?> duration() async {
+    if (_playerInstance == null) return null;
+    try {
+      return await _player.getDuration();
+    } catch (_) {
+      return null;
+    }
+  }
 }
 
 /// Deepgram 朗读服务：合成 + 缓存 + 逐片播放的状态机。
@@ -329,6 +400,14 @@ class DeepgramTtsService {
   final SpeechAudioPlayer _player;
   final Future<Directory> Function()? cacheDirOverride;
 
+  /// 中转朗读取音频（M18）：登录云端账号后由 AppState 挂上——
+  /// 文本交自家服务器合成（服务器直连 Deepgram，手机不用梯子），
+  /// 返回 mp3 字节；退出登录时置回 null。中转失败自动落回下面的
+  /// 直连 Deepgram（填了 Key 时），两条路都断才算这片失败。
+  /// 中转与直连共用同一份 sha1 落盘缓存：同一段文字不管走哪条路
+  /// 合成的，缓存里都是同一份文件。
+  Future<List<int>> Function(String text)? relayFetch;
+
   /// 分片上限（测试可调小以便造多片场景）。
   final int maxChunkChars;
 
@@ -343,9 +422,10 @@ class DeepgramTtsService {
     this.maxChunkChars = deepgramMaxChunkChars,
   }) : _player = player ?? AudioplayersSpeechPlayer();
 
-  /// 填了（清洗后非空的）Key 才算启用；没填 = 整条路不存在，
-  /// 调用方连试都不用试。
-  bool get isConfigured => sanitizeApiKey(keyProvider()).isNotEmpty;
+  /// 中转可用（已登录）或填了（清洗后非空的）Key 才算启用；
+  /// 两样都没有 = 整条路不存在，调用方连试都不用试。
+  bool get isConfigured =>
+      relayFetch != null || sanitizeApiKey(keyProvider()).isNotEmpty;
 
   String get _apiKey => sanitizeApiKey(keyProvider());
 
@@ -358,10 +438,14 @@ class DeepgramTtsService {
   /// 播过、回退会整段重读——但朗读页是一段一 utterance、段落
   /// 几乎都只有一片，这个代价实际基本不发生，换来的是不截断。
   /// [onChunkStart] 在每片开口时回调该片在原文中的偏移范围，
-  /// 供朗读页做分片级高亮；被打断的会话不会再回调。
+  /// 供朗读页做分片级（浅）高亮；被打断的会话不会再回调。
+  /// [onWordRange] 在播放中按已播时长估算回调「正在读的词」的
+  /// 偏移范围（深高亮，见 [estimateWordRangeAt]）；估算不可用
+  /// （播放器报不出时长）时不回调，朗读页只亮分片。
   Future<bool> speak(
     String text, {
     void Function(int start, int end)? onChunkStart,
+    void Function(int start, int end)? onWordRange,
   }) async {
     if (!isConfigured) return false;
     final chunks = chunkTextForSpeech(text, maxChars: maxChunkChars);
@@ -393,13 +477,44 @@ class DeepgramTtsService {
         return false;
       }
       onChunkStart?.call(chunks[i].start, chunks[i].end);
+      // 词级进度轮询：本片播放期间按位置估算当前词，播完即停。
+      Timer? wordTimer;
+      if (onWordRange != null) {
+        (int, int)? lastWord;
+        void report(Duration? elapsed, Duration? total) {
+          if (gen != _generation) return;
+          (int, int)? est;
+          if ((elapsed ?? Duration.zero) <= Duration.zero) {
+            // 片头位置是确定的：第一个词（与时长无关）。
+            final spans = speechWordSpans(chunks[i].text);
+            est = spans.isEmpty ? null : spans.first;
+          } else {
+            est = estimateWordRangeAt(chunks[i].text,
+                elapsed: elapsed ?? Duration.zero, total: total);
+          }
+          if (est == null || est == lastWord) return;
+          lastWord = est;
+          onWordRange(chunks[i].start + est.$1, chunks[i].start + est.$2);
+        }
+
+        report(Duration.zero, null);
+        wordTimer = Timer.periodic(const Duration(milliseconds: 120),
+            (_) async {
+          if (gen != _generation) return;
+          final pos = await _player.position();
+          final dur = await _player.duration();
+          report(pos, dur);
+        });
+      }
       try {
         await _player.playFile(file.path);
       } catch (_) {
+        wordTimer?.cancel();
         if (gen != _generation) return true;
         await _player.stop();
         return false;
       }
+      wordTimer?.cancel();
       if (gen != _generation) return true;
     }
     return true;
@@ -474,9 +589,21 @@ class DeepgramTtsService {
     return created;
   }
 
-  /// 真实合成请求：POST /v1/speak，响应体就是 mp3 字节。
-  /// 非 200 抛错（正文是 Deepgram 的错误 JSON，不含 Key，可安全丢弃）。
+  /// 取一片的音频字节：中转（登录时）优先，失败落回直连 Deepgram；
+  /// 两条路都不可用/失败时抛错，由 _ensureFile 按 null 处理。
   Future<List<int>> _fetchAudio(String text) async {
+    final relay = relayFetch;
+    if (relay != null) {
+      try {
+        final bytes = await relay(text);
+        if (bytes.isNotEmpty) return bytes;
+      } catch (_) {
+        // 中转走不通（服务器/网络问题）：落回直连再试。
+      }
+    }
+    if (sanitizeApiKey(keyProvider()).isEmpty) {
+      throw const DeepgramTtsException('没有可用的合成通道');
+    }
     final request = buildDeepgramRequest(apiKey: _apiKey, text: text);
     if (fetchOverride != null) {
       return fetchOverride!(request.url, request.headers, request.bodyBytes);

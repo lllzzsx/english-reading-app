@@ -1,7 +1,7 @@
 name: english_reading_app
 description: 考研英语一阅读 App（自用）— 每日 3 篇分级文章、点词查词、段落翻译、双收藏。
 publish_to: "none"
-version: 0.9.13+28
+version: 0.9.14+29
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
@@ -14,6 +14,7 @@ dependencies:
   # crypto 只用它的 sha1 给分片音频算缓存文件名（见 deepgram_tts.dart）。
   audioplayers: ^6.4.0
   crypto: ^3.0.3
+  cryptography: ^2.7.0
 
 dev_dependencies:
   flutter_test:

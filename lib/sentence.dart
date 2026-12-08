@@ -88,7 +88,67 @@ class WordRange {
   String toString() => 'WordRange($start, $end)';
 }
 
-/// 从段落原文里截出 [range] 覆盖的文本：从起始词的第一个字符到结束词的
+/// 纯函数：每个 token 在原文里的字符跨度（token 顺序拼接即原文，
+/// 逐个累加长度即可），与 [tokenizeParagraph] 配套。
+List<(int, int)> tokenCharSpans(List<String> tokens) {
+  final spans = <(int, int)>[];
+  var pos = 0;
+  for (final tok in tokens) {
+    spans.add((pos, pos + tok.length));
+    pos += tok.length;
+  }
+  return spans;
+}
+
+/// 纯函数：词序号范围 -> 字符范围（选句/跳回高亮的「整片连续覆盖」
+/// 用，M18）：从起始词首字符到结束词尾字符，两端紧贴的纯标点
+/// token（句号、引号、括号这类句子的「衣服」）一并纳入，空白
+/// token 止步——这样高亮从头到尾是一整片，词间空格也在覆盖内，
+/// 不再是一个词一个方块、中间漏缝。范围内没有词时返回 null。
+(int, int)? wordRangeToCharRange(
+  List<String> tokens,
+  List<int> ordinals,
+  WordRange range,
+) {
+  final spans = tokenCharSpans(tokens);
+  int? start;
+  var end = -1;
+  for (var i = 0; i < tokens.length; i++) {
+    final ord = ordinals[i];
+    if (ord >= 0 && range.contains(ord)) {
+      start ??= spans[i].$1;
+      end = spans[i].$2;
+    }
+  }
+  if (start == null) return null;
+  // 分隔 token 是「标点+空白」的整段（如 '. '、' "'),吞的时候要
+  // 切在标点那一截上：向后取 token 开头的非空白段，向前取结尾的
+  // 非空白段，空白部分不外扩（免得高亮糊到下一句的地盘）。
+  var s = start;
+  var first = -1;
+  for (var i = 0; i < tokens.length; i++) {
+    if (spans[i].$1 == start) {
+      first = i;
+      break;
+    }
+  }
+  if (first > 0 && ordinals[first - 1] < 0) {
+    final prev = tokens[first - 1];
+    final suffix = RegExp(r'\S+$').firstMatch(prev);
+    if (suffix != null) s = spans[first - 1].$2 - suffix.group(0)!.length;
+  }
+  var e = end;
+  var last = -1;
+  for (var i = 0; i < tokens.length; i++) {
+    if (spans[i].$2 == end) last = i;
+  }
+  if (last >= 0 && last + 1 < tokens.length && ordinals[last + 1] < 0) {
+    final next = tokens[last + 1];
+    final prefix = RegExp(r'^\S+').firstMatch(next);
+    if (prefix != null) e = spans[last + 1].$1 + prefix.group(0)!.length;
+  }
+  return (s, e);
+}
 /// 最后一个字符，中间的标点/空白原样保留；两端紧贴词的标点（句末的句号、
 /// 包裹的引号/括号）算这句的衣服，一起带上——收藏一句不能把句号丢了。
 /// 范围越界时夹紧到有效词数；段落没有词时返回空串。

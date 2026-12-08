@@ -558,6 +558,60 @@ class AppStore {
     await _flush();
   }
 
+  // ---------- 云端账号（M18） ----------
+  // 会话五件套一次写完（少几次整份落盘）：服务器地址、用户名、
+  // 令牌、同步密钥派生用的盐与派生密钥（都 base64）。盐与派生
+  // 密钥只存本机：加密防的是服务器看到明文，本机存储与上面几个
+  // 明文 API Key 是同一信任级别（见 cloud_sync.dart 的口径说明）。
+  // 退出登录时整组清空，收藏/设置等本地数据一概不动。
+
+  String get cloudServerUrl => _doc['cloud_server_url'] as String? ?? '';
+  String get cloudUsername => _doc['cloud_username'] as String? ?? '';
+  String get cloudToken => _doc['cloud_token'] as String? ?? '';
+  String get cloudSaltB64 => _doc['cloud_salt'] as String? ?? '';
+  String get cloudKeyB64 => _doc['cloud_key'] as String? ?? '';
+
+  Future<void> saveCloudSession({
+    required String serverUrl,
+    required String username,
+    required String token,
+    required String saltB64,
+    required String keyB64,
+  }) async {
+    _doc['cloud_server_url'] = serverUrl;
+    _doc['cloud_username'] = username;
+    _doc['cloud_token'] = token;
+    _doc['cloud_salt'] = saltB64;
+    _doc['cloud_key'] = keyB64;
+    await _flush();
+  }
+
+  Future<void> clearCloudSession() async {
+    _doc.remove('cloud_server_url');
+    _doc.remove('cloud_username');
+    _doc.remove('cloud_token');
+    _doc.remove('cloud_salt');
+    _doc.remove('cloud_key');
+    _doc.remove('cloud_last_sync_at');
+    await _flush();
+  }
+
+  /// 同步数据的本地版本戳（epoch ms）：同步范围内的任何本地改动
+  /// 都会把它顶到当前时间（见 state.dart 的 _markSyncDirty），
+  /// 与云端 updated_at 比大小决定同步方向（last-write-wins）。
+  int get syncUpdatedAt => (_doc['sync_updated_at'] as num?)?.toInt() ?? 0;
+  Future<void> saveSyncUpdatedAt(int v) async {
+    _doc['sync_updated_at'] = v;
+    await _flush();
+  }
+
+  /// 上次成功同步的时刻（epoch ms，0 = 从没同步过），设置页展示用。
+  int get cloudLastSyncAt => (_doc['cloud_last_sync_at'] as num?)?.toInt() ?? 0;
+  Future<void> saveCloudLastSyncAt(int v) async {
+    _doc['cloud_last_sync_at'] = v;
+    await _flush();
+  }
+
   /// 主引擎标识：'deepseek'（默认）/ 'zhipu'，存的是 translation.dart 里
   /// TranslationEngine 的 id；解析在 state.dart 做，这里只存字符串。
   String get primaryEngineId => _doc['primary_engine'] as String? ?? 'deepseek';
