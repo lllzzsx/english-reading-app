@@ -19,7 +19,10 @@
     "https://www.bbc.co.uk/news/articles/cmd71jr7p5qzo?at_medium=RSS&at_campaign=rss",
     "https://aeon.co/essays/what-altered-states-reveal-about-the-shape-of-the-mind",
     "https://www.bbc.co.uk/news/articles/ckvg2zlnn99po?at_medium=RSS&at_campaign=rss",
-    "https://www.bbc.co.uk/news/articles/cr930x87qz7go?at_medium=RSS&at_campaign=rss"
+    "https://www.bbc.co.uk/news/articles/cr930x87qz7go?at_medium=RSS&at_campaign=rss",
+    "https://www.bbc.co.uk/news/articles/c68943jnvq82o?at_medium=RSS&at_campaign=rss",
+    "https://www.bbc.co.uk/news/articles/cw5y177rm3rlo?at_medium=RSS&at_campaign=rss",
+    "https://psyche.co/ideas/how-the-surreal-was-drained-of-its-radical-potential"
   ],
   "log": [
     {
@@ -147,6 +150,27 @@
       "score": 64.6,
       "title": "French right-winger Lisnard shakes up presidential race and challenges front-runners",
       "url": "https://www.bbc.co.uk/news/articles/cr930x87qz7go?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-10",
+      "band": "easy",
+      "score": 35.7,
+      "title": "Rubio calls Ukraine's Zelensky 'ungrateful' for questioning Trump's support",
+      "url": "https://www.bbc.co.uk/news/articles/c68943jnvq82o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-10",
+      "band": "medium",
+      "score": 49.4,
+      "title": "Germany's Merz heavily criticised as far-right AfD takes charge in eastern state",
+      "url": "https://www.bbc.co.uk/news/articles/cw5y177rm3rlo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-10",
+      "band": "hard",
+      "score": 71.6,
+      "title": "How the ‘surreal’ was drained of its radical potential",
+      "url": "https://psyche.co/ideas/how-the-surreal-was-drained-of-its-radical-potential"
     }
   ]
 }
