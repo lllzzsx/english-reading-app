@@ -1,0 +1,6 @@
+{
+  "version": "0.9.20",
+  "build": 35,
+  "apkUrl": "https://github.com/lllzzsx/english-reading-app/releases/download/v0.9.20/app-release.apk",
+  "notes": "CI (M21): publish release APK and version.json for in-app updates"
+}
