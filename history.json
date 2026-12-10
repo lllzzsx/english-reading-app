@@ -22,7 +22,10 @@
     "https://www.bbc.co.uk/news/articles/cr930x87qz7go?at_medium=RSS&at_campaign=rss",
     "https://www.bbc.co.uk/news/articles/c68943jnvq82o?at_medium=RSS&at_campaign=rss",
     "https://www.bbc.co.uk/news/articles/cw5y177rm3rlo?at_medium=RSS&at_campaign=rss",
-    "https://psyche.co/ideas/how-the-surreal-was-drained-of-its-radical-potential"
+    "https://psyche.co/ideas/how-the-surreal-was-drained-of-its-radical-potential",
+    "https://psyche.co/guides/how-to-find-your-way-through-a-cancer-diagnosis",
+    "https://psyche.co/ideas/your-daydreams-are-stranger-than-you-think",
+    "https://www.bbc.co.uk/news/articles/cvj6lg1nk2p2o?at_medium=RSS&at_campaign=rss"
   ],
   "log": [
     {
@@ -171,6 +174,27 @@
       "score": 71.6,
       "title": "How the ‘surreal’ was drained of its radical potential",
       "url": "https://psyche.co/ideas/how-the-surreal-was-drained-of-its-radical-potential"
+    },
+    {
+      "date": "2026-12-11",
+      "band": "easy",
+      "score": 34.4,
+      "title": "How to find your way through a cancer diagnosis",
+      "url": "https://psyche.co/guides/how-to-find-your-way-through-a-cancer-diagnosis"
+    },
+    {
+      "date": "2026-12-11",
+      "band": "medium",
+      "score": 49.9,
+      "title": "Your daydreams are stranger than you think",
+      "url": "https://psyche.co/ideas/your-daydreams-are-stranger-than-you-think"
+    },
+    {
+      "date": "2026-12-11",
+      "band": "hard",
+      "score": 63.1,
+      "title": "Netanyahu ousted as Israel's PM after Gadi Eisenkot wins confidence vote",
+      "url": "https://www.bbc.co.uk/news/articles/cvj6lg1nk2p2o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
