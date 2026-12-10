@@ -1,5 +1,10 @@
 name: Build APK
 
+# M21：发 Release 与回推 version.json 需要写权限（默认令牌只读时
+# 这两步会 403，所以在工作流级别显式声明）。
+permissions:
+  contents: write
+
 on:
   push:
     branches: [main]
@@ -71,3 +76,51 @@ jobs:
         with:
           name: app-release
           path: build/app/outputs/flutter-apk/app-release.apk
+
+      # ---- M21 自更新分发：Release 挂包 + daily-data 写版本清单 ----
+      # App 内的检查更新读 daily-data 分支的 version.json（与 daily.json
+      # 同目录），按 apkUrl 去 Releases 直下 app-release.apk 覆盖安装。
+      # 两步都只在出包成功后跑；失败不回滚 artifact（仍可手动下载）。
+      - name: Read version from pubspec
+        id: ver
+        run: |
+          V=$(grep '^version:' pubspec.yaml | sed 's/^version: *//')
+          echo "name=${V%%+*}" >> "$GITHUB_OUTPUT"
+          echo "build=${V##*+}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v${{ steps.ver.outputs.name }}"
+          gh release create "$TAG" \
+            build/app/outputs/flutter-apk/app-release.apk \
+            --title "$TAG" \
+            --notes "考研阅读 $TAG (build ${{ steps.ver.outputs.build }})" \
+          || gh release upload "$TAG" \
+            build/app/outputs/flutter-apk/app-release.apk --clobber
+
+      - name: Update version.json on daily-data branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git clone --depth 1 --branch daily-data \
+            "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" dd
+          APK_URL="https://github.com/${{ github.repository }}/releases/download/v${{ steps.ver.outputs.name }}/app-release.apk"
+          NOTES=$(git log -1 --pretty=%s)
+          python3 - "$APK_URL" "$NOTES" <<'PYEOF'
+          import json, sys
+          data = {
+              "version": "${{ steps.ver.outputs.name }}",
+              "build": int("${{ steps.ver.outputs.build }}"),
+              "apkUrl": sys.argv[1],
+              "notes": sys.argv[2],
+          }
+          with open("dd/version.json", "w", encoding="utf-8") as f:
+              json.dump(data, f, ensure_ascii=False, indent=2)
+          PYEOF
+          cd dd
+          git add version.json
+          git -c user.email="actions@github.com" -c user.name="github-actions" \
+            commit -m "version.json: v${{ steps.ver.outputs.name }} (build ${{ steps.ver.outputs.build }})"
+          git push
