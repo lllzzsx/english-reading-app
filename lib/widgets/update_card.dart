@@ -187,7 +187,7 @@ class _UpdateCardState extends State<UpdateCard> {
             ],
             const SizedBox(height: 6),
             Text(
-              '更新包从 GitHub 下载，签名与当前版本一致，覆盖安装不会丢数据（收藏、设置、API Key 都在）。',
+              '更新包从自家服务器下载（服务器不可达时自动走 GitHub 兜底），签名与当前版本一致，覆盖安装不会丢数据（收藏、设置、API Key 都在）。',
               style: theme.textTheme.bodySmall
                   ?.copyWith(color: theme.colorScheme.outline, height: 1.5),
             ),

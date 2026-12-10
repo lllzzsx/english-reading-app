@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'ai_search.dart';
 import 'sentence.dart';
 import 'word_ai.dart';
 import 'word_meaning_ai.dart';
@@ -440,6 +441,28 @@ class TranslationService {
           maxTokens: 800,
         ),
         failVerb: '查词',
+      );
+
+  /// AI 辅助找词（M23）：词典搜索找不到时，把中文意思/英文残片/
+  /// 模糊描述交给 AI 推荐候选词。返回模型原文（JSON 数组），
+  /// 解析在 ai_search.dart 的纯函数里做。
+  Future<TranslationOutcome> suggestWords({
+    required String query,
+    required TranslationEngine primary,
+    required String deepseekKey,
+    required String zhipuKey,
+  }) =>
+      _runWithFailover(
+        primary: primary,
+        deepseekKey: deepseekKey,
+        zhipuKey: zhipuKey,
+        op: (client, key) => client.chat(
+          key,
+          systemPrompt: aiWordSuggestSystemPrompt,
+          userText: query,
+          maxTokens: 600,
+        ),
+        failVerb: '找词',
       );
 
   /// 主备切换的共用骨架：只尝试填了 Key 的引擎，主在前备在后；

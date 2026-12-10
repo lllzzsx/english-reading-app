@@ -7,18 +7,22 @@ import 'package:path_provider/path_provider.dart';
 /// 应用自更新（M21）：检查更新清单 → 下载 APK → 调起系统安装器覆盖安装。
 ///
 /// 分发链路（与构建流水线对齐）：
-/// - 版本清单 version.json 放在 daily-data 分支（与 daily.json 同目录），
-///   每次 CI 出包后由流水线自动更新：{version, build, apkUrl, notes}。
-/// - APK 本体挂在 GitHub Releases（仓库公开，免鉴权直下），文件名固定
-///   app-release.apk，签名与历史版本同一把永久钥匙，系统安装器接受
-///   覆盖安装、数据不丢。
+/// - 版本清单 version.json 主源在自家服务器（M23 起，reading-server
+///   的 GET /version），APK 本体也由服务器直供（GET /app.apk）；
+///   GitHub（daily-data 分支的 version.json + Releases）降为兜底：
+///   服务器拉不到时自动切过去，两边的清单格式完全一致。
+/// - APK 签名与历史版本同一把永久钥匙，系统安装器接受覆盖安装、
+///   数据不丢。
 /// - 本机版本号走平台通道 reading_app/app 的 getVersion（原生侧读
 ///   PackageManager），不引第三方包。
 ///
 /// 清单地址写死而不是跟着 feedUrl 走：更新通道是 App 的基础设施，
 /// 不能被数据源设置误伤。
 
-const kVersionManifestUrl =
+const kVersionManifestUrl = 'https://altare-1.tail831798.ts.net:8443/version';
+
+/// 兜底清单（GitHub）：服务器不可达时才用。
+const kVersionManifestFallbackUrl =
     'https://raw.githubusercontent.com/lllzzsx/english-reading-app/daily-data/version.json';
 
 /// 远端版本信息（version.json 的内容）。
@@ -123,14 +127,19 @@ class UpdateService {
     }
   }
 
-  /// 拉远端清单；失败返回 null。
+  /// 拉远端清单：先自家服务器，拉不到/内容不对再退 GitHub 兜底；
+  /// 两边都失败返回 null。
   Future<RemoteVersion?> fetchRemote() async {
-    try {
-      final raw = await _fetcher(Uri.parse(kVersionManifestUrl));
-      return RemoteVersion.tryParse(raw);
-    } catch (_) {
-      return null;
+    for (final url in [kVersionManifestUrl, kVersionManifestFallbackUrl]) {
+      try {
+        final raw = await _fetcher(Uri.parse(url));
+        final v = RemoteVersion.tryParse(raw);
+        if (v != null) return v;
+      } catch (_) {
+        // 这一源不行就换下一源，都不行才放弃。
+      }
     }
+    return null;
   }
 
   /// 完整检查。[currentBuildOverride] 只给测试用。

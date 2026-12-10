@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../ai_search.dart';
 import '../appearance.dart';
 import '../dict_search.dart';
 import '../export.dart';
 import '../feed.dart';
 import '../models.dart';
 import '../number_words.dart';
+import '../phrases.dart';
 import '../progress.dart';
 import '../sentence.dart';
 import '../services.dart';
@@ -201,6 +203,13 @@ class _DictSearchBarState extends State<_DictSearchBar> {
   String _query = '';
   bool _focused = false;
 
+  // AI 找词（M23）：结果只属于发起时的那个查询，查询一改就作废，
+  // 免得旧结果挂在新输入下面误导。
+  bool _aiBusy = false;
+  List<AiWordSuggestion>? _aiResults;
+  String? _aiError;
+  String _aiQuery = '';
+
   @override
   void initState() {
     super.initState();
@@ -232,11 +241,21 @@ class _DictSearchBarState extends State<_DictSearchBar> {
     return hits;
   }
 
-  void _openEntry(DictEntry entry) {
+  /// 短语命中（M23）：与单词结果并列的一组，渲染在下拉下半区。
+  List<PhraseEntry> get _phraseResults {
+    if (_query.trim().isEmpty) return const [];
+    return searchPhrases(widget.data.phrases, _query);
+  }
+
+  void _openEntry(DictEntry entry) => _openWord(entry.word);
+
+  /// 按词开详情页（M23 起 AI 候选也走这里）：词典里有就进词条页，
+  /// 没有 lookup 会给出空结果，详情页自有未收录词的 AI 释义兜底。
+  void _openWord(String word) {
     // 离开前主动收键盘清焦点（M10 焦点残留 bug）：不然从详情页
     // 返回时焦点还在搜索框，输入法会自动弹起。搜索文本保留。
     _focusNode.unfocus();
-    final r = widget.dictService.lookup(entry.word);
+    final r = widget.dictService.lookup(word);
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => WordDetailPage(
@@ -247,6 +266,73 @@ class _DictSearchBarState extends State<_DictSearchBar> {
         ),
       ),
     );
+  }
+
+  /// 短语命中（M23）：点开底部小卡看中文义，组成词里在词典中的
+  /// 做成小片，点哪个进哪个词条页。
+  void _openPhrase(PhraseEntry p) {
+    _focusNode.unfocus();
+    final theme = Theme.of(context);
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(p.phrase,
+                  style: theme.textTheme.titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 6),
+              Text(p.zh, style: theme.textTheme.bodyMedium),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final w in p.words)
+                    if (widget.dictService.lookup(w).entry != null)
+                      ActionChip(
+                        label: Text(w),
+                        onPressed: () {
+                          Navigator.of(ctx).pop();
+                          _openWord(w);
+                        },
+                      ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// AI 找词（M23）：把当前查询交给 AI 推荐候选，结果挂在下拉底部。
+  Future<void> _runAiSearch() async {
+    final q = _query.trim();
+    if (q.isEmpty || _aiBusy) return;
+    setState(() {
+      _aiBusy = true;
+      _aiError = null;
+      _aiQuery = q;
+    });
+    try {
+      final list = await widget.state.fetchAiWordSuggestions(q);
+      if (!mounted) return;
+      setState(() {
+        _aiBusy = false;
+        _aiResults = list;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _aiBusy = false;
+        _aiError = e is TranslationError ? e.message : 'AI 找词失败，稍后再试';
+      });
+    }
   }
 
   /// 数字卡入口（M14）：查询是纯数字或英文数字词时置顶一条，
@@ -322,6 +408,7 @@ class _DictSearchBarState extends State<_DictSearchBar> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final results = _results;
+    final phrases = _phraseResults;
     final numCard = _numCard;
     // 下拉只在「聚焦中且有输入」时出现：返回今日页焦点已清，
     // 就算搜索文本还在，下拉也不会自己展开（M10）。
@@ -382,7 +469,14 @@ class _DictSearchBarState extends State<_DictSearchBar> {
               contentPadding:
                   const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             ),
-            onChanged: (v) => setState(() => _query = v),
+            onChanged: (v) => setState(() {
+              _query = v;
+              // 查询变了，上一轮的 AI 找词结果作废（M23）。
+              if (_aiQuery != v.trim()) {
+                _aiResults = null;
+                _aiError = null;
+              }
+            }),
             onSubmitted: (_) => _submit(),
           ),
         ),
@@ -397,17 +491,21 @@ class _DictSearchBarState extends State<_DictSearchBar> {
               borderRadius: BorderRadius.circular(18),
             ),
             clipBehavior: Clip.antiAlias,
-            child: results.isEmpty && numCard == null
-                ? ListTile(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (results.isEmpty &&
+                    numCard == null &&
+                    phrases.isEmpty &&
+                    _aiResults == null &&
+                    !_aiBusy)
+                  ListTile(
                     leading: const Icon(Icons.search_off_outlined),
                     title: Text('「${_query.trim()}」未收录'),
-                    subtitle: const Text('换个拼写试试，或输入中文意思反查'),
+                    subtitle: const Text('换个拼写试试，或输入中文意思反查；也可以让 AI 帮你找词'),
                     contentPadding: const EdgeInsets.symmetric(
                         horizontal: 16, vertical: 6),
-                  )
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
+                  ),
                       if (numCard != null) ...[
                         ListTile(
                           leading: Icon(Icons.calculate_outlined,
@@ -458,6 +556,108 @@ class _DictSearchBarState extends State<_DictSearchBar> {
                               horizontal: 16, vertical: 6),
                           onTap: () => _openEntry(results[i]),
                         ),
+                      ],
+                      // 短语区（M23）：与单词结果并列，段头小标题分隔。
+                      if (phrases.isNotEmpty) ...[
+                        Divider(
+                          height: 1,
+                          indent: 16,
+                          endIndent: 16,
+                          color: theme.colorScheme.outlineVariant
+                              .withOpacity(0.5),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 10, 16, 2),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text('短语',
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                    color: theme.colorScheme.primary,
+                                    fontWeight: FontWeight.w700)),
+                          ),
+                        ),
+                        for (final p in phrases)
+                          ListTile(
+                            title: Text(p.phrase,
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                    fontWeight: FontWeight.w600),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis),
+                            subtitle: Text(p.zh,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis),
+                            trailing: Icon(Icons.chevron_right,
+                                size: 18, color: theme.colorScheme.outline),
+                            contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 6),
+                            onTap: () => _openPhrase(p),
+                          ),
+                      ],
+                      // AI 找词区（M23）：没触发时是一条入口；触发后
+                      // 换成忙碌态/候选列表。查询一改结果自动作废。
+                      Divider(
+                        height: 1,
+                        indent: 16,
+                        endIndent: 16,
+                        color:
+                            theme.colorScheme.outlineVariant.withOpacity(0.5),
+                      ),
+                      if (_aiBusy)
+                        const ListTile(
+                          leading: SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                          title: Text('AI 正在帮你想词…'),
+                          contentPadding: EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 6),
+                        )
+                      else if (_aiResults == null)
+                        ListTile(
+                          leading: Icon(Icons.auto_awesome,
+                              color: theme.colorScheme.primary),
+                          title: const Text('让 AI 帮你找词'),
+                          subtitle: Text(_aiError ?? '按中文意思或模糊描述推荐候选词'),
+                          trailing: Icon(Icons.chevron_right,
+                              size: 18, color: theme.colorScheme.outline),
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 6),
+                          onTap: _runAiSearch,
+                        )
+                      else ...[
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 10, 16, 2),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text('AI 推荐',
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                    color: theme.colorScheme.primary,
+                                    fontWeight: FontWeight.w700)),
+                          ),
+                        ),
+                        if (_aiResults!.isEmpty)
+                          const ListTile(
+                            title: Text('AI 也没想出来，换个说法试试'),
+                            contentPadding: EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 6),
+                          ),
+                        for (final s in _aiResults!)
+                          ListTile(
+                            title: Text(s.word,
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                    fontWeight: FontWeight.w600),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis),
+                            subtitle: Text(s.zh,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis),
+                            trailing: Icon(Icons.chevron_right,
+                                size: 18, color: theme.colorScheme.outline),
+                            contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 6),
+                            onTap: () => _openWord(s.word),
+                          ),
                       ],
                     ],
                   ),

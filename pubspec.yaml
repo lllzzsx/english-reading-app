@@ -1,7 +1,7 @@
 name: english_reading_app
 description: 考研英语一阅读 App（自用）— 每日 3 篇分级文章、点词查词、段落翻译、双收藏。
 publish_to: "none"
-version: 0.9.20+35
+version: 0.9.21+36
 
 environment:
   sdk: ">=3.5.0 <4.0.0"

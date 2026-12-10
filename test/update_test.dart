@@ -87,5 +87,23 @@ void main() {
       expect(r.remote, isNull);
       expect(r.hasUpdate, isFalse);
     });
+
+    test('主源（服务器）挂了自动退 GitHub 兜底（M23）', () async {
+      final seen = <String>[];
+      final svc = UpdateService(
+        fetcher: (uri) async {
+          seen.add(uri.host);
+          if (uri.host.contains('tail831798')) {
+            throw Exception('server down');
+          }
+          return '{"version":"0.9.21","build":36,'
+              '"apkUrl":"https://example.com/app-release.apk"}';
+        },
+      );
+      final v = await svc.fetchRemote();
+      expect(v, isNotNull);
+      expect(v!.build, 36);
+      expect(seen.length, 2);
+    });
   });
 }

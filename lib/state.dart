@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import 'ai_search.dart';
 import 'appearance.dart';
 import 'cloud_sync.dart';
 import 'deepgram_tts.dart';
@@ -1126,6 +1127,21 @@ class AppState extends ChangeNotifier {
     await store.saveAiWordMeanings(aiWordMeanings);
     notifyListeners();
     return parseAiWordMeaning(outcome.text, engineId: outcome.engine.id);
+  }
+
+  // ---------- AI 辅助找词（M23） ----------
+
+  /// 把中文意思/英文残片/模糊描述交给 AI 推荐候选词。不落缓存：
+  /// 查询千变万化、单次成本极低，缓存命中率不值得一套失效逻辑。
+  /// 两个 Key 都没填时抛 TranslationError，界面提示去设置页。
+  Future<List<AiWordSuggestion>> fetchAiWordSuggestions(String query) async {
+    final outcome = await translationService.suggestWords(
+      query: query,
+      primary: primaryEngine,
+      deepseekKey: apiKey,
+      zhipuKey: zhipuApiKey,
+    );
+    return parseAiWordSuggestions(outcome.text);
   }
 
   // ---------- 生词复习 ----------
