@@ -18,6 +18,7 @@ import '../widgets/analysis_sheet.dart';
 import '../widgets/cover_image.dart';
 import '../widgets/number_sheet.dart';
 import '../widgets/tier_badge.dart';
+import '../widgets/update_card.dart';
 import '../widgets/word_sheet.dart';
 import 'reader_page.dart';
 import 'review_page.dart';
@@ -576,6 +577,9 @@ class _HomePageState extends State<HomePage> {
     // 打开 App 补拉：今天还没拉到远程数据就联网拉一次（拉不到不挡阅读）。
     WidgetsBinding.instance.addPostFrameCallback((_) {
       widget.state.checkDailyFeed(widget.data);
+      // 自更新自动检查（M21）：一天最多弹一次，忽略过的版本不再弹，
+      // 全程静默失败，不挡阅读。
+      maybeAutoCheckForUpdate(context);
     });
   }
 
@@ -2078,6 +2082,8 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
         _cloudAccountCard(theme),
+        const SizedBox(height: 14),
+        const UpdateCard(),
         const SizedBox(height: 14),
         Card(
           elevation: 0,

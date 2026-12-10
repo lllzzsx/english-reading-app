@@ -3,10 +3,14 @@ package com.example.app
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.MediaPlayer
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import androidx.core.content.FileProvider
+import java.io.File
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import io.flutter.embedding.android.FlutterActivity
@@ -210,6 +214,83 @@ class MainActivity : FlutterActivity() {
                 "stopAudio" -> {
                     releasePlayer()
                     result.success(null)
+                }
+                else -> result.notImplemented()
+            }
+        }
+
+        // 应用信息 / 自更新通道（M21，与 lib/update.dart 对齐）：
+        // - getVersion -> {name, code}：PackageManager 口径的本机版本，
+        //   Dart 侧拿 code 与版本清单里的 build 比大小。
+        // - canInstall -> Boolean：Android 8+ 的「安装未知应用」逐应用
+        //   开关状态；8 以下没有这个开关，恒 true。
+        // - openInstallSettings -> 拉起该开关的系统设置页（定位本 App）。
+        // - installApk {path} -> Boolean：用 FileProvider 把缓存目录里
+        //   下好的 APK 递给系统安装器（覆盖安装，签名一致才会被接受）。
+        val appCh = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger, "reading_app/app")
+        appCh.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "getVersion" -> {
+                    try {
+                        @Suppress("DEPRECATION")
+                        val info =
+                            packageManager.getPackageInfo(packageName, 0)
+                        val code = if (Build.VERSION.SDK_INT >= 28) {
+                            info.longVersionCode
+                        } else {
+                            @Suppress("DEPRECATION")
+                            info.versionCode.toLong()
+                        }
+                        result.success(
+                            mapOf(
+                                "name" to (info.versionName ?: ""),
+                                "code" to code,
+                            ))
+                    } catch (e: Exception) {
+                        result.success(null)
+                    }
+                }
+                "canInstall" -> {
+                    val ok = if (Build.VERSION.SDK_INT >= 26) {
+                        packageManager.canRequestPackageInstalls()
+                    } else {
+                        true
+                    }
+                    result.success(ok)
+                }
+                "openInstallSettings" -> {
+                    try {
+                        val intent =
+                            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
+                        intent.data = Uri.parse("package:$packageName")
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        startActivity(intent)
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.success(false)
+                    }
+                }
+                "installApk" -> {
+                    val path = call.argument<String>("path") ?: ""
+                    var ok = false
+                    try {
+                        val file = File(path)
+                        if (file.exists()) {
+                            val uri = FileProvider.getUriForFile(
+                                this, "$packageName.fileprovider", file)
+                            val intent = Intent(Intent.ACTION_VIEW)
+                            intent.setDataAndType(
+                                uri, "application/vnd.android.package-archive")
+                            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            startActivity(intent)
+                            ok = true
+                        }
+                    } catch (e: Exception) {
+                        ok = false
+                    }
+                    result.success(ok)
                 }
                 else -> result.notImplemented()
             }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 自更新（M21）：FileProvider 可对外递出的目录。
+     更新包下在应用缓存目录（path_provider 的 getTemporaryDirectory，
+     对应 cache-path），只开放这一处，不给整盘。 -->
+<paths>
+    <cache-path name="cache" path="." />
+</paths>
