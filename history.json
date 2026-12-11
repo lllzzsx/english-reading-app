@@ -25,7 +25,10 @@
     "https://psyche.co/ideas/how-the-surreal-was-drained-of-its-radical-potential",
     "https://psyche.co/guides/how-to-find-your-way-through-a-cancer-diagnosis",
     "https://psyche.co/ideas/your-daydreams-are-stranger-than-you-think",
-    "https://www.bbc.co.uk/news/articles/cvj6lg1nk2p2o?at_medium=RSS&at_campaign=rss"
+    "https://www.bbc.co.uk/news/articles/cvj6lg1nk2p2o?at_medium=RSS&at_campaign=rss",
+    "https://psyche.co/ideas/what-an-ancient-chinese-parable-tells-us-about-caring-well",
+    "https://theconversation.com/will-new-israeli-leader-gadi-eisenkot-give-the-stalled-gaza-peace-process-renewed-life-298361",
+    "https://theconversation.com/the-african-humanist-tradition-undergirding-nobel-peace-laureate-navi-pillays-career-in-justice-295818"
   ],
   "log": [
     {
@@ -195,6 +198,27 @@
       "score": 63.1,
       "title": "Netanyahu ousted as Israel's PM after Gadi Eisenkot wins confidence vote",
       "url": "https://www.bbc.co.uk/news/articles/cvj6lg1nk2p2o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-12",
+      "band": "easy",
+      "score": 36.0,
+      "title": "What an ancient Chinese parable tells us about caring well",
+      "url": "https://psyche.co/ideas/what-an-ancient-chinese-parable-tells-us-about-caring-well"
+    },
+    {
+      "date": "2026-12-12",
+      "band": "medium",
+      "score": 48.2,
+      "title": "Will new Israeli leader Gadi Eisenkot give the stalled Gaza peace process renewed life?",
+      "url": "https://theconversation.com/will-new-israeli-leader-gadi-eisenkot-give-the-stalled-gaza-peace-process-renewed-life-298361"
+    },
+    {
+      "date": "2026-12-12",
+      "band": "hard",
+      "score": 83.7,
+      "title": "The African humanist tradition undergirding Nobel Peace laureate Navi Pillay’s career in justice",
+      "url": "https://theconversation.com/the-african-humanist-tradition-undergirding-nobel-peace-laureate-navi-pillays-career-in-justice-295818"
     }
   ]
 }
