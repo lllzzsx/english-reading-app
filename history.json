@@ -28,7 +28,10 @@
     "https://www.bbc.co.uk/news/articles/cvj6lg1nk2p2o?at_medium=RSS&at_campaign=rss",
     "https://psyche.co/ideas/what-an-ancient-chinese-parable-tells-us-about-caring-well",
     "https://theconversation.com/will-new-israeli-leader-gadi-eisenkot-give-the-stalled-gaza-peace-process-renewed-life-298361",
-    "https://theconversation.com/the-african-humanist-tradition-undergirding-nobel-peace-laureate-navi-pillays-career-in-justice-295818"
+    "https://theconversation.com/the-african-humanist-tradition-undergirding-nobel-peace-laureate-navi-pillays-career-in-justice-295818",
+    "https://www.bbc.co.uk/news/articles/crjeqjz25z27o?at_medium=RSS&at_campaign=rss",
+    "https://theconversation.com/trumps-miami-g20-is-changing-who-gets-a-seat-at-the-table-and-on-what-terms-298290",
+    "https://aeon.co/essays/we-need-to-rethink-global-capitalism-to-see-asias-role"
   ],
   "log": [
     {
@@ -219,6 +222,27 @@
       "score": 83.7,
       "title": "The African humanist tradition undergirding Nobel Peace laureate Navi Pillay’s career in justice",
       "url": "https://theconversation.com/the-african-humanist-tradition-undergirding-nobel-peace-laureate-navi-pillays-career-in-justice-295818"
+    },
+    {
+      "date": "2026-12-13",
+      "band": "easy",
+      "score": 35.0,
+      "title": "Serbia explosion survivors describe waking to screams and blasts rocking homes",
+      "url": "https://www.bbc.co.uk/news/articles/crjeqjz25z27o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-13",
+      "band": "medium",
+      "score": 45.8,
+      "title": "Trump’s Miami G20 is changing who gets a seat at the table – and on what terms",
+      "url": "https://theconversation.com/trumps-miami-g20-is-changing-who-gets-a-seat-at-the-table-and-on-what-terms-298290"
+    },
+    {
+      "date": "2026-12-13",
+      "band": "hard",
+      "score": 57.4,
+      "title": "The whole of capitalism",
+      "url": "https://aeon.co/essays/we-need-to-rethink-global-capitalism-to-see-asias-role"
     }
   ]
 }
