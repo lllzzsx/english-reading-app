@@ -31,7 +31,10 @@
     "https://theconversation.com/the-african-humanist-tradition-undergirding-nobel-peace-laureate-navi-pillays-career-in-justice-295818",
     "https://www.bbc.co.uk/news/articles/crjeqjz25z27o?at_medium=RSS&at_campaign=rss",
     "https://theconversation.com/trumps-miami-g20-is-changing-who-gets-a-seat-at-the-table-and-on-what-terms-298290",
-    "https://aeon.co/essays/we-need-to-rethink-global-capitalism-to-see-asias-role"
+    "https://aeon.co/essays/we-need-to-rethink-global-capitalism-to-see-asias-role",
+    "https://www.bbc.co.uk/news/articles/c6n4ekm4j18vo?at_medium=RSS&at_campaign=rss",
+    "https://theconversation.com/canadas-trusted-partner-reset-with-india-risks-sidelining-security-and-democratic-values-298847",
+    "https://theconversation.com/ai-cheating-from-smart-glasses-to-wireless-earphones-forces-south-korea-to-redesign-national-exams-297036"
   ],
   "log": [
     {
@@ -243,6 +246,27 @@
       "score": 57.4,
       "title": "The whole of capitalism",
       "url": "https://aeon.co/essays/we-need-to-rethink-global-capitalism-to-see-asias-role"
+    },
+    {
+      "date": "2026-12-14",
+      "band": "easy",
+      "score": 34.0,
+      "title": "Journey drummer Deen Castronovo dies aged 62",
+      "url": "https://www.bbc.co.uk/news/articles/c6n4ekm4j18vo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-14",
+      "band": "medium",
+      "score": 49.5,
+      "title": "Canada’s ‘trusted partner’ reset with India risks sidelining security and democratic values",
+      "url": "https://theconversation.com/canadas-trusted-partner-reset-with-india-risks-sidelining-security-and-democratic-values-298847"
+    },
+    {
+      "date": "2026-12-14",
+      "band": "hard",
+      "score": 60.2,
+      "title": "AI cheating, from smart glasses to wireless earphones, forces South Korea to redesign national exams",
+      "url": "https://theconversation.com/ai-cheating-from-smart-glasses-to-wireless-earphones-forces-south-korea-to-redesign-national-exams-297036"
     }
   ]
 }
