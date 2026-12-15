@@ -37,7 +37,10 @@
     "https://theconversation.com/ai-cheating-from-smart-glasses-to-wireless-earphones-forces-south-korea-to-redesign-national-exams-297036",
     "https://www.bbc.co.uk/news/articles/c32l5875vrpqo?at_medium=RSS&at_campaign=rss",
     "https://www.bbc.co.uk/news/articles/ckq6e3jy6gv5o?at_medium=RSS&at_campaign=rss",
-    "https://aeon.co/essays/louis-hartzs-critique-of-the-liberal-tradition-in-america"
+    "https://aeon.co/essays/louis-hartzs-critique-of-the-liberal-tradition-in-america",
+    "https://www.bbc.co.uk/news/articles/c6y80zv435k3o?at_medium=RSS&at_campaign=rss",
+    "https://www.bbc.co.uk/news/articles/cq5y1nxd2jkxo?at_medium=RSS&at_campaign=rss",
+    "https://aeon.co/essays/ai-is-a-good-scientific-tool-no-more-but-also-no-less"
   ],
   "log": [
     {
@@ -291,6 +294,27 @@
       "score": 92.0,
       "title": "Liberal absolutism",
       "url": "https://aeon.co/essays/louis-hartzs-critique-of-the-liberal-tradition-in-america"
+    },
+    {
+      "date": "2026-12-16",
+      "band": "easy",
+      "score": 34.1,
+      "title": "What's at stake as Trump and Xi meet for the fourth time this year?",
+      "url": "https://www.bbc.co.uk/news/articles/c6y80zv435k3o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-16",
+      "band": "medium",
+      "score": 49.7,
+      "title": "Venezuela pardons more than 1,000 people detained over political protests",
+      "url": "https://www.bbc.co.uk/news/articles/cq5y1nxd2jkxo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-16",
+      "band": "hard",
+      "score": 60.5,
+      "title": "Structural limits",
+      "url": "https://aeon.co/essays/ai-is-a-good-scientific-tool-no-more-but-also-no-less"
     }
   ]
 }
