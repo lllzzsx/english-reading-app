@@ -40,7 +40,10 @@
     "https://aeon.co/essays/louis-hartzs-critique-of-the-liberal-tradition-in-america",
     "https://www.bbc.co.uk/news/articles/c6y80zv435k3o?at_medium=RSS&at_campaign=rss",
     "https://www.bbc.co.uk/news/articles/cq5y1nxd2jkxo?at_medium=RSS&at_campaign=rss",
-    "https://aeon.co/essays/ai-is-a-good-scientific-tool-no-more-but-also-no-less"
+    "https://aeon.co/essays/ai-is-a-good-scientific-tool-no-more-but-also-no-less",
+    "https://theconversation.com/ai-is-helping-solve-famous-millennium-math-problems-but-what-are-these-problems-and-why-do-they-matter-293923",
+    "https://theconversation.com/glp-1-drugs-are-forcing-retailers-to-overhaul-return-policies-for-clothes-296804",
+    "https://www.bbc.co.uk/news/articles/cmpqrg33388yo?at_medium=RSS&at_campaign=rss"
   ],
   "log": [
     {
@@ -315,6 +318,27 @@
       "score": 60.5,
       "title": "Structural limits",
       "url": "https://aeon.co/essays/ai-is-a-good-scientific-tool-no-more-but-also-no-less"
+    },
+    {
+      "date": "2026-12-17",
+      "band": "easy",
+      "score": 33.2,
+      "title": "AI is helping solve famous ‘Millennium’ math problems – but what are these problems and why do they matter?",
+      "url": "https://theconversation.com/ai-is-helping-solve-famous-millennium-math-problems-but-what-are-these-problems-and-why-do-they-matter-293923"
+    },
+    {
+      "date": "2026-12-17",
+      "band": "medium",
+      "score": 46.7,
+      "title": "GLP-1 drugs are forcing retailers to overhaul return policies for clothes",
+      "url": "https://theconversation.com/glp-1-drugs-are-forcing-retailers-to-overhaul-return-policies-for-clothes-296804"
+    },
+    {
+      "date": "2026-12-17",
+      "band": "hard",
+      "score": 69.8,
+      "title": "France's National Rally criticised over plan to attend tribute to Auschwitz survivor",
+      "url": "https://www.bbc.co.uk/news/articles/cmpqrg33388yo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
