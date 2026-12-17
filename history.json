@@ -43,7 +43,10 @@
     "https://aeon.co/essays/ai-is-a-good-scientific-tool-no-more-but-also-no-less",
     "https://theconversation.com/ai-is-helping-solve-famous-millennium-math-problems-but-what-are-these-problems-and-why-do-they-matter-293923",
     "https://theconversation.com/glp-1-drugs-are-forcing-retailers-to-overhaul-return-policies-for-clothes-296804",
-    "https://www.bbc.co.uk/news/articles/cmpqrg33388yo?at_medium=RSS&at_campaign=rss"
+    "https://www.bbc.co.uk/news/articles/cmpqrg33388yo?at_medium=RSS&at_campaign=rss",
+    "https://theconversation.com/the-un-cant-agree-on-a-new-secretary-general-what-happens-now-299357",
+    "https://www.bbc.co.uk/news/articles/c5dj11rl8jz9o?at_medium=RSS&at_campaign=rss",
+    "https://www.bbc.co.uk/news/articles/c6kgvvkj4q8vo?at_medium=RSS&at_campaign=rss"
   ],
   "log": [
     {
@@ -339,6 +342,27 @@
       "score": 69.8,
       "title": "France's National Rally criticised over plan to attend tribute to Auschwitz survivor",
       "url": "https://www.bbc.co.uk/news/articles/cmpqrg33388yo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-18",
+      "band": "easy",
+      "score": 36.9,
+      "title": "The UN can’t agree on a new secretary-general. What happens now?",
+      "url": "https://theconversation.com/the-un-cant-agree-on-a-new-secretary-general-what-happens-now-299357"
+    },
+    {
+      "date": "2026-12-18",
+      "band": "medium",
+      "score": 48.2,
+      "title": "US commerce secretary rejects blame for Nvidia chips going to China in fiery hearing",
+      "url": "https://www.bbc.co.uk/news/articles/c5dj11rl8jz9o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-18",
+      "band": "hard",
+      "score": 65.7,
+      "title": "Police sent to HQ of Spain's far-right Vox party in EU fraud inquiry",
+      "url": "https://www.bbc.co.uk/news/articles/c6kgvvkj4q8vo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
