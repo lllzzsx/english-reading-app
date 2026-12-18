@@ -46,7 +46,10 @@
     "https://www.bbc.co.uk/news/articles/cmpqrg33388yo?at_medium=RSS&at_campaign=rss",
     "https://theconversation.com/the-un-cant-agree-on-a-new-secretary-general-what-happens-now-299357",
     "https://www.bbc.co.uk/news/articles/c5dj11rl8jz9o?at_medium=RSS&at_campaign=rss",
-    "https://www.bbc.co.uk/news/articles/c6kgvvkj4q8vo?at_medium=RSS&at_campaign=rss"
+    "https://www.bbc.co.uk/news/articles/c6kgvvkj4q8vo?at_medium=RSS&at_campaign=rss",
+    "https://www.bbc.co.uk/news/articles/cvglrr7804rro?at_medium=RSS&at_campaign=rss",
+    "https://psyche.co/ideas/the-popular-idea-of-masked-autism-and-adhd-doesnt-add-up",
+    "https://www.bbc.co.uk/news/articles/cw7v2vep53yvo?at_medium=RSS&at_campaign=rss"
   ],
   "log": [
     {
@@ -363,6 +366,27 @@
       "score": 65.7,
       "title": "Police sent to HQ of Spain's far-right Vox party in EU fraud inquiry",
       "url": "https://www.bbc.co.uk/news/articles/c6kgvvkj4q8vo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-19",
+      "band": "easy",
+      "score": 36.2,
+      "title": "Ukraine strikes Russian bridge to Crimea, Russia says",
+      "url": "https://www.bbc.co.uk/news/articles/cvglrr7804rro?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-19",
+      "band": "medium",
+      "score": 47.6,
+      "title": "The popular idea of ‘masked’ autism and ADHD doesn’t add up",
+      "url": "https://psyche.co/ideas/the-popular-idea-of-masked-autism-and-adhd-doesnt-add-up"
+    },
+    {
+      "date": "2026-12-19",
+      "band": "hard",
+      "score": 62.0,
+      "title": "Chile firefighters and forestry workers get long jail terms for starting deadly blazes",
+      "url": "https://www.bbc.co.uk/news/articles/cw7v2vep53yvo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
