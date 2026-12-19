@@ -49,7 +49,10 @@
     "https://www.bbc.co.uk/news/articles/c6kgvvkj4q8vo?at_medium=RSS&at_campaign=rss",
     "https://www.bbc.co.uk/news/articles/cvglrr7804rro?at_medium=RSS&at_campaign=rss",
     "https://psyche.co/ideas/the-popular-idea-of-masked-autism-and-adhd-doesnt-add-up",
-    "https://www.bbc.co.uk/news/articles/cw7v2vep53yvo?at_medium=RSS&at_campaign=rss"
+    "https://www.bbc.co.uk/news/articles/cw7v2vep53yvo?at_medium=RSS&at_campaign=rss",
+    "https://www.bbc.co.uk/news/articles/cknv4v5pg1leo?at_medium=RSS&at_campaign=rss",
+    "https://www.bbc.co.uk/news/articles/ck1wrwzzd1vxo?at_medium=RSS&at_campaign=rss",
+    "https://theconversation.com/by-nixing-friendly-fire-in-favor-of-incorrect-targeting-the-pentagons-rhetorical-whiplash-is-on-full-display-299160"
   ],
   "log": [
     {
@@ -387,6 +390,27 @@
       "score": 62.0,
       "title": "Chile firefighters and forestry workers get long jail terms for starting deadly blazes",
       "url": "https://www.bbc.co.uk/news/articles/cw7v2vep53yvo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-20",
+      "band": "easy",
+      "score": 34.2,
+      "title": "Fiji extends state of disaster as El Niño fuels severe drought",
+      "url": "https://www.bbc.co.uk/news/articles/cknv4v5pg1leo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-20",
+      "band": "medium",
+      "score": 48.1,
+      "title": "Romania accuses Russia of attacking three cargo ships in Nato country's waters",
+      "url": "https://www.bbc.co.uk/news/articles/ck1wrwzzd1vxo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-20",
+      "band": "hard",
+      "score": 61.6,
+      "title": "By nixing ‘friendly fire’ in favor of ‘incorrect targeting,’ the Pentagon’s rhetorical whiplash is on full display",
+      "url": "https://theconversation.com/by-nixing-friendly-fire-in-favor-of-incorrect-targeting-the-pentagons-rhetorical-whiplash-is-on-full-display-299160"
     }
   ]
 }
