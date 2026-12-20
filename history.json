@@ -52,7 +52,10 @@
     "https://www.bbc.co.uk/news/articles/cw7v2vep53yvo?at_medium=RSS&at_campaign=rss",
     "https://www.bbc.co.uk/news/articles/cknv4v5pg1leo?at_medium=RSS&at_campaign=rss",
     "https://www.bbc.co.uk/news/articles/ck1wrwzzd1vxo?at_medium=RSS&at_campaign=rss",
-    "https://theconversation.com/by-nixing-friendly-fire-in-favor-of-incorrect-targeting-the-pentagons-rhetorical-whiplash-is-on-full-display-299160"
+    "https://theconversation.com/by-nixing-friendly-fire-in-favor-of-incorrect-targeting-the-pentagons-rhetorical-whiplash-is-on-full-display-299160",
+    "https://psyche.co/portraits/big-wave-surfer-andrew-cotton-on-chasing-the-perfect-ride",
+    "https://theconversation.com/kaliningrad-russias-plan-for-military-buildup-needs-to-be-taken-with-a-pinch-of-salt-299133",
+    "https://theconversation.com/impasse-over-un-chief-candidate-centers-on-questions-over-uaes-role-in-sudan-that-wont-go-away-298569"
   ],
   "log": [
     {
@@ -411,6 +414,27 @@
       "score": 61.6,
       "title": "By nixing ‘friendly fire’ in favor of ‘incorrect targeting,’ the Pentagon’s rhetorical whiplash is on full display",
       "url": "https://theconversation.com/by-nixing-friendly-fire-in-favor-of-incorrect-targeting-the-pentagons-rhetorical-whiplash-is-on-full-display-299160"
+    },
+    {
+      "date": "2026-12-21",
+      "band": "easy",
+      "score": 32.5,
+      "title": "The ride of his life",
+      "url": "https://psyche.co/portraits/big-wave-surfer-andrew-cotton-on-chasing-the-perfect-ride"
+    },
+    {
+      "date": "2026-12-21",
+      "band": "medium",
+      "score": 46.9,
+      "title": "Kaliningrad: Russia’s plan for military buildup needs to be taken with a pinch of salt",
+      "url": "https://theconversation.com/kaliningrad-russias-plan-for-military-buildup-needs-to-be-taken-with-a-pinch-of-salt-299133"
+    },
+    {
+      "date": "2026-12-21",
+      "band": "hard",
+      "score": 59.8,
+      "title": "Impasse over UN chief candidate centers on questions over UAE’s role in Sudan that won’t go away",
+      "url": "https://theconversation.com/impasse-over-un-chief-candidate-centers-on-questions-over-uaes-role-in-sudan-that-wont-go-away-298569"
     }
   ]
 }
