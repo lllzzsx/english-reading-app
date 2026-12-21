@@ -55,7 +55,10 @@
     "https://theconversation.com/by-nixing-friendly-fire-in-favor-of-incorrect-targeting-the-pentagons-rhetorical-whiplash-is-on-full-display-299160",
     "https://psyche.co/portraits/big-wave-surfer-andrew-cotton-on-chasing-the-perfect-ride",
     "https://theconversation.com/kaliningrad-russias-plan-for-military-buildup-needs-to-be-taken-with-a-pinch-of-salt-299133",
-    "https://theconversation.com/impasse-over-un-chief-candidate-centers-on-questions-over-uaes-role-in-sudan-that-wont-go-away-298569"
+    "https://theconversation.com/impasse-over-un-chief-candidate-centers-on-questions-over-uaes-role-in-sudan-that-wont-go-away-298569",
+    "https://www.bbc.co.uk/news/articles/cqrkkm5v2038o?at_medium=RSS&at_campaign=rss",
+    "https://www.bbc.co.uk/news/articles/c6pw4grlzepvo?at_medium=RSS&at_campaign=rss",
+    "https://aeon.co/essays/what-the-science-and-fiction-of-neanderthals-says-about-us"
   ],
   "log": [
     {
@@ -435,6 +438,27 @@
       "score": 59.8,
       "title": "Impasse over UN chief candidate centers on questions over UAE’s role in Sudan that won’t go away",
       "url": "https://theconversation.com/impasse-over-un-chief-candidate-centers-on-questions-over-uaes-role-in-sudan-that-wont-go-away-298569"
+    },
+    {
+      "date": "2026-12-22",
+      "band": "easy",
+      "score": 32.4,
+      "title": "Ukrainians in 'tormented city' see life upended by Russian strikes",
+      "url": "https://www.bbc.co.uk/news/articles/cqrkkm5v2038o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-22",
+      "band": "medium",
+      "score": 48.0,
+      "title": "Drug-carrying drones leave India's Punjab gripped by fear and addiction",
+      "url": "https://www.bbc.co.uk/news/articles/c6pw4grlzepvo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-22",
+      "band": "hard",
+      "score": 68.0,
+      "title": "The hominin in the mirror",
+      "url": "https://aeon.co/essays/what-the-science-and-fiction-of-neanderthals-says-about-us"
     }
   ]
 }
