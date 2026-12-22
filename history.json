@@ -58,7 +58,10 @@
     "https://theconversation.com/impasse-over-un-chief-candidate-centers-on-questions-over-uaes-role-in-sudan-that-wont-go-away-298569",
     "https://www.bbc.co.uk/news/articles/cqrkkm5v2038o?at_medium=RSS&at_campaign=rss",
     "https://www.bbc.co.uk/news/articles/c6pw4grlzepvo?at_medium=RSS&at_campaign=rss",
-    "https://aeon.co/essays/what-the-science-and-fiction-of-neanderthals-says-about-us"
+    "https://aeon.co/essays/what-the-science-and-fiction-of-neanderthals-says-about-us",
+    "https://www.bbc.co.uk/news/articles/cre33wvjq8qno?at_medium=RSS&at_campaign=rss",
+    "https://www.bbc.co.uk/news/articles/ck5yy3p0py7qo?at_medium=RSS&at_campaign=rss",
+    "https://www.bbc.co.uk/news/articles/cq9vvpgzyl84o?at_medium=RSS&at_campaign=rss"
   ],
   "log": [
     {
@@ -459,6 +462,27 @@
       "score": 68.0,
       "title": "The hominin in the mirror",
       "url": "https://aeon.co/essays/what-the-science-and-fiction-of-neanderthals-says-about-us"
+    },
+    {
+      "date": "2026-12-23",
+      "band": "easy",
+      "score": 32.9,
+      "title": "Russia and Ukraine step up attacks on bridges ahead of first Christmas ceasefire",
+      "url": "https://www.bbc.co.uk/news/articles/cre33wvjq8qno?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-23",
+      "band": "medium",
+      "score": 48.1,
+      "title": "Trump confirms deal to sell historic building near White House to his library foundation",
+      "url": "https://www.bbc.co.uk/news/articles/ck5yy3p0py7qo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-23",
+      "band": "hard",
+      "score": 63.9,
+      "title": "Six members of Maradona's medical team guilty of contributing to his death",
+      "url": "https://www.bbc.co.uk/news/articles/cq9vvpgzyl84o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
