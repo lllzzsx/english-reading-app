@@ -61,7 +61,10 @@
     "https://aeon.co/essays/what-the-science-and-fiction-of-neanderthals-says-about-us",
     "https://www.bbc.co.uk/news/articles/cre33wvjq8qno?at_medium=RSS&at_campaign=rss",
     "https://www.bbc.co.uk/news/articles/ck5yy3p0py7qo?at_medium=RSS&at_campaign=rss",
-    "https://www.bbc.co.uk/news/articles/cq9vvpgzyl84o?at_medium=RSS&at_campaign=rss"
+    "https://www.bbc.co.uk/news/articles/cq9vvpgzyl84o?at_medium=RSS&at_campaign=rss",
+    "https://www.bbc.co.uk/news/articles/cmeww1742pv7o?at_medium=RSS&at_campaign=rss",
+    "https://www.bbc.co.uk/news/articles/cqgkk722013zo?at_medium=RSS&at_campaign=rss",
+    "https://www.bbc.co.uk/news/articles/cm4ggdqgv0e1o?at_medium=RSS&at_campaign=rss"
   ],
   "log": [
     {
@@ -483,6 +486,27 @@
       "score": 63.9,
       "title": "Six members of Maradona's medical team guilty of contributing to his death",
       "url": "https://www.bbc.co.uk/news/articles/cq9vvpgzyl84o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-24",
+      "band": "easy",
+      "score": 35.9,
+      "title": "Hollywood remembers 'extraordinary' Clint Eastwood after death aged 96",
+      "url": "https://www.bbc.co.uk/news/articles/cmeww1742pv7o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-24",
+      "band": "medium",
+      "score": 47.5,
+      "title": "Russian strikes kill at least 14 in Ukraine as Christmas ceasefire approaches",
+      "url": "https://www.bbc.co.uk/news/articles/cqgkk722013zo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-24",
+      "band": "hard",
+      "score": 67.0,
+      "title": "Serbia's student movement finally agrees choice for PM two months after ousting Vučić",
+      "url": "https://www.bbc.co.uk/news/articles/cm4ggdqgv0e1o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
