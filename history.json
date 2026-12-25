@@ -67,7 +67,10 @@
     "https://www.bbc.co.uk/news/articles/cm4ggdqgv0e1o?at_medium=RSS&at_campaign=rss",
     "https://psyche.co/turning-points/my-fiance-doesnt-like-dogs-the-red-flag-was-my-reaction",
     "https://www.bbc.co.uk/news/articles/c6n88g99jy72o?at_medium=RSS&at_campaign=rss",
-    "https://theconversation.com/clint-eastwood-the-hollywood-legend-who-was-never-afraid-to-take-risks-227448"
+    "https://theconversation.com/clint-eastwood-the-hollywood-legend-who-was-never-afraid-to-take-risks-227448",
+    "https://www.bbc.co.uk/news/articles/c9x22ny8pjpno?at_medium=RSS&at_campaign=rss",
+    "https://aeon.co/essays/how-whole-brain-models-map-our-turbulent-consciousness",
+    "https://www.bbc.co.uk/news/articles/cmx22n1ekdz3o?at_medium=RSS&at_campaign=rss"
   ],
   "log": [
     {
@@ -531,6 +534,27 @@
       "score": 60.2,
       "title": "Clint Eastwood: the Hollywood legend who was never afraid to take risks",
       "url": "https://theconversation.com/clint-eastwood-the-hollywood-legend-who-was-never-afraid-to-take-risks-227448"
+    },
+    {
+      "date": "2026-12-26",
+      "band": "easy",
+      "score": 35.0,
+      "title": "China warns of global economic chaos over US chip law",
+      "url": "https://www.bbc.co.uk/news/articles/c9x22ny8pjpno?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-26",
+      "band": "medium",
+      "score": 47.0,
+      "title": "Mapping our dynamic minds",
+      "url": "https://aeon.co/essays/how-whole-brain-models-map-our-turbulent-consciousness"
+    },
+    {
+      "date": "2026-12-26",
+      "band": "hard",
+      "score": 64.9,
+      "title": "DR Congo floods kill at least 115 in Kinshasa",
+      "url": "https://www.bbc.co.uk/news/articles/cmx22n1ekdz3o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
