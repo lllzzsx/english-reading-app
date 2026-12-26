@@ -70,7 +70,10 @@
     "https://theconversation.com/clint-eastwood-the-hollywood-legend-who-was-never-afraid-to-take-risks-227448",
     "https://www.bbc.co.uk/news/articles/c9x22ny8pjpno?at_medium=RSS&at_campaign=rss",
     "https://aeon.co/essays/how-whole-brain-models-map-our-turbulent-consciousness",
-    "https://www.bbc.co.uk/news/articles/cmx22n1ekdz3o?at_medium=RSS&at_campaign=rss"
+    "https://www.bbc.co.uk/news/articles/cmx22n1ekdz3o?at_medium=RSS&at_campaign=rss",
+    "https://www.bbc.co.uk/news/articles/c6y44ped40gzo?at_medium=RSS&at_campaign=rss",
+    "https://www.bbc.co.uk/news/articles/cqlyyvv34eydo?at_medium=RSS&at_campaign=rss",
+    "https://psyche.co/ideas/what-does-it-take-to-see-the-world-with-a-skaters-eye"
   ],
   "log": [
     {
@@ -555,6 +558,27 @@
       "score": 64.9,
       "title": "DR Congo floods kill at least 115 in Kinshasa",
       "url": "https://www.bbc.co.uk/news/articles/cmx22n1ekdz3o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-27",
+      "band": "easy",
+      "score": 37.7,
+      "title": "Hezbollah protests hit airport again after Christmas pause in Beirut",
+      "url": "https://www.bbc.co.uk/news/articles/c6y44ped40gzo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-27",
+      "band": "medium",
+      "score": 48.9,
+      "title": "Zelensky warns of potential 'massive' Russian strikes ahead of next ceasefire",
+      "url": "https://www.bbc.co.uk/news/articles/cqlyyvv34eydo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-27",
+      "band": "hard",
+      "score": 54.7,
+      "title": "What does it take to see the world with a skater’s eye?",
+      "url": "https://psyche.co/ideas/what-does-it-take-to-see-the-world-with-a-skaters-eye"
     }
   ]
 }
