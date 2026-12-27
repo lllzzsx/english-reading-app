@@ -73,7 +73,10 @@
     "https://www.bbc.co.uk/news/articles/cmx22n1ekdz3o?at_medium=RSS&at_campaign=rss",
     "https://www.bbc.co.uk/news/articles/c6y44ped40gzo?at_medium=RSS&at_campaign=rss",
     "https://www.bbc.co.uk/news/articles/cqlyyvv34eydo?at_medium=RSS&at_campaign=rss",
-    "https://psyche.co/ideas/what-does-it-take-to-see-the-world-with-a-skaters-eye"
+    "https://psyche.co/ideas/what-does-it-take-to-see-the-world-with-a-skaters-eye",
+    "https://theconversation.com/a-year-ago-protests-rocked-iran-despite-a-turbulent-12-months-islamic-republic-exudes-control-299067",
+    "https://www.bbc.co.uk/news/articles/c50mmvep8xwzo?at_medium=RSS&at_campaign=rss",
+    "https://www.bbc.co.uk/news/articles/cq788x74yjz2o?at_medium=RSS&at_campaign=rss"
   ],
   "log": [
     {
@@ -579,6 +582,27 @@
       "score": 54.7,
       "title": "What does it take to see the world with a skater’s eye?",
       "url": "https://psyche.co/ideas/what-does-it-take-to-see-the-world-with-a-skaters-eye"
+    },
+    {
+      "date": "2026-12-28",
+      "band": "easy",
+      "score": 39.8,
+      "title": "A year ago, protests rocked Iran – despite a turbulent 12 months, Islamic Republic exudes control",
+      "url": "https://theconversation.com/a-year-ago-protests-rocked-iran-despite-a-turbulent-12-months-islamic-republic-exudes-control-299067"
+    },
+    {
+      "date": "2026-12-28",
+      "band": "medium",
+      "score": 48.3,
+      "title": "Scores injured as pro-Netanyahu protesters clash with Israeli police",
+      "url": "https://www.bbc.co.uk/news/articles/c50mmvep8xwzo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-28",
+      "band": "hard",
+      "score": 57.4,
+      "title": "Record Himalayan snow and rain raises threat of avalanches and landslides",
+      "url": "https://www.bbc.co.uk/news/articles/cq788x74yjz2o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
