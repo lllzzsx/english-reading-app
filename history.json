@@ -76,7 +76,10 @@
     "https://psyche.co/ideas/what-does-it-take-to-see-the-world-with-a-skaters-eye",
     "https://theconversation.com/a-year-ago-protests-rocked-iran-despite-a-turbulent-12-months-islamic-republic-exudes-control-299067",
     "https://www.bbc.co.uk/news/articles/c50mmvep8xwzo?at_medium=RSS&at_campaign=rss",
-    "https://www.bbc.co.uk/news/articles/cq788x74yjz2o?at_medium=RSS&at_campaign=rss"
+    "https://www.bbc.co.uk/news/articles/cq788x74yjz2o?at_medium=RSS&at_campaign=rss",
+    "https://www.bbc.co.uk/news/articles/cr4ggw79p2qvo?at_medium=RSS&at_campaign=rss",
+    "https://theconversation.com/dinosaurs-the-best-of-2026-research-299109",
+    "https://www.bbc.co.uk/news/articles/cw2447qzr0vro?at_medium=RSS&at_campaign=rss"
   ],
   "log": [
     {
@@ -603,6 +606,27 @@
       "score": 57.4,
       "title": "Record Himalayan snow and rain raises threat of avalanches and landslides",
       "url": "https://www.bbc.co.uk/news/articles/cq788x74yjz2o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-29",
+      "band": "easy",
+      "score": 35.8,
+      "title": "Trump says he will not sign bill that puts tight limits on AI chip exports",
+      "url": "https://www.bbc.co.uk/news/articles/cr4ggw79p2qvo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-29",
+      "band": "medium",
+      "score": 45.3,
+      "title": "Dinosaurs: the best of 2026 research",
+      "url": "https://theconversation.com/dinosaurs-the-best-of-2026-research-299109"
+    },
+    {
+      "date": "2026-12-29",
+      "band": "hard",
+      "score": 63.5,
+      "title": "Serbia's student-led movement declares victory in presidential election",
+      "url": "https://www.bbc.co.uk/news/articles/cw2447qzr0vro?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
