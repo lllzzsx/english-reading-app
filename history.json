@@ -82,7 +82,10 @@
     "https://www.bbc.co.uk/news/articles/cw2447qzr0vro?at_medium=RSS&at_campaign=rss",
     "https://www.bbc.co.uk/news/articles/crx22gw8891wo?at_medium=RSS&at_campaign=rss",
     "https://theconversation.com/three-decades-after-the-end-of-civil-war-peace-and-prosperity-elude-guatemalans-297936",
-    "https://theconversation.com/cuba-strikes-underline-a-trump-return-to-quasi-feudal-imperialism-in-latin-america-299657"
+    "https://theconversation.com/cuba-strikes-underline-a-trump-return-to-quasi-feudal-imperialism-in-latin-america-299657",
+    "https://www.bbc.co.uk/news/articles/cwm22x8rrjvgo?at_medium=RSS&at_campaign=rss",
+    "https://www.bbc.co.uk/news/articles/c9gkkg7pr32no?at_medium=RSS&at_campaign=rss",
+    "https://www.bbc.co.uk/news/articles/c5y448l1mv9ko?at_medium=RSS&at_campaign=rss"
   ],
   "log": [
     {
@@ -651,6 +654,27 @@
       "score": 69.3,
       "title": "Cuba strikes underline a Trump return to quasi-feudal imperialism in Latin America",
       "url": "https://theconversation.com/cuba-strikes-underline-a-trump-return-to-quasi-feudal-imperialism-in-latin-america-299657"
+    },
+    {
+      "date": "2026-12-31",
+      "band": "easy",
+      "score": 37.5,
+      "title": "Snapchat owner agrees to pay up to $500m in US child safety settlement",
+      "url": "https://www.bbc.co.uk/news/articles/cwm22x8rrjvgo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-31",
+      "band": "medium",
+      "score": 44.4,
+      "title": "Analysis: Vance and Rubio navigate 2028 election tightrope after Cuba attack",
+      "url": "https://www.bbc.co.uk/news/articles/c9gkkg7pr32no?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2026-12-31",
+      "band": "hard",
+      "score": 66.8,
+      "title": "Cuba 'will not kneel before the empire', President Díaz-Canel says",
+      "url": "https://www.bbc.co.uk/news/articles/c5y448l1mv9ko?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
