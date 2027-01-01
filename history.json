@@ -88,7 +88,10 @@
     "https://www.bbc.co.uk/news/articles/c5y448l1mv9ko?at_medium=RSS&at_campaign=rss",
     "https://www.bbc.co.uk/news/articles/cr622xg3x9z9o?at_medium=RSS&at_campaign=rss",
     "https://psyche.co/guides/how-to-become-dirtbag-rich",
-    "https://theconversation.com/is-cuba-a-threat-to-the-us-why-yesterdays-menace-is-not-todays-danger-299655"
+    "https://theconversation.com/is-cuba-a-threat-to-the-us-why-yesterdays-menace-is-not-todays-danger-299655",
+    "https://www.bbc.co.uk/news/articles/cmx22q790zl6o?at_medium=RSS&at_campaign=rss",
+    "https://www.bbc.co.uk/news/articles/cmzxx0gyj8k0o?at_medium=RSS&at_campaign=rss",
+    "https://www.bbc.co.uk/news/articles/c94ggked2rzjo?at_medium=RSS&at_campaign=rss"
   ],
   "log": [
     {
@@ -699,6 +702,27 @@
       "score": 69.7,
       "title": "Is Cuba a threat to the US? Why yesterday’s menace is not today’s danger",
       "url": "https://theconversation.com/is-cuba-a-threat-to-the-us-why-yesterdays-menace-is-not-todays-danger-299655"
+    },
+    {
+      "date": "2027-01-02",
+      "band": "easy",
+      "score": 36.4,
+      "title": "Kashmir villagers tell BBC they dug for avalanche survivors for days",
+      "url": "https://www.bbc.co.uk/news/articles/cmx22q790zl6o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2027-01-02",
+      "band": "medium",
+      "score": 44.1,
+      "title": "Israeli attacks kill 20 Palestinians in Gaza, medics and witnesses say",
+      "url": "https://www.bbc.co.uk/news/articles/cmzxx0gyj8k0o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "date": "2027-01-02",
+      "band": "hard",
+      "score": 67.7,
+      "title": "Cuba says drones targeted in US strikes were for 'defensive' use",
+      "url": "https://www.bbc.co.uk/news/articles/c94ggked2rzjo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
